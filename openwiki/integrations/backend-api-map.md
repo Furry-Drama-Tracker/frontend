@@ -1,9 +1,13 @@
 ---
-type: integration
-title: 后端契约地图（API 分组与错误语义）
-description: 以 src/utils/apiEndpoints.js 为索引梳理 SPA 消费的后端表面：端点分组与路径层级、站点内容多路复用与运行时 PWA manifest、SSE ticket、四种部署拓扑，以及前端强依赖的 401/403/409/419/5xx 与登录分支错误语义、内联端点字符串的漂移风险。
-tags: [backend-api, api-contract, error-semantics, deployment-topology, sse]
+type: "参考"
+title: "后端契约地图（API 分组与错误语义）"
+openwiki_generated: true
+verified:
+  - by: openwiki/0.7.2
+    at: 2026-12-01T17:27:21.346Z
 sources:
+  - id: openwiki-source-b60ceaf48fd6cd2af5937725
+    resource: repo://esa.jsonc
   - id: openwiki-source-f8d10828394c4129061d5b0e
     resource: repo://index.html
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
@@ -94,11 +98,9 @@ sources:
     resource: repo://src/utils/refineDataProvider.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "zcode", at: "2026-11-17T17:20:17.142Z" }
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-11-17T17:20:17.142Z
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 ---
+
 
 # 后端契约地图（API 分组与错误语义）
 
@@ -119,9 +121,8 @@ flowchart TD
   A --> E["原生 fetch：数据导出"]
   A --> F["EventSource：通知流"]
   D -->|"开发：Vite proxy"| G["http://localhost:5000"]
-  D -->|"生产：同域 nginx 反代"| H["同源 /api 与 /uploads"]
-  D -->|"生产：ESA 边缘函数反代"| H
-  D -->|"跨域：VITE_API_BASE_URL"| I["需手工设置 axios.defaults.baseURL"]
+  D -->|"生产同域：nginx 反代（空基址）"| H["同源 /api 与 /uploads"]
+  D -->|"生产默认：直连后端源站"| I["https://fdt-api.xiedada.net（需 CORS 与跨站 cookie）"]
   E --> J["后端 /api/users/export-my-data"]
   F --> K["后端 /api/notifications/stream?ticket=..."]
 ```
@@ -132,21 +133,22 @@ flowchart TD
 
 - **原生 `fetch`**（`AccountSecurity` 的数据导出）只显式传 `credentials: 'include'` 与 `getAuthHeaders()`（后者恒返回 `{}`），因此既没有 `X-XSRF-TOKEN`（GET 本不需要）、也没有 `X-Requested-With`，会话失效时不会触发自动刷新或跳转，失败只落到组件内的 `profile.exportDataFailed` 文案。
 - **`EventSource`** 不受 axios 拦截器管辖，也无法自定义请求头，于是后端提供了 ticket 式鉴权（见[通知与 SSE](#通知与-sse-ticket)）。
+- **整页跳转**（QQ 互联）严格说不是请求通道，但它是唯一会让浏览器离开 SPA 的契约面：`GET /api/auth/qq/start` 走 axios 拿 `authUrl`，随后 `window.location.assign` 直接跳到 QQ 授权域，回来时才由回调页 `POST /api/auth/qq/callback` 接上。跳出去的那一段既没有拦截器也没有 CSRF 头，跨域校验完全依赖由 `sessionStorage` 保管的 `state`。
 
-## 部署拓扑：开发、同域反代与 ESA 边缘函数
+## 部署拓扑：开发代理、同域反代与跨域直连
 
 所有端点都以 `/` 开头的字面量书写，浏览器把它们解析为**同源路径**；各拓扑靠"谁来接管这些路径"区分：
 
 | 拓扑 | 前端侧配置 | 浏览器看到的请求 | 要点 |
 | --- | --- | --- | --- |
-| 开发 | `vite.config.js` 的 `server.proxy` | `http://localhost:3000/api/...`、`/uploads/...` | 代理到 `http://localhost:5000`，`changeOrigin: true`；dev 响应头 `Cache-Control: no-store`；PWA `devOptions.enabled: false`，开发期无 Service Worker 缓存 |
-| 生产同域（推荐） | 无需改动 | `https://example.com/api/...` | nginx `location /api/` 与 `location /uploads/` 直接 `proxy_pass` 到后端，不做路径重写（后端必须自己吃掉 `/api` 前缀）；`location /` 用 `try_files $uri $uri/ /index.html` 做 SPA 回退 |
-| 生产 ESA（边缘函数） | `esa.jsonc` + 函数变量 `API_ORIGIN` | 同源 `/api/...`、`/uploads/...` | ESA Pages 构建产物 `dist/` 并按 `notFoundStrategy: singlePageApplication` 做 SPA 回退；未命中静态资源且属于 `/api/`、`/uploads/` 前缀的请求交给边缘函数 `edge/api-proxy.js`，按白名单透传请求头后 `fetch` 到 `API_ORIGIN`（仅域名+端口，不带路径），响应原样返回；修改函数变量后需重新发布版本 |
-| 生产跨域 | `.env.production` 的 `VITE_API_BASE_URL` | 直连后端域名 | 只有 `VITE_` 前缀变量会进客户端产物；cookie 需 `SameSite=None; Secure` 且后端 CORS 放行前端源（待后端核对具体配置） |
+| 开发 | `vite.config.js` 的 `server.proxy`（端口 3000，被占用时 Vite 顺延到 3001/3002，后端默认 CORS 白名单已覆盖） | `http://localhost:3000/api/...`、`/uploads/...` | 代理到 `http://localhost:5000`，`changeOrigin: true`；dev 响应头 `Cache-Control: no-store`；PWA `devOptions.enabled: false`，开发期无 Service Worker 缓存 |
+| 生产同域（自建推荐） | `VITE_API_BASE_URL=''` | `https://example.com/api/...` | nginx `location /api/` 与 `location /uploads/` 直接 `proxy_pass` 到后端，不做路径重写（后端必须自己吃掉 `/api` 前缀）；`location /` 用 `try_files $uri $uri/ /index.html` 做 SPA 回退 |
+| 生产跨域（线上默认） | 不设变量，走 `DEFAULT_API_BASE_URL` | `https://fdt-api.xiedada.net/api/...` | `esa.jsonc` 只声明纯静态托管与 SPA 回退，**边缘函数反代已删除**（`edge/api-proxy.js` 不再存在）；后端需放行前端源的 CORS 与跨站 cookie（`SameSite=None; Secure`），`/uploads/...` 由 `assetUrl()` 补全为源站 |
+| 指向测试后端 | `VITE_API_BASE_URL=https://fdt-api-test.xiedada.net` | 同上 | 只有 `VITE_` 前缀变量会进客户端产物；ESA 侧该变量配在控制台「函数变量」并需重新发布版本 |
 
-跨域这条拓扑有一个必须知道的现状：README 要求"在 `src/utils/axiosConfig.js` 中加入 `axios.defaults.baseURL = import.meta.env.VITE_API_BASE_URL || ''`"，但**当前源码里没有任何 `baseURL` 赋值**（全仓库 grep 无匹配）。也就是说跨域部署今天需要改代码，`VITE_API_BASE_URL` 只是约定而非已接线；不要以为配好环境变量就能跨域。一旦补上该行，以 `/` 开头的字面量仍会拼在 baseURL 之后（axios 只把含协议头的 URL 视作绝对地址），而 `withCredentials = true` 已是全局默认值，跨站 cookie 与自定义 CSRF 头会触发 CORS 预检，后端需要相应放行。
+**跨域已经不是「待接线」状态。** `axiosConfig.js` 在模块顶层判断 `API_BASE_URL` 非空就赋值 `axios.defaults.baseURL`，而 `API_BASE_URL` 本身在 `src/utils/apiBase.js` 里算：`VITE_API_BASE_URL` 显式设置就用它（空串 = 强制同源），未设置时生产环境取硬编码默认值 `https://fdt-api.xiedada.net`、开发环境留空走 Vite proxy。因此线上默认就是跨域直连，切换同域只需用空串构建。代价是**同一个默认值存在两处**（`vite.config.js` 的 `DEFAULT_API_BASE_URL` 与 `apiBase.js` 的同名常量，前者供 `index.html` 注入使用），改源站必须两处同改，否则 CSP 的 `connect-src`、RSS 链接与 axios 会指向不同域名。
 
-`/uploads` 是独立的静态资源前缀（不是 `/api` 的子路径），开发代理、nginx 与 Service Worker 三处都要单独记住它；跨域拓扑下它也必须随 `VITE_API_BASE_URL` 一起迁移，否则数据库里存的 `/uploads/...` 相对地址会落到前端域名上。
+`/uploads` 是独立的静态资源前缀（不是 `/api` 的子路径），开发代理、nginx 与 Service Worker 三处都要单独记住它；跨域下它由 `assetUrl()` 补全，绕过 axios 的请求（SSE、Altcha 挑战、fetch 下载）由 `apiUrl()` 补全——两者都在 `apiBase.js`，任何新增的直连通道都要经过它们，否则请求会打到前端域名上。
 
 ## 注册表的形状
 
@@ -155,7 +157,7 @@ flowchart TD
 - **字符串常量**：无路径参数的端点（`AUTH.LOGIN`、`EPISODES`、`NOTIFICATIONS.UNREAD_COUNT`）。
 - **工厂函数**：带路径参数，调用方自己传 id（`THEMES.DETAIL(id)`、`NOTIFICATIONS.MARK_READ(id)`、`STATS.RECOMMENDATIONS(id)`、`USER_SESSIONS.UPDATE_NAME(id)`、`ADMIN.SITE_CONTENT(key)`）。
 
-分组覆盖：`AUTH`、`EPISODES`、`SERIES`、`USERS`、`WALLPAPERS`、`THEMES`、`FAVORITES`、`FOLLOWS`、`HISTORIES`、`RATINGS`、`FOLDERS`、`NOTIFICATIONS`、`ADMIN`、`STATS`、`USER_SESSIONS`，以及扁平常量 `TRANSLATE_BATCH`、`FEEDBACK`、`REPORTS`、`FRIEND_LINKS`、`CREATOR_PROFILES`、`HEALTH`。
+分组覆盖：`AUTH`、`TWOFACTOR`、`PASSKEYS`、`EPISODES`、`SERIES`、`USERS`、`WALLPAPERS`、`THEMES`、`FAVORITES`、`FOLLOWS`、`HISTORIES`、`RATINGS`、`FOLDERS`、`NOTIFICATIONS`、`ADMIN`、`STATS`、`USER_SESSIONS`，以及扁平常量 `TRANSLATE_BATCH`、`FEEDBACK`、`REPORTS`、`FRIEND_LINKS`、`CREATOR_PROFILES`、`HEALTH`。`AUTH` 这一轮新增了 `QQ_STATUS`、`QQ_START`、`QQ_CALLBACK` 三个 QQ 互联条目。
 
 实际引用情况并不均衡，这决定了"改注册表是否安全"：
 
@@ -178,6 +180,7 @@ flowchart TD
 | `/api/auth/login` | POST | `Login` | 请求体含 `identifier`（用户名或邮箱，含 @ 按邮箱分流；兼容旧 `email` 字段）+ `deviceInfo` + `altcha`；响应分支见[错误与分支语义](#错误与分支语义) |
 | `/api/auth/login-2fa` | POST | `Login`（`AUTH.LOGIN_2FA`） | 二步验证第二步，提交 `identifier`/`twoFactorToken`/`twoFactorChallenge`/`method`（`totp`/`emailOtp`） |
 | `/api/auth/passkey/options`、`/api/auth/passkey/verify` | POST | `Login`（`AUTH.PASSKEY_OPTIONS/VERIFY`） | Passkey 单因素登录仪式：`identifier` 可空走可发现凭据模式；开 2FA 也不再挑战第二因素 |
+| `/api/auth/qq/status`、`/api/auth/qq/start`、`/api/auth/qq/callback` | GET / GET / POST | `Login`（经 `QQLoginButton`）、`QQCallback` | QQ 互联三段式：`status` 供登录页判断是否显示按钮；`start` 返回 `{ authUrl }`，前端把其中的 `state` 存进 `sessionStorage.qq_oauth_state` 后整页跳转；`callback` 收 `{ code, state }` 换会话，返回登录响应体（与密码登录同构，直接喂给 `login()`）。后端未配置 `QQ_APPID`/`QQ_APPKEY` 时 `start`/`callback` 返回 **501**，前端把后端文案透出到登录页错误区 |
 | `/api/auth/register` | POST | `Register` | 含 altcha 载荷 |
 | `/api/auth/logout` | POST | `AuthContext.logout` | 失败被吞掉，前端仍清本地快照 |
 | `/api/auth/me` | GET | `AuthContext` 启动与 `visibilitychange` | 带 `params._t = Date.now()` 破缓存与 `skipRedirect: true` |
@@ -226,6 +229,8 @@ flowchart TD
 | `/api/stats/calendar?year=&month=` | GET | 更新日历；年视图省略 `month` |
 
 `GET /api/episodes/:id` 还有一个**响应头契约**：待审核/未通过的剧集，后端返回 `X-Robots-Tag`，前端同时动态插入 `<meta name="robots" content="noindex, nofollow">` 作为 SPA 端兜底（`EpisodeDetail` 注释明确"后端同样对该情形返回响应头"）。
+
+**写路由现在要带 Altcha 载荷。** `POST /api/episodes`、`PUT /api/episodes/:id`、`POST /api/episodes/:id/episodes`、`PUT /api/episodes/single/:id` 的请求体都含 `altcha: <payload>`（由 `AdminEpisodes` 里那个 `floating="auto"` 的 `CaptchaWidget` 提供）；payload 为空时前端直接拦下报 `adminEpisodes.captchaRequired`，不发请求。后端对应错误码是 `EPS0040` / `EPS0041` / `EPS0042`，三者在校验链里的位置并不一致（`EPS0042` 排在业务校验之后）。另有一条角色规则：`admin.role === 'creator'` 时前端提交前 `delete submitData.platformLinks`（后端 `EPS0039`，播放链接由管理员审核设置），由于更新是 `$set` 语义，省略字段等于保持原值。
 
 ### 用户内容库：收藏、文件夹、历史、关注、评分
 
@@ -324,16 +329,16 @@ flowchart LR
 | `/api/site-content/about`、`/api/site-content/:pageKey` | GET | 关于页/静态页；`SitePage` 用页面 key 直接拼路径 |
 | `/api/site-content/` | GET | 后台列表（注意尾斜杠） |
 | `/api/site-content/:key` | PUT | 体 `{ title, content }`，`content` 是序列化后的 JSON 字符串；保存 `settings` 后前端调 `refreshSettings()` 让导航/标题/PWA 立即生效 |
-| `/api/site-content/pwa-manifest` | GET | 后端生成的动态 manifest，见下 |
+| `/api/site-content/pwa-manifest` | GET | 后端生成的动态 manifest；**前端已不再引用**（见下） |
 | `/api/site-content/email` | GET | 只读邮件配置；`content` 内为 `host`/`port`/`user`/`fromName`/`enabled`，口令不回传。代码注释明确 `PUT /api/site-content/email` 已在后端禁用，配置改由服务端 env/ini 提供 |
 | `/api/site-content/test-email` | POST | 诊断发信，前端**手动**提交 SMTP 参数 + `to`，响应 `{ message }` |
 | `/api/site-content/upload` | POST | 通用图片上传默认端点（multipart），响应 `{ url }`；`ImageUploader` 支持 `uploadEndpoint` 覆盖 |
 
-**运行时 PWA manifest 是双份的**：构建期 `vite-plugin-pwa` 按 `vite.config.js` 的 `manifest` 注入 `<link rel="manifest" href="/manifest.webmanifest">`；运行时站点设置就绪后，`App` 把该 link 的 `href` 改成 `/api/site-content/pwa-manifest`（仅当尚未指向该端点时），并顺带更新 `apple-touch-icon`、`apple-mobile-web-app-title`、`application-name`、`theme-color`、`msapplication-TileColor`。改动 manifest 字段时必须知道：用户可见的名称/图标来自后端，构建期 manifest 只是首次加载前的占位。这一点与[构建、配置与部署](../operations/build-and-release.md)的 PWA 段落对应。
+**运行时 manifest 已经收手。** 构建期 `vite-plugin-pwa` 按 `vite.config.js` 的 `manifest` 注入同源 `<link rel="manifest" href="/manifest.webmanifest">`；站点设置就绪后 `App` 只更新 `apple-touch-icon`、`apple-mobile-web-app-title`、`application-name`、`theme-color`、`msapplication-TileColor` 这些 meta，**不再把 manifest 的 `href` 改指 `/api/site-content/pwa-manifest`**。原因写在源码注释里：跨域部署下浏览器会以 API 域名解析动态 manifest 的 `start_url`/`scope`/`icons`，装出来的应用会指向 `fdt-api.xiedada.net`。后端的动态 manifest 端点仍然存在，但前端不使用它——排查「线上安装名/图标不对」时先看构建期 `vite.config.js` 的 `manifest` 字段与站点设置里的 PWA 字段，不要再期待动态 manifest 生效。构建侧细节见[构建、配置与部署](../operations/build-and-release.md)。
 
 ### 后台管理与审核
 
-后台调用自 2026-11 起分两条通道：**14 个迁移页**经 `refineDataProvider.js` 的 RESOURCES 资源映射（仍通过 `adminApi`/全局 axios 发出），**8 个手写页**（Dashboard/统计/分析/API 用量/邮件设置/备份/我的主页/站点内容）继续走 `adminApi` + 内联字面量（`API.ADMIN` 整组无人引用）。dataProvider 资源映射一览：
+后台调用自 2026-11 起分两条通道：**15 个迁移页**经 `refineDataProvider.js` 的 RESOURCES 资源映射（仍通过 `adminApi`/全局 axios 发出），**8 个手写页**（Dashboard/统计/分析/API 用量/邮件设置/备份/我的主页/站点内容）继续走 `adminApi` + 内联字面量（`API.ADMIN` 整组无人引用）。dataProvider 资源映射一览：
 
 | Refine 资源 | 端点 | 信封/分页 |
 | --- | --- | --- |
@@ -365,7 +370,7 @@ flowchart LR
 | 站点内容与邮件 | 见上一节；后台超管专属（非超管被 `navigate('/admin/dashboard')` 挡回） |
 | 公告 | `GET·POST /api/announcements`、`PUT·DELETE /api/announcements/:id`、`POST /api/announcements/:id/send-email`、`POST /api/announcements/:id/send-notification`；用户侧读 `GET /api/announcements/active?channel=banner` 或 `?channel=popup` |
 | 友链 | `GET·POST·PUT·DELETE /api/friend-links(/:id)`、`GET /api/friend-links/all`；用户侧 `GET /api/friend-links`、`GET /api/friend-links/my-applications`、`POST /api/friend-links/apply` |
-| 反馈与举报 | `POST /api/feedback`；`GET /api/feedback?page=&limit=&status=` → `{ list, total }`；`PUT /api/feedback/:id`（`{ status: 'replied', reply }`）；`POST /api/reports`、`GET /api/reports/list`、`PUT /api/reports/resolve/:id` |
+| 反馈与举报 | `POST /api/feedback`（体含 `altcha`；缺校验或过期返回 `FBK0014`，24 小时内重复命中判重返回 `FBK0015`/409）；`GET /api/feedback?page=&limit=&status=` → `{ list, total }`；`PUT /api/feedback/:id`（`{ status: 'replied', reply }`）；`POST /api/reports`（体含 `altcha`，`RPT0007`；重复提交 `RPT0008`/409；判重键是「用户 + 目标类型 + 原因」，不含 `targetId`）；`GET /api/reports/list`、`PUT /api/reports/resolve/:id` |
 | 会话 | `GET /api/user-sessions/all`、`DELETE /api/user-sessions/admin/:id`、`DELETE /api/user-sessions/admin/user/:userId/all` |
 | 运维 | `GET /api/audit-logs?…`（审计，内联）、`GET /api/backup/export`、`POST /api/backup/import`、`GET /api/rss/api-usage?days=`、`POST /api/auto-status/auto-complete`、`POST /api/auto-status/check-premieres` |
 
@@ -412,9 +417,11 @@ flowchart LR
 | `419` | 响应拦截器 3 | 视为 access token 过期，同样刷新并重试；失败时**自行**复制一份登出逻辑（链尾拿不到前一段收尾），并 `reject` 刷新请求的错误 |
 | `403` + body `forceEmailChange` | 响应拦截器 1 | 不登出，只把 `forceEmailChange` 写入快照并派发 `auth:force-email-change`，`App` 弹出不可关闭的强制改邮箱 Modal（调用 `PUT /api/auth/change-email`，成功后建议登出） |
 | `409`（仅刷新端点） | `refreshAccessToken` | 当作**成功**：另一标签页刚轮换了同一枚 refresh token，浏览器 cookie 已更新，直接重试原请求 |
-| `>= 500` | 响应拦截器 2 | 派发 `api-error`，3 秒提示"服务器不可用"或后端 `message`；注意 refresh 返回 5xx 会同时被当成会话失效 |
+| `>= 500` | 响应拦截器 2 | 派发 `api-error`，`AppContent` 用 `errorMeta` 拼成 `<错误码>: <文案> (<参考号>)` 后展示 **10 秒**并带一键复制；注意 refresh 返回 5xx 会同时被当成会话失效 |
 | `404` | 组件自处理 | 例如分享文件夹 `404` → "分享不存在" |
-| 其它 `4xx` | 组件读取 `err.response.data.message` | 表单/操作错误提示；前端不解析业务错误码，只认 `message` 与几个布尔标志 |
+| 其它 `4xx` | 组件走 `formatApiError(err, fallback)` | 统一出口在 `src/utils/errorMeta.js`：从 `err.response.data` 取 `message`/`error`/`ref`，剥离旧版内嵌的 ` [CODE·ref]` 后缀，再拼成 `USR0007: 该邮箱已注册 (000 123 456)` 形态。前端**不按错误码分支**（不做 `if (code === ...)`），但会把码原样展示给用户，作为报障时的定位锚点 |
+
+错误信封本身是契约的一部分：后端 4xx/5xx 响应体为 `{ message, error, ref, status }`，`error` 是 `XXXYYYY`（三字母前缀 + 四位数字）形式的错误码，`ref` 是 0–999999999 的整数参考号。三个字段各有独立缺失语义——`error` 不合法（正则不匹配）时只显示文案；`error` 合法而 `ref` 非法时显示 `CODE: 文案`（不带宽号段）；`message` 缺失时用调用方传入的 fallback 文案。前端展示层把 `ref` 补零到 9 位并按三位一组空格分隔，所以 `ref = 123456` 会显示成 `000 123 456`，与服务端日志里的裸数字需要手动对齐。旧的 `formatErrorId` 已删除，新增组件不要再自己拼错误串。
 
 请求侧的约定同样属于契约（后端必须接受）：认证只走 httpOnly cookie；所有非 GET 请求需要 `X-XSRF-TOKEN`（值来自 `GET /api/csrf-token`，或任一响应体里出现的 `csrfToken` —— 拦截器会自动替换内存值）；每个请求带 `X-Requested-With: XMLHttpRequest`；上传为 `multipart/form-data`。
 
@@ -438,11 +445,11 @@ flowchart LR
 1. **注册表与代码互相矛盾**：`ADMIN.BACKUP_*` 指 `/api/admin/backup/*`，代码打 `/api/backup/*`；`NOTIFICATIONS.LIST` 是 `/api/notifications`，实际请求是 `${LIST}/list`；`ADMIN.SITE_CONTENT(key)` 与公开读取路径完全相同（同一个 URL 既当后台写入口又当公开读取，权限只能靠方法区分）。改任一侧前先用后端路由确认真实路径。
 2. **注册表整组空转**：`API.ADMIN.*` 没有任何组件引用，后台 20+ 页全部用内联字面量；`THEMES.UPLOAD_WALLPAPER`、`THEMES.SET_DEFAULT`、`AUTH.CSRF_TOKEN`、`SERIES`、`FAVORITES`、`FOLLOWS`、`HISTORIES`、`TRANSLATE_BATCH`、`HEALTH` 等同样空转（`ICONS` 分组与 `THEMES.UPLOAD_ICON`、`ADMIN.LOGIN` 已随图标引擎移除与后台登录改版删除）。删条目不会破坏功能，但"改注册表 = 改接口"的假设不成立。
 3. **关键端点未注册**：`/api/auth/refresh`（会话续命）、`/api/auth/sse-ticket`（实时通知）、`/api/translate`（运行时翻译）、`/api/notifications/clear-read`、`/api/announcements/*`、`/api/categories`、`/api/banners`、`/api/review/*`、`/api/version(s)/*`、`/api/episode-trash/*`、`/api/saved-folders`、`/api/activity/*`、`/api/stats/calendar|activity-heatmap|episode-lifecycle`、`/api/auto-status/*`、`/api/backup/*`、`/api/rss/api-usage`、`/api/admin/creators|register|role|user-admin-access|verify-password`。
-4. **字符串模板被当路径工厂**：`API.THEMES.LIST.replace('/list', '')` 生成 `POST /api/themes`；`API.STATS.RECOMMENDATIONS('personalized')` 把"id 参数"当魔法值。两者都把语义藏在字符串处理里。
+4. **字符串模板被当路径工厂**：`API.STATS.RECOMMENDATIONS('personalized')` 把"id 参数"当魔法值用，首页用一个不存在的剧集 id 走同一条路径。（`API.THEMES.LIST.replace('/list', '')` 那处漂移已随 Refine 迁移消除——主题的增删改现在走 `refineDataProvider` 的 `themes` 资源，`create: '/api/themes'` 是显式声明的。）
 5. **路径前缀与缓存耦合（已反转）**：`vite.config.js` 的 workbox `runtimeCaching` 已被刻意清空——出于隐私考虑（API 响应含个人追番/历史/通知与站点配置，登出后 Cache Storage 不自动清理）不再缓存任何 `/api/` 或 `/uploads/` 响应，另用 `navigateFallbackDenylist` 排除这两个前缀；离线读取完全依赖应用层缓存（`site_settings_cache`、`translation_cache_v2`、`offline_queue`）。若未来要恢复运行时缓存，必须同时评估登出清理（`clearClientData` 会删除全部 Cache Storage）。
 6. **URL 字面量会长期存活**：`offline_queue` 存 `{ method, url, data }`；`index.html` 静态写死 `/api/rss`；`ThemeEditorModal` 用 `/^(\/uploads\/|https?:\/\/)/` 校验壁纸地址，只接受 `/uploads/...` 或绝对 http(s) 地址——后端若把上传目录改名或返回相对无前缀路径，主题壁纸会静默失效。
 7. **站点内容键与子路径同命名空间**：新增一个名为 `email`、`settings`、`upload`、`test-email`、`pwa-manifest` 的内容键会与专用子路径冲突；新增专用子路径也可能遮蔽同名键。
-8. **跨域未接线**：`VITE_API_BASE_URL` 在 README 中有说明，但源码无 `axios.defaults.baseURL`；`/uploads` 也没有对应的环境变量。
+8. **同一源站常量写了两处**：`DEFAULT_API_BASE_URL` 同时存在于 `src/utils/apiBase.js` 与 `vite.config.js`（后者供 `index.html` 的 `__API_BASE_URL__` 注入），改源站只能两处同改；漏改一处会让 CSP `connect-src`、RSS 订阅链接与 axios 的 `baseURL` 指向不同域名，表现为「页面能开、接口全挂」或「接口通、图片 404」。同理，任何新增的直连通道（不走 axios）必须用 `apiUrl()`/`assetUrl()` 补全，否则在跨域默认部署下会打到前端域名。
 
 ## 改动端点时的检查清单
 

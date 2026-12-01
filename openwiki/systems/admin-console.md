@@ -1,7 +1,7 @@
 ---
 type: system
 title: 管理后台：布局、角色可见性与待办
-description: 归纳 /admin/* 管理后台的外壳与校验链（AdminLayout 二次 verify、心跳、登出、useOutletContext 传 admin）、仪表盘按 creator/admin/superadmin 分层的入口与 pending-counts 红色徽章、各管理页按职责域的边界，以及 adminApi + 表格 + Modal 的共用模式与新增后台页的同步清单。
+description: 归纳 /admin/* 管理后台的外壳与校验链（AdminLayout 二次 verify、心跳、登出、useOutletContext 传 admin）、仪表盘按 creator/admin/superadmin 分层的入口与 pending-counts 红色 Tag 徽章、各管理页按职责域的边界，以及 adminApi + Refine + AdminResponsiveTable（桌面表格／移动卡片）的共用模式与新增后台页的同步清单。
 tags: [admin-console, role-visibility, pending-counts, admin-layout, react-router]
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
@@ -70,15 +70,15 @@ sources:
     resource: repo://src/utils/clearClientData.js
   - id: openwiki-source-56ece19ff58ff888bdcfad24
     resource: repo://src/utils/refineDataProvider.js
-generated: { by: "zcode", at: "2026-11-17T17:20:17.142Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-17T17:20:17.142Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # 管理后台：布局、角色可见性与待办
 
-管理后台是同一份前端 SPA 内的第二棵路由树：只要 `location.pathname` 以 `/admin` 开头，`AppContent` 就切到后台的 `<Routes>`，不渲染 `NavBar`、`AnnouncementBanner`、`FooterBeian` 等前台组件。它没有独立的构建产物、没有第二套登录体系，视觉上是一套与前台隔离的后台画布：`AdminLayout` 用 Arco Design React（MIT）的 `Layout`/`Menu` 外壳、按需导入 Arco 组件 CSS，加上项目自有 `src/styles/admin.css`（基于 Arco token），挂载时给 `body` 加 `admin-light` 类锁定浅色（旧的 `src/admin-kit/`「源力」样式已整体删除）。数据层自 2026-11 起由 Refine（headless）承担：14 个列表/CRUD 页经 `src/utils/refineDataProvider.js` 的资源映射读写，其余 8 个非列表页保持手写 fetch。页面入口由**按角色过滤的侧边栏**与仪表盘卡片共同提供。
+管理后台是同一份前端 SPA 内的第二棵路由树：只要 `location.pathname` 以 `/admin` 开头，`AppContent` 就切到后台的 `<Routes>`，不渲染 `NavBar`、`AnnouncementBanner`、`FooterBeian` 等前台组件。它没有独立的构建产物、没有第二套登录体系，视觉上是一套与前台隔离的后台画布：`AdminLayout` 用 Arco Design React（MIT）的 `Layout`/`Menu` 外壳、按需导入 Arco 组件 CSS，加上项目自有 `src/styles/admin.css`（基于 Arco token），挂载时给 `body` 加 `admin-light` 类锁定浅色（旧的 `src/admin-kit/`「源力」样式已整体删除）。数据层自 2026-11 起由 Refine（headless）承担：15 个列表/CRUD 页经 `src/utils/refineDataProvider.js` 的资源映射读写，其余 8 个非列表页保持手写 fetch。页面入口由**按角色过滤的侧边栏**与仪表盘卡片共同提供。
 
 整体结构、`verify` 校验链与标题映射已在 [路由与守卫](../architecture/routing-and-guards.md) 中详述，本文只补齐后台自身的分工：外壳负责"谁是 admin"与"你能去哪"，仪表盘负责"今天有什么待办"，各管理页负责"这件事怎么做"，`adminApi` + 全局 axios 拦截器负责"请求怎么发出去"。
 
@@ -158,7 +158,7 @@ sequenceDiagram
 | `friendLinks` | 友链管理 | 待审友链 |
 | `themes` | 主题审批 | 待审投稿主题 |
 
-`Badge` 组件在计数为假值（`0`/`undefined`）时直接返回 `null`，所以"没有待办"与"接口失败"在界面上无法区分——`pending-counts` 的 `.catch(() => {})` 会把错误也压成"无徽章"。徽章只在仪表盘挂载时拉取一次，没有轮询；停留在仪表盘不会自动更新，离开再回来才会重新请求。
+徽章不是 Arco `Badge` 而是 `<Tag color="red" className="admin-card-badge">`，渲染条件是 `card.badge > 0`——所以"没有待办"与"接口失败"在界面上无法区分。`pending-counts` 的 `.catch(() => {})` 会把错误也压成"无徽章"，而 `pendingCounts` 的初值是显式的 `{ episodes: 0, reports: 0, feedbacks: 0, friendLinks: 0, themes: 0 }`，因此首帧不会出现 `undefined > 0` 的假象。徽章只在仪表盘挂载（或 `admin` 变化）时拉取一次，没有轮询；停留在仪表盘不会自动更新，离开再回来才会重新请求。
 
 ### 角色 × 功能可见性矩阵
 
@@ -243,13 +243,13 @@ flowchart TD
 | `AdminCategories` | 分类树/列表的增删改 | `/api/categories` |
 | `AdminBanners` | 首页轮播图增删改与启用开关 | `/api/banners`、`/api/banners/all` |
 | `AdminSiteContent` | 以 key 为单位的站点文案：`about`、`settings`（站点名/欢迎语/PWA/背景）与隐私政策、用户协议等页面 | `/api/site-content/`、`PUT /api/site-content/:key` |
-| `AdminThemes` | 主题（壁纸+图标组合）管理：系统/个人、启用停用、默认主题、JSON 导入导出 | `API.THEMES.ALL`、`API.THEMES.ADMIN_UPDATE(id)` |
-| `AdminThemeReview` | 主题投稿三档审批（`pending`/`approved`/`rejected`），通过即上架为系统主题 | `API.THEMES.ALL`、`API.THEMES.REVIEW(id)` |
+| `AdminThemes` | 壁纸主题管理：系统/个人、启用停用、默认主题、JSON 导入导出 | refine 资源 `themes`（`/api/themes/all`、`POST /api/themes`、`PUT·DELETE /api/themes/:id`） |
+| `AdminThemeReview` | 主题投稿三档审批（`pending`/`approved`/`rejected`），通过即上架为系统主题 | refine 资源 `themes` + `useCustomMutation` 打 `POST /api/themes/:id/review` |
 | `AdminAnnouncements` | 公告的发布/编辑/删除，以及横幅、弹窗、站内通知、邮件推送开关 | `/api/announcements`、`/api/announcements/:id/send-email`、`/api/announcements/:id/send-notification` |
 
 `AdminSiteContent` 的保存是"读全量 → 按 key 拼 JSON → 回写"的模式，且当 `editingKey === 'settings'` 时会调用 `SiteSettingsContext` 的 `refreshSettings()`，让站点名、欢迎语、PWA 图标等立即在全站生效，无需刷新页面。写入 `settings` 与 `about` 的连带影响见 [站点设置与公告](./site-settings-and-announcements.md)。
 
-主题两个页面的分工值得强调：`AdminThemes` 是"素材与上架状态的家"，`AdminThemeReview` 是"投稿的审批台"。前者用 `isSuper` 决定新建主题是否直接标为系统主题（`isSystem: isSuper`），并承载 `isDefault`/`enabled`/`isSystem` 三个开关；后者只做审批动作并通知作者。主题渲染与图标映射的机制见 [主题与图标](./theming-and-icons.md)。两个页面都通过 `src/utils/apiEndpoints.js` 的 `API.THEMES.*` 常量取路径，是后台上少数不手写字符串路径的页面。
+主题两个页面的分工值得强调：`AdminThemes` 是"素材与上架状态的家"，`AdminThemeReview` 是"投稿的审批台"。前者用 `isSuper` 决定新建主题是否直接标为系统主题（`isSystem: isSuper`），并承载 `isDefault`/`enabled`/`isSystem` 三个开关；后者只做审批动作并通知作者。主题渲染机制见 [主题与外观](./theming-and-icons.md)。两页都不再直接引用 `API.THEMES.*` 常量——它们已被 Refine 资源 `themes` 取代（`create` 显式声明为 `/api/themes`），`apiEndpoints.js` 里的 `THEMES` 分组如今只剩前台与主题工坊在用。
 
 ### 运营处置
 
@@ -281,7 +281,8 @@ flowchart TD
 后台页面在实现上高度同构，改动时按这些共同点定位能少走很多弯路：
 
 - **传输层：`adminApi`**。`src/utils/adminApi.js` 只是 `axios` 的五个方法别名，刻意不加任何 `Authorization` 头——认证完全依赖 httpOnly cookie。因此所有后台请求都会经过 `src/utils/axiosConfig.js` 的全局拦截器：请求侧为写操作挂 `X-XSRF-TOKEN`；响应侧遇到 `401` 先尝试 `/api/auth/refresh` 再重试，最终失败时因为路径以 `/admin` 开头会**整页跳转** `/login`；遇到 `419` 走同一套刷新逻辑；遇到 `403` 且带 `forceEmailChange` 则触发强制改邮箱流程。对后台的直接后果是：任何一次权限失效都会导致整页卸载重载，页面上未提交的编辑内容随之丢失。
-- **列表与数据层**：14 个列表/CRUD 页走 Refine（`useTable`/`useList`/`useCreate`/`useUpdate`/`useDelete`/`useCustomMutation`），表格用 Arco `Table`（**必须用 `columns` props 传列，`<Table.Column>` children API 在当前版本渲染为空**），分页条用 Arco `Pagination` 且渲染条件按 `result.total > 0`（按当前页数据判空会让空页的分页条消失、把用户卡死）。分页模式：client（`AdminUsers`、`AdminFriendLinks`、`AdminEpisodes` creator 视图——provider 返回全量、refine 内部切片，**dataProvider 不得再切片，否则双重分页第 2 页起为空**）与 server（`episodes`/`episode-trash`/`review-*`/`reports`/`feedback`/`audit-logs`）并存；fetchAll 类资源（`admin-users`/`my-episodes`/`review-all-full`）按 `limit=200` 循环依赖 `totalPages`。其余 8 个手写页保持 `adminApi` + 原生按钮组。
+- **列表与数据层**：15 个列表/CRUD 页走 Refine（`useTable`/`useList`/`useCreate`/`useUpdate`/`useDelete`/`useCustomMutation`），表格用 Arco `Table`（**必须用 `columns` props 传列，`<Table.Column>` children API 在当前版本渲染为空**），分页条用 Arco `Pagination` 且渲染条件按 `result.total > 0`（按当前页数据判空会让空页的分页条消失、把用户卡死）。分页模式：client（`AdminUsers`、`AdminFriendLinks`、`AdminEpisodes` creator 视图——provider 返回全量、refine 内部切片，**dataProvider 不得再切片，否则双重分页第 2 页起为空**）与 server（`episodes`/`episode-trash`/`review-*`/`reports`/`feedback`/`audit-logs`）并存；fetchAll 类资源（`admin-users`/`my-episodes`/`review-all-full`）按 `limit=200` 循环依赖 `totalPages`。其余 8 个手写页保持 `adminApi` + 原生按钮组。
+- **窄屏列表：`AdminResponsiveTable`**。它不是新表格，而是 Arco `Table` 的响应式包装：桌面直接透传 `columns`/`data`/`rowKey`/`expandedRowRender` 等全部 props，移动端（`useMediaQuery('(max-width: 768px)')`）把每行渲染成一张卡片——第一个数据列当卡片标题、最后一列当操作行、其余列变成「标签 / 值」对，空值显示 `-`。列可用 `mobile: 'title' | 'actions' | 'hidden'` 覆盖默认分派，`mobileActions={false}` 可关掉「末列即操作行」的推断；加载态是一个居中的 `<Spin>`，空态优先用调用方传入的 `noDataElement`。当前 **7 个页面**用了它：`AdminEpisodes`、`AdminUsers`、`AdminCategories`、`AdminReview`、`AdminEpisodeTrash`、`AdminAuditLogs`、`AdminFriendLinks`；样式在 `src/styles/admin.css` 的 `.admin-mobile-card*` 一组，断点 768px 在 JS 常量与 CSS `@media` 两处各写一遍，改一处不会带动另一处。其余后台页仍在用裸 `Table`，所以后台的移动端体验并不统一——新增列表页应直接用 `AdminResponsiveTable`。
 - **页面头部**。规范是项目自有 `admin.css` 的 `.admin-page-header`（左 `.admin-page-title`/`.admin-page-desc`、右 `.admin-page-actions`）骨架，覆盖全部后台页面：标题不带 emoji、配色走 CSS 变量。新后台页直接沿用该骨架，不要再手写 flex + `<h2>` 头部。
 - **内容编辑表单**。剧集新增/编辑与管理员新增账号是整页表单；迁移后的分类、轮播图、友链、创作者主页等用 Arco `Modal` + Arco `Form`（layout vertical，提交走 refine mutations）。两种形态并存：重表单（多字段+上传+裁剪）用整页，轻表单用 Modal。
 - **搜索**：列表页用后台专用的 `AdminSearchInput`（`AdminEpisodes`、`AdminUsers`），它在本地 `data` 上按 `searchKey` 过滤并给出最多 8 条候选，支持上下键与回车选中；公开站的 `SearchInput` 与它完全独立，两者不要混用。空列表用 `EmptyState`（可带插画变体与行动按钮）。
@@ -289,7 +290,7 @@ flowchart TD
 - **提示**：没有全局 toast。每个页面自管 `error` / `success`（或 `message`）state，渲染成 `.error-message` / `.success-message` 区块，成功文案多用 3 秒定时器自动清除。
 - **i18n**：所有可见文案走 `useI18n()` 的 `t()`，日期用 `new Date(...).toLocaleDateString(locale)` 适配中英格式。核心命名空间为 `adminDashboard`（卡片标签与描述）、`pageTitle`（浏览器标题）与各页自己的命名空间（`adminEpisodes`、`adminUsers`、`adminThemeReview`…）。
 - **错误边界**：`src/components/AdminErrorBoundary.jsx` 实现了后台专用的错误面板（⚠️ + 错误信息 + 刷新按钮，通过 `static contextType = I18nContext` 取文案），但 `App.jsx` 只 `import` 了它、**从未挂载**；后台实际由 `App.jsx` 底部的通用 `ErrorBoundary` 包裹。也就是说当前后台任何一个页面抛错都会让整棵 App 树落到通用错误页，而不是后台局部面板。若需要"后台单页崩溃不影响外壳"，必须显式把 `AdminErrorBoundary` 包到 `AdminLayout` 的 `Outlet` 外层。
-- **路径常量**：`src/utils/apiEndpoints.js` 里有完整的 `ADMIN` 区块，但除主题两页用 `API.THEMES.*` 外，后台基本都直接写 `/api/...` 字面量；同一能力可能有两套前缀（例如 API 用量走 `/api/rss/api-usage`）。改接口路径时需要全局搜索，不能只改常量表。
+- **路径常量**：`src/utils/apiEndpoints.js` 里有完整的 `ADMIN` 区块，但后台页面基本都直接写 `/api/...` 字面量，列表/CRUD 页则走 `refineDataProvider` 的资源映射；同一能力可能有两套前缀（例如 API 用量走 `/api/rss/api-usage`）。改接口路径时需要全局搜索，不能只改常量表。
 
 ## 新增后台页的同步清单
 
@@ -302,7 +303,7 @@ flowchart TD
 5. **页面自身的角色门（可选）**：若页面还要做二次限制，在 `useEffect` 里 `if (admin.role !== 'superadmin') navigate('/admin/dashboard', { replace: true })`，与现有 9 个页面保持一致。
 6. **`src/locales/zh.js` 与 `src/locales/en.js` 同步**：`adminDashboard.*`（卡片标题与描述）、`pageTitle.adminXxx`、以及页面自己的文案命名空间。项目约定新字符串必须同时加到两个语言文件，缺英文键会回退到中文文案。
 7. **（可选）`/api/admin/pending-counts` 消费**：若新页承接一种待办，需要后端在该响应里加字段，并在 `pendingCounts` 初值对象里补上默认 `0`，否则首帧渲染会取到 `undefined`（徽章条件是 `card.badge > 0`，会静默隐藏）。
-8. **列表/CRUD 页（Refine）**：在 `src/utils/refineDataProvider.js` 的 `RESOURCES` 里登记资源（list/create/update/deleteOne/listKey/clientSide/serverPagination/fetchAll），页面用 refine hooks；**server 模式**页记得让后端返回 `total`；**下拉选择器需要全量时**用 `fetchAll` 资源 + `useList({ pagination: { mode: 'off' } })`（分页 useTable 只给当前页）。`useCustomMutation` 成功后要手动 `refetch()`（不带 resource 不会自动失效列表缓存）。
+8. **列表/CRUD 页（Refine）**：在 `src/utils/refineDataProvider.js` 的 `RESOURCES` 里登记资源（list/create/update/deleteOne/listKey/clientSide/serverPagination/fetchAll），页面用 refine hooks、表格用 `AdminResponsiveTable`（自动获得移动卡片布局，并在列上按需写 `mobile`）；**server 模式**页记得让后端返回 `total`；**下拉选择器需要全量时**用 `fetchAll` 资源 + `useList({ pagination: { mode: 'off' } })`（分页 useTable 只给当前页）。`useCustomMutation` 成功后要手动 `refetch()`（不带 resource 不会自动失效列表缓存）。
 
 ## 已知陷阱
 

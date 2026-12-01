@@ -5,7 +5,7 @@ description: 前端从 index.html 内联脚本、main.jsx 模块副作用到 App
 tags: [boot-sequence, entry-point, react-context, provider-tree, error-boundary, csp, security-headers]
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:37:19.788Z
+    at: 2026-12-01T17:27:21.346Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -17,6 +17,8 @@ sources:
     resource: repo://src/App.jsx
   - id: openwiki-source-0509c6ce7b137b179b6d51eb
     resource: repo://src/components/BrowserCompat.jsx
+  - id: openwiki-source-c3990f6bf8f6470b161d22e1
+    resource: repo://src/components/CaptchaWidget.jsx
   - id: openwiki-source-f9734547844d49639091dec3
     resource: repo://src/components/InstallPrompt.jsx
   - id: openwiki-source-0563314e4e01b2956353b034
@@ -39,7 +41,7 @@ sources:
     resource: repo://src/utils/polyfills.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "zcode", at: "2026-11-13T19:07:27.754Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 ---
 
 # 启动链与全局 Provider 树
@@ -77,14 +79,15 @@ flowchart TD
 
 ```
 React / ReactDOM → App → './utils/polyfills' → './index.css'
-                → './utils/axiosConfig' → 'altcha'
+                → './utils/axiosConfig' → 'altcha' → 'altcha/i18n/{zh-cn,en}'
+                → 'altcha/themes/cupcake.css'
 ```
 
 后面的副作用依次是：
 
 1. **polyfills**：`src/utils/polyfills.js` 只补 ES2019–ES2020 缺口（`Object.fromEntries`、`Promise.allSettled`、`Array.prototype.flat/flatMap`、`String.prototype.matchAll`、`globalThis`）。构建目标是 `es2019`（`vite.config.js`），即语法会被降级、但 API 不会被打补丁，所以缺失的运行时 API 必须手工补齐；它排在 axios 之前执行是必要的，axios 与后续 SDK 都依赖 `Promise`。
 2. **axiosConfig 是副作用导入，不可移除**：`import './utils/axiosConfig'` 没有任何具名导入，模块顶层即设置 `axios.defaults.baseURL = API_BASE_URL`（来自 `apiBase.js`，跨域直连后端源站；未配置时保持相对路径）、`axios.defaults.timeout = 15000`、`withCredentials = true`，立刻调用 `initCsrf()` 发起 `GET /api/csrf-token`，并注册请求/响应拦截器：非 GET 请求等待 `csrfReady` 并带 `X-XSRF-TOKEN`、419 与 401 触发双 token 刷新并排队重试、403 + `forceEmailChange` 打标、5xx 派发自定义事件 `api-error`。删掉或挪进懒加载 chunk 会同时失去 CSRF 注入、自动刷新、401 跳登录，以及 `AppContent` 里那条红色错误提示。请求细节见[状态与持久化](./state-and-persistence.md)。
-3. **`import 'altcha'` 注册 Web Component**：`altcha` 只在被导入时注册 `<altcha-widget>` 自定义元素，而使用它的表单（`Login`、`Register`、`VerifyEmail`、`FriendLinks`）全部位于懒加载路由里，因此必须在这里提前注册，不能等路由 chunk。
+3. **`import 'altcha'` 注册 Web Component**：`altcha` 只在被导入时注册 `<altcha-widget>` 自定义元素，而使用它的表单（`Login`、`Register`、`VerifyEmail`、`FriendLinks`，以及 `FeedbackModal`、`ReportModal`、剧集编辑）全部位于懒加载路由里，因此必须在这里提前注册，不能等路由 chunk。紧随其后的两行 `altcha/i18n/*` 注册内置中英文案包，`altcha/themes/cupcake.css` 引入内置 Cupcake 主题样式——样式本身按 `[data-altcha-theme]` 容器选择器生效，所以 `CaptchaWidget` 把 widget 包在 `<div data-altcha-theme="cupcake">` 里，而不是给 widget 传 `theme` 属性（altcha v3 启动时会清空组件自身属性，挂在元素上的主题选择器不稳定）。
 4. **Service Worker 注册**：仅在 `'serviceWorker' in navigator` 时动态 `import('virtual:pwa-register')` 再 `registerSW({ onOfflineReady })`。动态导入把注册逻辑隔离在独立 chunk；`vite.config.js` 用 `registerType: 'autoUpdate'`，因此没有「有新版本，请点击更新」的 UI，新 SW 在下次加载时接管，`onOfflineReady` 只打一条 console 日志；`devOptions.enabled: false` 意味着开发环境根本没有 SW。缓存策略与离线队列见[PWA、离线与兼容性](../systems/pwa-offline-and-compat.md)。
 5. **`beforeinstallprompt` 提前捕获**：React 挂载前该事件就可能触发，一旦错过就无法再次唤起安装提示。这里全局 `preventDefault()` 后把事件存到 `window.__pwaDeferredPrompt`，并派发 `pwa-install-available` 自定义事件；`InstallPrompt` 挂载时先读全局变量、再订阅事件，两路兜底，安装成功后会把全局变量清空。
 6. **原生表单校验提示拦截**：文档级 `invalid` 监听（capture 阶段）`preventDefault()` 掉浏览器的原生气泡，改从内置的 `VALIDATION_MSG_MAP`（`valueMissing` / `typeMismatch`(email/url/default) / `tooShort` / `patternMismatch`，中英两份）取文案，语言取自 `document.documentElement.lang` 前缀而非 React i18n；随后 `setCustomValidity(msg)` 让元素保持 `:invalid` 样式，并在元素后面插入 `<span class="validation-msg">`（样式见 `index.css` 的 `.validation-msg`）。`input` 监听用 `requestAnimationFrame` 合并高频输入，清 `customValidity` 并移除提示。两个隐含耦合：提示依赖 `nextElementSibling` 的 DOM 结构，且这套文案表是独立于 `src/locales/` 的第二套字典，新增约束类型需要两处同时补。

@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-17T17:32:03.710Z",
+  "updatedAt": "2026-12-01T18:03:10.534Z",
   "command": "update",
-  "gitHead": "ce75cafb8050c7bad4376624dd5feaab86e48a33",
-  "model": "host-agent/zcode",
+  "gitHead": "f9baa51f6a759739a7762df96d8dee7125fda1d5",
+  "model": "host-agent/workbuddy",
   "status": "complete",
-  "language": "zh"
+  "language": "zh-CN"
 }

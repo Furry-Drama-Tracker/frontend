@@ -16,8 +16,6 @@ sources:
     resource: repo://src/components/AdminLayout.jsx
   - id: openwiki-source-c3990f6bf8f6470b161d22e1
     resource: repo://src/components/CaptchaWidget.jsx
-  - id: openwiki-source-0563314e4e01b2956353b034
-    resource: repo://src/components/Login.jsx
   - id: openwiki-source-363227886f5861d63e167a11
     resource: repo://src/components/OfflineIndicator.jsx
   - id: openwiki-source-9793b3dd98a0e62ec68a07c3
@@ -34,12 +32,14 @@ sources:
     resource: repo://src/utils/apiEndpoints.js
   - id: openwiki-source-37ca2d167bb7e856d4f1a11c
     resource: repo://src/utils/axiosConfig.js
+  - id: openwiki-source-e51c4e3287513c0f08595c3f
+    resource: repo://src/utils/errorMeta.js
   - id: openwiki-source-091078cd4f585582a9efba7a
     resource: repo://src/utils/offlineQueue.js
-generated: { by: "zcode", at: "2026-11-13T19:07:27.754Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:37:19.788Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # HTTP 层、CSRF 与双 Token 刷新
@@ -215,6 +215,17 @@ window.dispatchEvent(new CustomEvent('auth:token-refreshed', { detail: { user: m
 - 合并**只在 `localStorage.user` 已存在时执行**（`if (stored)`）。没有快照（例如刚被登出清空）时即使刷新成功也不写、不派发，`AuthContext` 那边也保持 `user` 为 `null`。
 - 这次合并写入的字段集合与 `AuthContext.storeUserToLocalStorage` 的字段集合并不一致（后者写 `_id`/`uid`/`accountId`/`username`/`isEmailVerified`/`role`/`avatar`；合并则补写 `forceEmailChange`，不写 `uid`/`avatar`/`email`）。快照字段是「谁最后写谁生效」，读取方不要假设某个字段一定存在——依赖 `user.email` 的 UI（例如注销密码校验）不能从快照取值，需要走服务端校验或重新拉取用户信息。`localStorage` 只是快照，权威会话状态始终在 cookie 与服务端，详见[状态与持久化](./state-and-persistence.md)。
 
+## 错误文案的统一拼装（errorMeta）
+
+`src/utils/errorMeta.js` 是错误展示的唯一出口，2026-11 起展示格式改为「**错误码: 提示文案 (参考号)**」，例如 `USR0007: 该邮箱已注册 (000 123 456)`：
+
+- `formatErrorRef(ref)`：参考号补零到 9 位、三位一组空格分隔（`123456789` → `123 456 789`），非法值返回 `null`。
+- `formatErrorMessage(code, ref, message)`：`code` 不匹配 `^[A-Z]{3}\d{4}$` 时只返回文案；`code` 合法但 `ref` 非法时省略括号段。
+- `describeApiError(err, fallback)` 返回 `{message, code, ref}`（**不再**返回拼好的 `id`），把后端 `message` 经 `stripEmbeddedSuffix` 剥离旧版 `[CODE·ref]` 后缀后原样交给调用方。
+- `formatApiError(err, fallback)` 是所有 `catch` 的统一出口，内部即 `formatErrorMessage(code, ref, message)`。
+
+旧版 `formatErrorId`（`USR0007-000123456` 连字符格式）已删除，新增错误展示不要手拼 `data.message` 或自己拼编号。
+
 ## 登出、软拦截与错误事件
 
 除刷新外，这条链还向 window 派发四类事件，消费方都是 React 层：
@@ -224,7 +235,7 @@ window.dispatchEvent(new CustomEvent('auth:token-refreshed', { detail: { user: m
 | `auth:session-expired` | 401 且刷新失败/被跳过；或 419 刷新失败 | `detail.type: 'user'`，419 失败时额外带 `reason: 'refresh-failed'` | `AuthContext`（`type === 'user'` 时 `setUser(null)`）、`OfflineIndicator`（destructive 配色的「登录已过期」提示，3 秒后自动消失） |
 | `auth:token-refreshed` | 刷新成功且存在用户快照 | `detail.user`（合并后的快照） | `AuthContext`（合并进 `user`） |
 | `auth:force-email-change` | 任意请求返回 `403` 且 body 带 `forceEmailChange` | 无 | `AuthContext`（把 `forceEmailChange` 置真） |
-| `api-error` | 任意响应 `status >= 500` | `status`、`message`、`messageKey` | `AppContent`（优先显示 `message`，否则 `t('common.serverUnavailable')`，3 秒后自动消失） |
+| `api-error` | 任意响应 `status >= 500` | `status`、`message`、`messageKey`、`error`（错误码）、`ref`（参考号） | `AppContent`（优先显示 `message`，否则 `t('common.serverUnavailable')`；文案经 `formatErrorMessage` 拼成「码: 文案 (参考号)」，10 秒后消失，并带一键复制整串） |
 
 **跳转规则。** 两段登出逻辑都自己判断路径，而不是交给路由守卫（路由层面的兜底见[路由与守卫](./routing-and-guards.md)）：
 

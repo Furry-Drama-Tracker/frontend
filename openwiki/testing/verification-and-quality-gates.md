@@ -1,8 +1,8 @@
 ---
 type: quality-gates
 title: 验证与质量门禁（无测试框架）
-description: 本仓库没有测试运行器、也没有 CI 质量门禁，唯一自动化检查是 npm run lint（ESLint 9 flat config，--max-warnings 0）；本页给出 lint 的真实语义与范围、生产构建与 preview 冒烟的能力边界，以及认证/会话刷新、主题外观、审核流转、PWA 缓存的可勾选手工回归清单，并记录 playwright 依赖空转的风险。
-tags: [verification, lint, eslint-flat-config, build-smoke, manual-regression, pwa-cache]
+description: 本仓库没有测试运行器、也没有 CI 质量门禁，唯一自动化检查是 npm run lint（ESLint 9 flat config，--max-warnings 0）；本页给出 lint 的真实语义与范围、生产构建与 preview 冒烟的能力边界，以及认证/CSRF 刷新、QQ 登录回调、Altcha 人机校验、主题外观、审核流转、PWA 缓存的可勾选手工回归清单，并记录 playwright 依赖空转的风险与「manifest 不再运行时改写」等易误判预期。
+tags: [verification, lint, eslint-flat-config, build-smoke, manual-regression, pwa-cache, captcha]
 sources:
   - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
     resource: repo://.github/workflows/openwiki-update.yml
@@ -22,16 +22,22 @@ sources:
     resource: repo://src/components/AdminDashboard.jsx
   - id: openwiki-source-3739c7ad76ebd944dc04aa97
     resource: repo://src/components/AdminReview.jsx
+  - id: openwiki-source-c3990f6bf8f6470b161d22e1
+    resource: repo://src/components/CaptchaWidget.jsx
   - id: openwiki-source-8e2cf47532f4659008db992a
     resource: repo://src/components/EpisodeDetail.jsx
-  - id: openwiki-source-0563314e4e01b2956353b034
-    resource: repo://src/components/Login.jsx
+  - id: openwiki-source-09cb0e4016a5b2a602d84f5d
+    resource: repo://src/components/Modal.jsx
+  - id: openwiki-source-d1fbdb22641f163420b033a5
+    resource: repo://src/components/QQCallback.jsx
   - id: openwiki-source-9793b3dd98a0e62ec68a07c3
     resource: repo://src/contexts/AuthContext.jsx
   - id: openwiki-source-7898acfb0042c03f592a292f
     resource: repo://src/contexts/I18nContext.jsx
   - id: openwiki-source-a179f998ae5318f35e50729c
     resource: repo://src/contexts/ThemeContext.jsx
+  - id: openwiki-source-db9545db1db6a07d2bbbc612
+    resource: repo://src/hooks/useEpisodes.js
   - id: openwiki-source-397248f5d0f5e1b6d6a02a0d
     resource: repo://src/utils/apiBase.js
   - id: openwiki-source-37ca2d167bb7e856d4f1a11c
@@ -40,10 +46,10 @@ sources:
     resource: repo://src/utils/offlineQueue.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "zcode", at: "2026-11-17T17:20:17.142Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-17T17:20:17.142Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # 验证与质量门禁（无测试框架）
@@ -93,12 +99,12 @@ eslint . --ext js,jsx --max-warnings 0
 ```
 
 - `eslint.config.js` 是 **ESLint 9 flat config**（`export default [...]`），规则只挂在一个配置对象上：`files: ['**/*.{js,jsx}']`。
-- 忽略名单是四条：`ignores: ['dist', 'dev-dist', 'node_modules', 'public']`——**`public/` 已加入忽略**，所以 `public/altcha.js`（vendored Altcha）与 `public/workers/*.js`（hash-wasm 产物）不再被 lint，换掉/升级这些第三方文件不会影响 lint 结果。
+- **`public/` 已加入忽略**，所以 `public/altcha.js`（脚本直连时代的 Altcha 遗留副本，现已换成 npm 依赖、文件本身无引用）与 `public/workers/*.js`（hash-wasm 产物）不再被 lint，换掉/升级这些第三方文件不会影响 lint 结果。
 - **`--ext js,jsx` 在 flat config 下不是"文件范围限制"。** ESLint 9 会把 `--ext` 翻译成一条额外的 `{ files: ['**/*.js', '**/*.jsx'] }` 配置，效果等同于"把这些扩展名也纳入遍历"，而不是"只检查这些扩展名"。真正决定规则是否生效的是配置里的 `files`，决定哪些文件被枚举的还有 ESLint 内置的 `**/*.js`、`**/*.mjs` 默认项。`generate-icons.mjs` 会被枚举，但 `.mjs` 不匹配配置里的 `files`，所以**它一条规则都没跑**。
 
 ### 失效的 disable 注释：不再报错
 
-脚本里的 `--report-unused-disable-directives` 参数已移除，`eslint.config.js` 也显式配置 `linterOptions: { reportUnusedDisableDirectives: 'off' }`——失效的 `eslint-disable` 注释不再导致 lint 失败。仓库里有 4 处 `// eslint-disable-next-line react-hooks/exhaustive-deps`（`Modal.jsx`、`AdminEpisodeTrash.jsx`、`useCategories.js`、`useEpisodes.js`），在 `exhaustive-deps` 本身也被关闭的现在，它们已经是**无害的死注释**；清理与否都不影响门禁，但新增代码不应再依赖这种压制写法。
+脚本里的 `--report-unused-disable-directives` 参数已移除，`eslint.config.js` 也显式配置 `linterOptions: { reportUnusedDisableDirectives: 'off' }`——失效的 `eslint-disable` 注释不再导致 lint 失败。仓库里有 4 处 `// eslint-disable-next-line react-hooks/exhaustive-deps`（`Modal.jsx`、`AdminFeedback.jsx`、`useCategories.js`、`useEpisodes.js`），在 `exhaustive-deps` 本身也被关闭的现在，它们已经是**无害的死注释**；清理与否都不影响门禁，但新增代码不应再依赖这种压制写法。
 
 ### `--max-warnings 0`：warn 规则已被清空
 
@@ -190,6 +196,8 @@ oxc: { drop: process.env.NODE_ENV === 'production' ? ['console', 'debugger'] : [
 - [ ] **`forceEmailChange` 的 403 会更新用户快照。** 超管未改邮箱时后端拦截写操作 → 前端写入 `forceEmailChange: true` 并广播 `auth:force-email-change`，全局拦截层出现（见[路由分区与访问守卫](../architecture/routing-and-guards.md)）。
 - [ ] **会话心跳只在前台跳。** 登录后每 5 分钟 `POST /api/user-sessions/heartbeat`，但 `document.visibilityState === 'hidden'` 时跳过。把标签页挂后台十几分钟再回来，期望先看到 `/api/auth/me` 与 `/api/csrf-token` 各一次（`visibilitychange` 处理器），会话若已过期则按上面的登出路径走。
 - [ ] **绕过 axios 的通道没有拦截器。** 通知的 `EventSource`、任何手写 `fetch` 都不会自动带 CSRF、也不会触发刷新。改动这类代码时必须自己处理（背景见[通知与实时推送](../systems/notifications.md)）。
+- [ ] **QQ 登录是整页跳转的三段式，回调页必须能自愈。** 验证链：点「QQ登录」→ 地址栏跳到第三方授权页且 `sessionStorage.qq_oauth_state` 已写入 → 授权后回到 `/auth/qq/callback` → 自动 `POST /api/auth/qq/callback` 并跳首页。再验证两条失败路径：把 URL 里的 `code` 删掉应停在回调页并提示「缺少授权码」；把 `state` 改成别的值应提示「状态校验失败」且不发起请求。后端未配 `QQ_APPID`/`QQ_APPKEY` 时 `/api/auth/qq/start` 返回 501，此时应给出可读提示而不是白屏。
+- [ ] **人机校验（Altcha）的 payload 只能从组件事件拿。** 反馈、举报、友链申请、剧集写入等 7 处表单都嵌了 `<altcha-widget>`；如果提交时提示「请先完成人机验证」，先确认 `statechange` 事件是否真的把 `payload` 写进了表单 state，而不是去看后端。单独验证一次：填完表单但不勾验证码直接提交 → 应在**本地**被拦下（前端显式 `captchaRequired`），不发请求；勾选后再提交才应产生请求。
 
 ### B. 主题与外观（图标引擎已删除）
 
@@ -219,7 +227,7 @@ oxc: { drop: process.env.NODE_ENV === 'production' ? ['console', 'debugger'] : [
 - [ ] **运行时缓存已清空。** `workbox.runtimeCaching` 是空数组，且 `navigateFallbackDenylist` 排除 `/api/` 与 `/uploads/`——断网时除预缓存应用外壳外，所有 API/媒体请求都直接失败；验收离线行为时不要按旧文档期待"首页数据离线可刷"。恢复任何缓存条目必须连同登出清理（`clearClientData`）一起评估。
 - [ ] **`/uploads/` 不再被缓存。** 同名路径换图立即生效（原 CacheFirst 的"30 天旧图"陷阱已随缓存清空消失）；代价是图片永远走网络。
 - [ ] **`registerType: 'autoUpdate'`，没有"有新版本"的提示。** 部署后不必等用户点按钮，但也不会主动弹出刷新：验证方式是部署新构建后重新加载页面，检查页脚 `__APP_VERSION__` 变新、DevTools 里 SW 状态为 activated and running。
-- [ ] **运行时 manifest 会覆盖构建期 manifest。** 站点设置加载成功后，`link[rel=manifest]` 的 `href` 被改指 `/api/site-content/pwa-manifest`；后端不可用时保持构建期那一套。验证安装性时先确认后端在跑，否则你测的是构建期 manifest。
+- [ ] **manifest 不再被运行时覆盖。** 站点设置加载后只会改 `apple-touch-icon`、`application-name`、`theme-color` 等 meta，`link[rel=manifest]` 始终指向构建期注入的同源 `manifest.webmanifest`（源码注释解释了跨域部署下动态 manifest 会以 API 域名解析 `start_url`/`scope`）。所以「后台改了 PWA 名称但桌面图标名没变」是预期行为——要改 manifest 内容只能改 `vite.config.js` 重新构建。
 - [ ] **离线写只有评分走队列。** 队列键 `offline_queue`，24 小时过期、同请求去重、单条最多重试 3 次后丢弃，仅在浏览器 `online` 事件时由 `processOfflineQueue` 重放（没有"回前台就重放"的路径）。其他离线写操作（收藏、评论等）不会排队——别在验收里替它们假设离线可用。
 
 ### E. 文案与语言（静默失败）
@@ -240,7 +248,7 @@ oxc: { drop: process.env.NODE_ENV === 'production' ? ['console', 'debugger'] : [
 
 - 想真正用它，需要补齐三件事——配置文件、测试目录与脚本（例如 `playwright.config.js` + `e2e/` + `"test:e2e": "playwright test"`），并且要显式 `npx playwright install` 下载浏览器（`playwright` 包本身不再在安装时自动下载）。这些都**尚未存在**，不要凭空执行。
 - 更便宜的第一步是把已有的两道静态门禁搬进 CI：新建一个工作流（或在现有工作流里加 job），跑 `npm ci` + `npm run lint` + `npm run build`。注意现有 `openwiki-update.yml` 的 `add-paths` 只提交 `openwiki`、`AGENTS.md`、工作流自身与 `CLAUDE.md`，**它不是、也不该被当成质量门禁**；质量检查要独立触发（`pull_request` / `push`）。
-- 如果只想补一点点行为覆盖，优先级建议按本页清单的失败代价排序：**419/401 刷新**（会把人踢下线）> **审核对照表字段**（会导致盲审）> **SVG 清洗**（安全）> **PWA 缓存**（用户看到旧数据）。
+- 如果只想补一点点行为覆盖，优先级建议按本页清单的失败代价排序：**419/401 刷新**（会把人踢下线）> **审核对照表字段**（会导致盲审）> **Altcha 校验载荷**（投稿/反馈/举报/友链全被后端拦下，且前端反馈离现场很远）> **PWA 缓存**（用户看到旧数据）。
 
 ## 相关页面
 

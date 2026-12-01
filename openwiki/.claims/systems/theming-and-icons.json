@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d44150c87a2b7fbfd6904353e0ae22a8aa0fef24af3059710bd722216ad5ca3f",
+  "pageVersion": "sha256:0e70fc4f1d318e08f07e3310c3d37a6c0804e205bd3b78850aa82bd23035c933",
   "claims": [
     {
       "id": "claim_ea591384b9934882af66446d37af0156",
@@ -61,7 +61,7 @@
       "statement": "壁纸注入在 AppContent 内按三档语义决策：用户 backgroundPrefs.image 且 enabled 为真时用用户壁纸（含自调 opacity/blur）；有壁纸但 enabled 为 false 时不回落站点默认；壁纸槽为空或未登录时回落站点默认主题壁纸（opacity 默认 30、blur 默认 0）；无可用壁纸时移除 --bg-image/--bg-opacity/--bg-blur 与 data-custom-bg；壁纸 URL 经 assetUrl 补全源站。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L449-L473",
+          "resource": "repo://src/App.jsx#L451-L475",
           "version": "repo-lines-v1:sha256:321ae388832978aa8f8d00e8ded319f52efdbc34783add3649d3d09216993530:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4YTY1ZDMzMDAwZTRhY2M5ZWMwZmVjOTRkZmYyZWQ2ODVhOWM5MTA0NWM4ZGFmM2I2NTEwZDcyOThkMDRjOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2OWM2MjQ1MGEwMmI1Yjg0MDAxMzg2ODU0NGRlYWMzZjM3NmQyMzA5ODYwN2EwNWU0ZTI1YzE3Yjg0YjAwNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2NDAyMzQ0MWViMDMxMTRjOWE4OGZjNDNjZTA3NjRlNTJiMTE4MWQwMjliMmMxNmQ4Yzg4Y2UxYTA1NDgxOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlZGZkZWVjNzZjNTdhNGQwM2VmMjVhNDQ0MGY4ZTBmZjlmMDA1MDg4NjQ5M2IwYTk3NzU4MDBiZjY3NWJjYjMifQ"
         },
         {
@@ -75,7 +75,7 @@
       "statement": "data-custom-bg 是壁纸层的总开关，被两处消费：index.css 用它把 body::before 从 mesh 渐变切换为 var(--bg-image)（含 --bg-opacity 透明度与 --bg-blur 模糊）并隐藏噪点层 body::after；FooterBeian 用 MutationObserver 观察该属性，仅在启用自定义背景时给右下角信息加毛玻璃底。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L431-L475",
+          "resource": "repo://src/App.jsx#L433-L477",
           "version": "repo-lines-v1:sha256:02075962d8107527e9390d1ed663177d15508c67718f6a26711d06fd53667899:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNThiZDhjNGNkNGU0ZDVhMzZjNTY0ZTA0ZGJlZDBkMDA0ZjYwYzRkOTAyM2ZjNzYxNTZhNjQ3Y2E3MmE0NTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmYjg5NWM4MThlZWE1N2VjOGI2MjI0ZTg3NGVkMjhjYzY3ZmY3NTcwYWE2ZDg4NTAzMDMyYjE4OTE2ZWE3ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5YWY0YjczYzU3ZTdjOWFkNWUyOTMyOTYwZjdiY2UzYTQ3MWQ2MjNjYTY1OGM1ZTQyZjBmNDhiZDU1ZGIwODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjZTEyMDJiMzYxZDhkODg4NTM3YWRhZDg2Mzk0ODMyZjAyODU0MmJhYzQzNTk5ODkwMDUyM2YwMDQxYzU1NzYifQ"
         },
         {
@@ -89,7 +89,7 @@
       "statement": "站点默认主题壁纸由 AppContent 挂载时的一次 GET /api/themes/active 取回并存为 defaultThemeWallpaper，该请求不响应主题选择事件；因此后台更换站点默认主题后，已打开的页面需刷新才会更新兜底壁纸。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L433-L447",
+          "resource": "repo://src/App.jsx#L435-L449",
           "version": "repo-lines-v1:sha256:026d8ca9af33ff55c9117e780033a7c648e49bdcd52a879567b86aa99ec43409:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyNjMwMDVkYmM4MzUxMDhlNDlmNGM3YzNjMzFhYTg5MTMyNGQ5ZjUyODI5ZWNlOWJkNzAzZDBhOTYwNjhiNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxMzQ1M2VkM2IyODM4MWJhZjFiMTI4ZjU5ZmIwMWRlOGVkZTM2Mjk5ZjBhYTZlMDI3ODJjZGU1YjBmMDNkYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3ZTEyNjM0OWI0MzA3N2E5MmIxNGFkNTM2ZTBkZWUzYTY5MzUwZTg4MDkzZmI0NGZhYzNhZWZlOThmMzllYjYifQ"
         }
       ]
@@ -219,10 +219,66 @@
           "version": "repo-lines-v1:sha256:e04ac5081ac92536287fd7c144942d898552faf7c3bce2bf4c1ffc98a861baad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3MzI3NzVlZWU3NzAwMThkYjdkNzlkMDM1YTAxNjMwMTVhMDE2ZGUxN2ViYmY4ODg0OTAyZWM2ZDFkOWZjZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0N2E2YzY1YTExNTliMWZmZTdhODkzMmJmNjg2NTA4YWQwMjA2MTNjNWVkMmY1YzljOWJkYTg3N2ZkODEzZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiNzQyYWUzYTY1MmY3M2VlYjExNDZlOWEzOWM0NGJiZDJiYjY3MGIxNDE3ZGU2MmYyM2FmYTBkZDBhNjU4NjEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_8b4f60264e464bd2bcf78605e224c617",
+      "statement": "主题数据层已分裂：后台 AdminThemes 与 AdminThemeReview 改用 Refine 的 themes 资源（useList/useCreate/useUpdate/useDelete 加 useCustomMutation），资源定义在 refineDataProvider 的 RESOURCES.themes（list=/api/themes/all、create=/api/themes、update/deleteOne=/api/themes/:id），两页代码里不再出现 API.THEMES.*；用户侧的 ThemeColorPicker 与 ThemeWorkshop 仍直接 axios + API.THEMES.*。",
+      "evidence": [
+        {
+          "resource": "repo://src/components/AdminThemeReview.jsx#L41-L44",
+          "version": "repo-lines-v1:sha256:c64a79edec2b245d127d8df97f5d6d96c90fc99d610d138357c12b22f664ddf7:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmJlZGQzNmY2ZjQzZTE5ZWY0MmQ3YzA2YTBiNmZiODNmNzMwMjgyZGM3YWVlZThlYjFiMTVlMWQyMDVmYjAwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2EzZTQ2Zjk0Mjc2YjZmNmY0ZWQxZjAyYWY3OGJlZjZhMmVlMWM0MzlkZDU1ODRiOTczOTQ4MzEzMjE0ZDJiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDcxMWQxZDlkOWY0MjdkY2RhY2ViZmI3MmJhOTcxMTRkZGYzYzNjNTc3NGM3N2JlYWM5NWJhNzFlN2MzODY3ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWUyYTk1MTg0N2EyNGIwOGFkMGM4NGE5YTg4NTA4YmU0M2U1YmFhMjM5YWNmM2VkNTQyNjlkODU2YTliNWUxNiJ9"
+        },
+        {
+          "resource": "repo://src/components/AdminThemes.jsx#L39-L42",
+          "version": "repo-lines-v1:sha256:c64a79edec2b245d127d8df97f5d6d96c90fc99d610d138357c12b22f664ddf7:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmJlZGQzNmY2ZjQzZTE5ZWY0MmQ3YzA2YTBiNmZiODNmNzMwMjgyZGM3YWVlZThlYjFiMTVlMWQyMDVmYjAwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2EzZTQ2Zjk0Mjc2YjZmNmY0ZWQxZjAyYWY3OGJlZjZhMmVlMWM0MzlkZDU1ODRiOTczOTQ4MzEzMjE0ZDJiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDcxMWQxZDlkOWY0MjdkY2RhY2ViZmI3MmJhOTcxMTRkZGYzYzNjNTc3NGM3N2JlYWM5NWJhNzFlN2MzODY3ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjA4YjIyMjk3MGE0ZjY2ODFjNTI3M2QzMGI2ZDYzOTAwNzc4NzM1YzJmMDBmNTgyNjA1ZjIyNmY3ZDQ2MjBjMCJ9"
+        },
+        {
+          "resource": "repo://src/utils/refineDataProvider.js#L110-L115",
+          "version": "repo-lines-v1:sha256:90c24fa3a1c0734c770f089c0276d55f78c4fa08c41cc5cea5dbceecce4c13e0:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjA3ZDgxMTg2NWRmZTUxODA0NDkyNjZiMTMzN2VlYTQyNDIxYjVlNDNlMjY4NzRkNjViOGUyZjk3ZGNmMDg5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZiYmFkOGE1OGI5NDdjMjM1Y2JhM2U5MTMzM2ZiYmEwNjNiOGY2MTY5ZmQwOTU1YzNkOTI2OWY2MjlmZTcyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDE3YjJmMGFmNmQ0MThlMTk5MDhjZGQyMzY2ZTI3OTRmYjM4Mjg5MGU1YWEyMzYxMzk4MWQ1MzliMWMzNjBjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzIxMTc4MTU4NWE2Mzc5MzAwZjliZTk2Njk0N2ZlNmI3NzlkYmU0ZWI5ODdiMzUzMzY5ZGJiNzdjODBhOWEwYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_bb0a41f51fd44287a1a5aeb7f7a3833e",
+      "statement": "AdminThemes 的三个开关（启用/停用、设为站点默认、系统↔个人）都走 useCustomMutation 打 PUT /api/themes/:id/admin，分别传 values { enabled } / { isDefault } / { isSystem }，不是注册表里的 SET_DEFAULT 端点；新建主题时把 isSystem: isSuper 随 useCreate 一并落库。",
+      "evidence": [
+        {
+          "resource": "repo://src/components/AdminThemes.jsx#L67-L67",
+          "version": "repo-lines-v1:sha256:c67526679c33ff95fc362aa9e109f8f1b53b9c29e87ff4bdbf1ed4c09db3ddff:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY3NTI2Njc5YzMzZmY5NWZjMzYyYWE5ZTEwOWY4ZjFiNTNiOWMyOWU4N2ZmNGJkYmYxZWQ0YzA5ZGIzZGRmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY3NTI2Njc5YzMzZmY5NWZjMzYyYWE5ZTEwOWY4ZjFiNTNiOWMyOWU4N2ZmNGJkYmYxZWQ0YzA5ZGIzZGRmZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTA4YTlhYjc2ZmMxOWZjNGJlYWQ4NTk3MGY4MDNlMjI5ZmM2NWYwZmMzOGQyYWFhZjdiODAyMjhhYzRhZTI0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzFlMGM4MThmMDU2YTY3YjUyMWZhYWY2OWJjN2FjYjI2MDk5ZGUyNDUwOWMwYzMyY2M0NWUyYTBmZDAxZjIxMCJ9"
+        },
+        {
+          "resource": "repo://src/components/AdminThemes.jsx#L88-L122",
+          "version": "repo-lines-v1:sha256:0fde5b9e46a9e3a9373b41653d193247cd7ba2a6431e155b435ec5a7c3c6cea6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjYjI5MmY1Y2Y1YTEyYTBiY2FiODc3ZGMxYWQyMWNiZjBlMzBlMjAxNDNlOWVjNGI2MGRhYTg2Yzk1MjQxZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1OGM0NzZjMTNmNGQ3ZDVlNjRkOTYxNDdhYTFhNzRiNzdiNmMzYWU2NjdmZjExOWU2NzM0MDAyYjUyOTc5NzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlZmQzYzliZDQyNzgyNmNiNDc0YmQ0ZTQ1ZjljMjIwOTIwOGJkMzVlOThlZjkwMmU1MTU3OTgxYjM3ZDBkNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxNTljMWQ3YmNmOWY5ZjQyNTZjNGZiZTM5ZWVhZjFkYWRmYzkzZWE4NTZlNGI5MGFlMWNkMWZhNWM1ODRmOTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e05eeb5357cd4c1a80fff8d953479497",
+      "statement": "审核动作（通过/驳回/反向复核）统一走字面量 POST /api/themes/:id/review（useCustomMutation），驳回必须填写 note 否则前端拦下；该路径没有进 RESOURCES 也不是注册表方法。失败提示走 formatApiError，带后端错误码与参考号。",
+      "evidence": [
+        {
+          "resource": "repo://src/components/AdminThemeReview.jsx#L84-L88",
+          "version": "repo-lines-v1:sha256:ec0d7bcbd43106c94893454b27bd8b8da637f0155783f60084ca2c5382d8093c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWE2ZTRkZTcwMGY0NTAwZWQyZDg0Y2RhNTY0OTQ3NTdlYzdhMDE3ZjE2ZjVmNzdkZmNjMzFlOWZkODYxZDYzOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDk5OWYzMmZiZmNhMTBlNmExNGY3ZGIyNTJmMGVjM2Q0MWQ4MTllZmNiYjMwMzMwZmE5NTI3ODlhMzBkYzMxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDI3NjcxOWQ3ZjdhYzBjZTZlNmUzM2UzZWRiOWNiZTAwOGI2NTg4Y2UwMGRhY2Q1OWU4NTI5MjY5OThiMzRiMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmM5ZDVmN2YzM2VjMmFhNWIwODljODk5YWYxNjEyZGQ1NWE5ZGQ0YzVhYjVhZWE1OGNmNDA0ZDIzYmU3YjQ3MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf3e8d40adb94b9691c96dd18c1bd46b",
+      "statement": "主题色预设来自 ThemeContext 导出的 PRESET_COLORS，共 9 个固定 hex（#4f46e5、#7c3aed、#be185d、#dc2626、#ea580c、#ca8a04、#15803d、#0e7490、#1d4ed8），经 Provider 以 presetColors 下发给 ThemeColorPicker，再加自定义取色器。",
+      "evidence": [
+        {
+          "resource": "repo://src/components/ThemeColorPicker.jsx#L63-L63",
+          "version": "repo-lines-v1:sha256:0d9a96207155372f1369aa8e5c4b3170336932fd2b18a4056614c7c3fd5f5ebb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ5YTk2MjA3MTU1MzcyZjEzNjlhYThlNWM0YjMxNzAzMzY5MzJmZDJiMThhNDA1NjYxNGM3YzNmZDVmNWViYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ5YTk2MjA3MTU1MzcyZjEzNjlhYThlNWM0YjMxNzAzMzY5MzJmZDJiMThhNDA1NjYxNGM3YzNmZDVmNWViYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGM2YmNiMTU2YWZjNGEzOWQzMjJiMTdkMWU3MGNjZmRkMDQ1ZDQyZjk5ZTFhZGIxOTBhZDRiMGUwY2JjZmQ4NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2E1ZjBkNGZmZTM2ZmI0NDUxOGFiMWNmYzQwYTNkYjViOTljMGZhYTFlY2QxYjQxNDY2YjkzNjMyOTAzYjRiYiJ9"
+        },
+        {
+          "resource": "repo://src/contexts/ThemeContext.jsx#L76-L79",
+          "version": "repo-lines-v1:sha256:fab878b039927891a1d5aed0d9498a96f940f83de19be30dbc46559562700cc8:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2MxNWZmYzUyOWI3N2Q3ZjQzZTUxYjM1OTM0OWViYTRhMzZiMDlkM2EyYjkxMGI5YjA2Y2Y0MzcyYWUxNTcwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAyZDJjMGQ2ZGM1ZTc0ZDkyZmExNGI5MWRiZWEyNjQwOTBiZWIzNWZkYjkxODhkOWIzNDExODFkY2U5ZjRjZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDY3ZmU3NmIwYjUzMjU0NTUzNGMyNmRiMGFiZDgwOTRjMDYwNTdmNmVkOWUwNTIyZjNjM2U3NWQ0NmM2ZDMzOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjc3YTg2NGU1N2M4OTY2MjUzOWJlN2NhYzNkYzNmNTVkMzVhMGRhMDIyNWZlMWU1NWE0MTk0OGU5OWQ2ZTg4MSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-16T17:37:19.788Z"
+    "at": "2026-12-01T17:27:21.346Z"
   }
 }

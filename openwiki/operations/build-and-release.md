@@ -1,7 +1,7 @@
 ---
 type: operations
 title: 构建、配置与部署
-description: 汇总兽剧前端的发布面：npm 脚本与 Node 版本约束、Vite 8 配置要点（git short sha 版本号注入、生产剥离 console/debugger、依赖预打包白名单、开发代理与 no-store、es2019 目标）、构建期与运行时两套 PWA manifest 的分工、环境变量与跨域边界、同域 nginx 部署拓扑、index.html 的 CSP 与元信息，以及 OpenWiki 定时更新的 GitHub Actions 工作流。
+description: 汇总兽剧前端的发布面：npm 脚本与 Node 版本约束、Vite 8 配置要点（git short sha 版本号注入、生产 oxc.drop 剥离 console/debugger、依赖预打包白名单、开发代理与 no-store、es2019 目标）、构建期 manifest（运行时改向已移除）、环境变量与跨域直连边界、同域 nginx 与 ESA 纯静态拓扑、index.html 的 CSP 与元信息，以及 OpenWiki 定时更新的 GitHub Actions 工作流。
 tags: [build, vite, deployment, nginx, pwa-manifest, csp, ci-workflow]
 sources:
   - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
@@ -46,10 +46,10 @@ sources:
     resource: repo://src/utils/polyfills.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "zcode", at: "2026-11-16T17:37:19.788Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:37:19.788Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # 构建、配置与部署
@@ -68,7 +68,7 @@ verified:
 | `npm run lint` | `eslint . --ext js,jsx --max-warnings 0` | 唯一自动化门禁。`--max-warnings 0` 让任何警告变成失败；但规则面刻意放宽——react-hooks 插件的实验性规则（`set-state-in-effect`、`immutability`、`refs`、`exhaustive-deps` 等）、`no-unused-vars`、`no-empty`、`no-useless-escape`、`react-refresh/only-export-components`、`react/display-name` 均关闭，`reportUnusedDisableDirectives` 置 off（脚本参数一并移除）；`public` 与 `dist`、`dev-dist`、`node_modules` 一起在 `eslint.config.js` 里被忽略 |
 | `npm run generate-icons` | `node generate-icons.mjs` | 手动步骤，从 `public/icon.svg` 重生成 PNG 图标，见"图标与静态资源" |
 
-**Node 版本已有仓库内约束。** `package.json` 现在声明 `"engines": { "node": ">=20.19" }`（Vite 8 要求；ESA 构建时优先读取该声明来选择 Node 版本），README 的书面要求仍是 Node.js >= 20、npm >= 9，`.github/workflows/openwiki-update.yml` 固定用 Node 22。低于 20.19 的版本会在支持 `engines` 的安装环境被拦下；CI 与 ESA 构建各自的 Node 版本要求以这三处声明为准。
+**Node 版本已有仓库内约束。** `package.json` 声明 `"engines": { "node": ">=20.19" }`（Vite 8 要求；ESA 构建时优先读取该声明来选择 Node 版本），`README.md` 的环境要求也已同步为 Node.js >= 20.19，`.github/workflows/openwiki-update.yml` 固定用 Node 22。低于 20.19 的版本会在支持 `engines` 的安装环境被拦下；CI 与 ESA 构建各自的 Node 版本要求以这三处声明为准。
 
 **仓库没有测试运行器。** `AGENTS.md` 明确写着 "No test runner is configured"，`package.json` 里也没有 `test` 脚本；`devDependencies` 里的 `playwright` 在源码与脚本中没有任何引用，不要以为存在端到端测试套件。发布前能自动化的检查只有 lint（质量门禁的整体视图见[验证与质量门禁](../testing/verification-and-quality-gates.md)）。
 
@@ -119,9 +119,9 @@ oxc: {
 
 ### 依赖预打包白名单
 
-`optimizeDeps.noDiscovery: true` 关掉了 Vite 的依赖扫描，只有 `include` 里列出的包会被预打包：`react`、`react-dom`、`react-dom/client`、`react/jsx-dev-runtime`、`react/jsx-runtime`、`react-router-dom`、`axios`、`qrcode`。这份名单是**显式 allowlist**，新增运行时依赖时必须同步加进去，否则首次请求会走按需优化路径（通常表现为开发期一次整页刷新）。
+`optimizeDeps.noDiscovery: true` 关掉了 Vite 的依赖扫描，只有 `include` 里列出的包会被预打包：`react`、`react-dom`、`react-dom/client`、`react/jsx-dev-runtime`、`react/jsx-runtime`、`react-router-dom`、`axios`、`qrcode`，以及后台迁移带入的 `@arco-design/web-react`（含 `es/_util/react-19-adapter`）、`@refinedev/core`、`@tanstack/react-query` 与其传递依赖 `react-is`、`dayjs`（含 `zh-cn`/`en` locale）、`b-validate`。这份名单是**显式 allowlist**，新增运行时依赖时必须同步加进去，否则首次请求会走按需优化路径（通常表现为开发期一次整页刷新）。
 
-白名单本身已经漂移：`src/main.jsx` 直接 `import 'altcha'`，而图标迁移（ac3e6c8）引入的 `@fortawesome/*`、`@icons-pack/react-simple-icons`、`simple-icons` 也没有列入 `include`（原 `lucide-react` 已移除）。它们靠"按需发现"能跑，但这正是不该依赖的路径；新增运行时依赖时应同步更新这份显式名单。
+白名单仍有漂移：`src/main.jsx` 直接 `import 'altcha'`（还有 `altcha/i18n/*` 与 `altcha/themes/cupcake.css`），图标迁移（ac3e6c8）引入的 `@fortawesome/*`、`@icons-pack/react-simple-icons`、`simple-icons` 也没有列入 `include`（原 `lucide-react` 已移除）。它们靠"按需发现"能跑，但这正是不该依赖的路径；新增运行时依赖时应同步更新这份显式名单。
 
 ### 开发服务器：代理与缓存头
 
@@ -203,17 +203,19 @@ server {
 - 示例里没有设缓存头。实际部署应给 `/assets/`（文件名带 hash）长缓存，给 `index.html`、`sw.js`、`manifest.webmanifest` 加 `Cache-Control: no-cache`——否则浏览器可能拿旧 `index.html` 去请求已被替换的 hash 资源，而 `sw.js` 被缓存会拖住 PWA 的 `autoUpdate`。
 - 前端没有配置 `base`，所有资源引用都是根绝对路径（`/icon.svg`、`/assets/...`、`/api/rss`），manifest 的 `start_url`/`scope` 与 Service Worker 作用域也都是 `/`。**子路径部署（如 `example.com/app/`）需要同时改 `base`、这些绝对引用与 manifest 字段，不是改一行 nginx 能解决的。**
 
-### 跨域部署：改环境变量不够
+### 跨域部署：现在就是默认形态
 
-`README.md` 描述的做法是：在 `.env.production` 里写 `VITE_API_BASE_URL=https://your-backend-api.example.com`，再在 `src/utils/axiosConfig.js` 里加 `axios.defaults.baseURL = import.meta.env.VITE_API_BASE_URL || ''`，最后让后端开 CORS。
+跨域不再需要改代码。链路已经完整接通：`vite.config.js` 用 `loadEnv` 读 `VITE_API_BASE_URL` 算出 `apiBase`，交给 `htmlApiBasePlugin` 把 `index.html` 里的 `__API_BASE_URL__` 占位符替换掉；`src/utils/apiBase.js` 用同一套规则算出 `API_BASE_URL`（生产未设置则取 `DEFAULT_API_BASE_URL`）；`axiosConfig.js` 在模块顶层据此设 `axios.defaults.baseURL`。因此**不设任何环境变量直接 `npm run build`，产物就是直连 `https://fdt-api.xiedada.net` 的跨域版本**——这也是线上默认形态。
 
-现状要说清楚：**第二步在源码里并不存在**。`src/utils/axiosConfig.js` 只设了 `timeout` 与 `withCredentials`，全仓库没有任何 `import.meta.env.VITE_*` 引用，也没有 `baseURL` 赋值。所以跨域部署今天是一次代码改动，`VITE_API_BASE_URL` 目前只是约定；配好环境变量并不会发生任何事（细节见[后端契约地图](../integrations/backend-api-map.md)与[HTTP 与会话](../architecture/http-and-session.md)）。
+改源站时唯一要守的约束是**两处 `DEFAULT_API_BASE_URL` 必须同步**：`vite.config.js` 里那份用于构建期替换 `index.html`，`src/utils/apiBase.js` 里那份用于运行期 axios 与 `assetUrl()`/`apiUrl()`。漏改一处的典型症状是"页面能开、接口全挂"（axios 打到旧域名）或"接口通、图片 404"（`assetUrl` 拼错源站）。
 
-即使补上了这行，还有三处会拦住跨域：
+跨域还有三处配套条件，缺一个就会在浏览器侧失败：
 
-1. `index.html` 的 CSP `connect-src` 只允许 `'self'` 与三个翻译域名，跨域 API 请求会被浏览器直接拒绝；
-2. CSP `img-src 'self' data: blob:` 不含后端域名，跨域后所有 `/uploads` 图片加载失败；
-3. `withCredentials: true` 是全局默认，跨站 cookie 与自定义 CSRF 头（`X-XSRF-TOKEN`、`X-Requested-With`）会触发预检，后端必须放行对应源与头；`/api/rss` 这类写死在 `index.html` 里的同源链接也会指向错误域名。
+1. `index.html` 的 CSP `connect-src` 已经包含 `__API_BASE_URL__`（构建期替换成真实源站），所以跨域 API 请求本身被放行；换成同域部署时该占位符为空串，`connect-src 'self'` 依然成立。
+2. CSP `img-src` 带 `https:` 通配，跨域后 `/uploads` 图片由 `assetUrl()` 补全为后端源站即可加载，不需要再改 CSP。
+3. `withCredentials: true` 是全局默认，跨站 cookie 与自定义 CSRF 头（`X-XSRF-TOKEN`、`X-Requested-With`）会触发预检，后端必须放行前端源与对应头，且 cookie 需 `SameSite=None; Secure`；另外后端给所有响应附的 CSP 响应头会与 meta 取交集，改前端域名时要同步后端白名单。
+
+同域反代（nginx）仍然可用，但那是"另一个拓扑"，必须用 `VITE_API_BASE_URL=''` 构建，让所有路径回到根相对形式。
 
 ### ESA 纯静态托管（默认，阿里云边缘）
 
@@ -240,7 +242,7 @@ CSP 以 `<meta http-equiv>` 写在 `index.html` 里，因此**它随构建产物
 | `style-src` | `'self' 'unsafe-inline'` | 组件大量使用 React 内联 `style`，所以必须保留 `'unsafe-inline'`；不放开任何外部样式源（曾为 Google Fonts 放行 `fonts.googleapis.com`，已随外部字体一起移除） |
 | `img-src` | `'self' data: blob: https:` | 同源、`data:`、`blob:` 之外放开了 `https:` 通配，所有 HTTPS 图片源（外部图床、页脚公安备案图标等）都能加载；纯 HTTP 图片源仍会被拦 |
 | `font-src` | `'self'` | 全站只用系统字体栈（见 `src/index.css` 的 `body`），没有任何外部字体文件，无需为 gstatic 放开 |
-| `connect-src` | `'self'` + `api.mymemory.translated.net`、`translate.googleapis.com`、`api.cognitive.microsofttranslator.com` | `'self'` 覆盖 axios 与 SSE；三个翻译域名是历史直连许可——当前翻译走后端 `/api/translate`（`useTranslation` 里 `axios.post`），`src/` 内没有任何直接请求这些域名的代码 |
+| `connect-src` | `'self'` `__API_BASE_URL__` + `api.mymemory.translated.net`、`translate.googleapis.com`、`api.cognitive.microsofttranslator.com` | `'self'` 覆盖同域部署下的 axios 与 SSE；`__API_BASE_URL__` 是构建期占位符，跨域部署时被替换成后端源站（同域时为空串，等价于没有该条目）；三个翻译域名是历史直连许可——当前翻译走后端 `/api/translate`（`useTranslation` 里 `axios.post`），`src/` 内没有任何直接请求这些域名的代码 |
 | `frame-src` | `'self'` + `player.bilibili.com`、`www.youtube.com`、`embed.nicovideo.jp` | `EpisodeDetail` 会把 B 站（含 `b23.tv`、`av`/`BV` 号）、YouTube、niconico 链接转换成恰好这三家的嵌入地址；缺一个域名该播放器就白屏 |
 | `object-src` | `'none'` | 禁用插件 |
 | `default-src` / `base-uri` / `form-action` | `'self'` × 3 | `default-src` 兜底：未单独列出的指令（`media-src`、`worker-src`、`manifest-src` 等）回退到 `'self'`，本地资源照常、第三方媒体需要显式加指令；`base-uri 'self'` 与 `form-action 'self'` 阻断注入式改写与外站表单提交 |
@@ -308,9 +310,9 @@ Service Worker 本身由构建产物提供：`registerType: 'autoUpdate'` + `mai
 | 新增运行时依赖 | `optimizeDeps.include`；离线兜底走应用层缓存（SW 运行时缓存已清空，恢复须连同登出清理评估）；若暴露全局符号要加 ESLint globals |
 | 新增 `define` 全局常量 | `eslint.config.js` 的 `globals` |
 | 引入新的第三方域名（字体、接口、嵌入播放器） | `index.html` 的 CSP 对应指令（`connect-src`/`font-src`/`frame-src`/`script-src`；图片由 `img-src https:` 通配放开，一般无需改） |
-| 换成跨域部署 | 后端 CORS 与 cookie 策略（SameSite）；构建时设 `VITE_API_BASE_URL`（默认已直连源站，无需改代码）；`/uploads` 渲染经 `assetUrl` 已自动补全 |
+| 换成同域部署 | 构建时置 `VITE_API_BASE_URL=''`；nginx 反代 `/api/`、`/uploads/` 并做 SPA 回退；CSP `connect-src` 的占位符会自动退化为空串 |
+| 换后端地址 | 构建时设 `VITE_API_BASE_URL`（ESA 在控制台「函数变量」配置，会参与构建），或同步修改 `vite.config.js` 与 `src/utils/apiBase.js` 的 `DEFAULT_API_BASE_URL` 两处常量；后端 CORS 与 cookie（`SameSite=None; Secure`）需放行新前端源 |
 | 换域名或子路径部署 | `base`、`index.html` 里的根绝对路径、manifest 的 `start_url`/`scope`、nginx `try_files` |
-| 换后端地址 | 构建时设 `VITE_API_BASE_URL`（ESA 在控制台「函数变量」配置，会参与构建），或同步修改 `vite.config.js` 与 `src/utils/apiBase.js` 的 `DEFAULT_API_BASE_URL` 两处常量 |
 | 换应用图标 | `public/icon.svg` → `npm run generate-icons`；运行时图标在后台"站点内容"里配 |
 | 换 Node 版本 | `package.json` 的 `engines.node`（>=20.19，ESA 构建优先读取）、`README.md` 环境要求、CI `node-version` |
 | 升 Vite 大版本 | `oxc`/`esbuild` 选项位置、`build.target`、`optimizeDeps` 行为都可能变，先跑 `npm run build` 与 `npm run lint` |

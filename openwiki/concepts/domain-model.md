@@ -62,10 +62,10 @@ sources:
     resource: repo://src/utils/apiBase.js
   - id: openwiki-source-56ece19ff58ff888bdcfad24
     resource: repo://src/utils/refineDataProvider.js
-generated: { by: "zcode", at: "2026-11-16T17:37:19.788Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:37:19.788Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # 领域模型与术语表
@@ -156,6 +156,8 @@ erDiagram
 | `isUpcoming` | boolean | 预告状态标记；`true → false` 由后端解释为「转正」 |
 
 **`isScheduled` 决定 `scheduledDate` 与 `releaseDate` 互斥**：提交时若 `isScheduled` 为真，`releaseDate` 一律置 `null`，`scheduledDate` 在勾选「不设预告日期」时也置 `null`；若为假，则 `scheduledDate` 置 `null`、`releaseDate` 取表单值（空则 `null`）。破坏这条互斥会让同一条单集同时带有「预告」与「已发布」两套时间语义。
+
+**单集写入现在要过人机校验，且创作者不得携带播放链接。** `AdminEpisodes` 的新增与修改请求体都带 `altcha: <payload>`（由页面里 `floating="auto"` 的 `CaptchaWidget` 提供），提交前没有 payload 就直接报 `adminEpisodes.captchaRequired` 而不发请求——对应后端的 `EPS0040`/`EPS0041`/`EPS0042`（写路由的 Altcha 门禁）。另一条与角色绑定的规则：`admin.role === 'creator'` 时前端在提交前 `delete submitData.platformLinks`（后端 `EPS0039`，播放链接由管理员审核设置，见后端 ADR-022）；由于单集更新走 `$set` 语义，省略该字段等于保持原值，编辑一条既有带链接的单集不会把旧链接清空。
 
 「一键转正预告集」是前端能观察到的最重要副作用：`SingleEpisodeManager` 的发布按钮把 `isScheduled` 置 `false`、`releaseDate` 置当前时间后调用 `PUT /api/episodes/single/:id`。该组件的注释记录了后端的连锁反应——`isUpcoming` 由 `true` 变 `false` 时把 `currentEpisodes` 加一，并向追番用户发通知；注意请求体本身并**不显式发送 `isUpcoming`**，转正判定是后端根据这次更新推断的。因此**单集操作会改动剧集级别的计数与通知**，不是纯子文档写入。
 
@@ -299,7 +301,7 @@ stateDiagram-v2
 | `legacy` | 无壁纸（旧版配色主题） | **不能**，前端直接拒绝应用 |
 | `full` / `icons` | 仅历史数据可能带 `icons` | 徽章仍会显示，但编辑器只编辑壁纸，应用走壁纸槽 |
 
-主题编辑器（`ThemeEditorModal`）只编辑壁纸与主题色：保存 payload 不再写 `icons`（后端对缺失键保持原值，不会清空旧数据）；导入 JSON 时忽略旧版导出文件中的 `icons` 字段。
+后端的 `ThemeType` 在 ADR-023 之后只剩 `wallpaper` / `legacy` 两值，图标子域与图标槽已整体删除；`computeThemeType` 里的 `full`/`icons` 分支保留下来只为渲染存量数据的徽章，新数据不会再命中。主题编辑器（`ThemeEditorModal`）只编辑壁纸与主题色：保存 payload 不再写 `icons`（后端对缺失键保持原值，不会清空旧数据）；导入 JSON 时忽略旧版导出文件中的 `icons` 字段。
 
 主题审核与剧集审核同构但字段名不同：用 `status` ∈ `pending` / `approved` / `rejected`，审核入口 `POST /api/themes/:id/review`（`action: approve|reject`，驳回必须填 `note`）。**`status` 缺失的历史主题视为已上架**（归入「已通过」列表）。通过后主题升级为系统主题上架市场，结果由后端向作者发站内通知。把主题设成站点默认走 `PUT /api/themes/:id/default`。
 
@@ -379,6 +381,7 @@ stateDiagram-v2
 ## 改动这几处时要连带检查什么
 
 - 改剧集字段：`AdminEpisodes` 表单、`EpisodeDetail` 展示、`EpisodeCard` 摘要、审核差异表 `PENDING_DIFF_FIELDS`、审核列表展示五处都要动；`EpisodeFormModal` 与 `useEpisodeForm` 目前是死代码。
+- 改剧集/单集写路由的入参：记得同时照顾 `altcha` payload（缺了前端会先自己挡下）与 `admin.role === 'creator'` 时被 `delete` 掉的 `platformLinks`——这两处不是通用表单逻辑，只写在 `AdminEpisodes` 的提交分支里。
 - 改审核取值：`ReviewStatusBadge` 的样式/标签映射、`AdminReview` 的 tab、`EpisodeDetail` 的 noindex 判定，以及上文提到的三处默认值分歧。
 - 改收藏/文件夹：`Profile`（增删改、移动、计数本地增减）与 `EpisodeDetail`（收藏按钮 + 文件夹选择器）是两条独立实现，容易只改一处。
 - 改站点内容结构：`AdminSiteContent` 的编辑器、`SitePage` 的宽松解析、`SiteSettingsContext` 的缓存 TTL 三者要一起评估，否则会出现「后台已保存、前台仍旧值」。

@@ -36,14 +36,16 @@ sources:
     resource: repo://src/components/UpdateCalendar.jsx
   - id: openwiki-source-9793b3dd98a0e62ec68a07c3
     resource: repo://src/contexts/AuthContext.jsx
+  - id: openwiki-source-db9545db1db6a07d2bbbc612
+    resource: repo://src/hooks/useEpisodes.js
   - id: openwiki-source-397248f5d0f5e1b6d6a02a0d
     resource: repo://src/utils/apiBase.js
   - id: openwiki-source-091078cd4f585582a9efba7a
     resource: repo://src/utils/offlineQueue.js
-generated: { by: "zcode", at: "2026-11-04T16:54:50.811Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:37:19.788Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # 内容发现、剧集详情与用户内容库
@@ -268,9 +270,11 @@ sequenceDiagram
 
 ## 与 useEpisodes 的边界
 
-`src/hooks/useEpisodes.js` **不是**用户侧列表的 hook：它基于 `adminApi`（依赖管理端 cookie）实现剧集与单集的增删改查，分页参数为 `page` / `limit`（默认 20），并用 `paginationRef` 保存当前分页以避免 `addEpisode` 等回调把 `pagination` 拉进依赖数组；`fetchPage` 在跳页时复用当前 `limit`。它目前只被 `SingleEpisodeManager`（管理端单集管理）消费。
+`src/hooks/useEpisodes.js` **不是**用户侧列表的 hook：它基于 `adminApi`（依赖管理端 cookie）实现剧集与单集的增删改查，分页参数为 `page` / `limit`（默认 20），并用 `paginationRef` 保存当前分页以避免 `addEpisode` 等回调把 `pagination` 拉进依赖数组；`fetchPage` 在跳页时复用当前 `limit`。
 
-用户侧因此存在两套完全独立的列表访问方式：`Home` 直接 `axios.get('/api/episodes')` + 查询参数 + 无限滚动；管理端走 `useEpisodes` + 页码分页。给剧集列表加筛选条件时应只改用户侧那一套，改动 `useEpisodes` 不会影响前台，反之亦然。
+但这条链路目前**整条都是死代码**：`useEpisodes` 唯一的消费者是 `src/components/SingleEpisodeManager.jsx`，而 `SingleEpisodeManager` 没有被任何组件 import——线上真正的单集管理是 `AdminEpisodes` 内展开的行内编辑器（它直接用 `runCustomMutation` 打 `/api/episodes/single/*`，不经过这个 hook）。改单集逻辑时请改 `AdminEpisodes`；只有当你要复活 `SingleEpisodeManager` 时才有必要碰 `useEpisodes`。
+
+用户侧因此存在两套完全独立的列表访问方式：`Home` 直接 `axios.get('/api/episodes')` + 查询参数 + 无限滚动；管理端（`AdminEpisodes`）走 Refine 的 `episodes`/`my-episodes` 资源。给剧集列表加筛选条件时应只改用户侧那一套，改动 `useEpisodes` 不会影响前台，也不会影响后台。
 
 ## 改动清单（易漏点）
 

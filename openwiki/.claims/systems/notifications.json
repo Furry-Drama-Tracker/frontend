@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:73b771a4434680c4abdeeb586e33e6c50f8708ddf1ec0717ae26212bc61e7b69",
+  "pageVersion": "sha256:a9f299d42dbf19a4becf30d1b04c6d3256fbe296bef16c9bab04bf2f72dcc70c",
   "claims": [
     {
       "id": "claim_ea95d5c6510c4bc2ada9d61a70ed9428",
       "statement": "通知链路的宿主只有 NavBar：它通过 useNotifications 建立 SSE 并持有未读数/列表，通过 usePushNotifications 管理推送；AppContent 在 /admin 路由分支只渲染 AdminLayout 而不渲染 NavBar，因此后台页面没有任何 SSE 连接、通知徽标或 PWA 角标更新。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L514-L545",
+          "resource": "repo://src/App.jsx#L525-L556",
           "version": "repo-lines-v1:sha256:034128860c66f2b4399b6a64181dc55285ed32b1fc99e74608af257889d0b130:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNTE3MDgyNzM4MjFiNDY4MThmYjYxYjM3Yjc5NTY5MWE4ODY2YjlmOGMyMWQyZmNlMDQ4NWQ5Y2UxMTA4ZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiY2U2ZWVkOTQxYjQ4YmZlYzMxMTEwMjYyNjExZjYwYTI4MDIxNTAyMDY1NjY1OTkzY2MyOGU2ZDhkZGE2MmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmN2ZiYzcyZjc2ZmUxZThmZDQ3ZGEzODdlOGVlZmMwZmFiYzM4ZTI0YTNhYWI0ZmZhOGFlNDlhMDE0ZTk5ZjMifQ"
         },
         {
@@ -199,11 +199,11 @@
       "statement": "通知文案集中在 notification.* 分组，zh.js 与 en.js 各有一份并用 {title}/{ep}/{status}/{note} 等占位插值（现含 newEpisodeCustom/newEpisodePreviewCustom/previewVideoUpdateCustom/previewInfoUpdateCustom 四条自定义集号变体）；新增通知类型必须同时补齐两份词条，因为 zh 是回退语言、缺键会直接把 key 当文案显示。",
       "evidence": [
         {
-          "resource": "repo://src/locales/en.js#L114-L139",
+          "resource": "repo://src/locales/en.js#L116-L141",
           "version": "repo-lines-v1:sha256:bf4fae15559c54031d1ecb0520b19038af34e8795a521962ec4a21bfca0758d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyOGU2YmRhZjMyOTE3YmJhNmU2MTUyMDcwNjY1OGFhNmY3YmFmZWQ2OWFhZDVkNmZhMDhlNzMwNDBkZGRlNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlZWEwNWViNzdlMWMxOWIyNWE0ZDY1MWNkOTQwNTQ1MDNhMzEzOGU0YjFiNTA2NTIxNDEyNGZkMTMyYjI0MzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzY2NiZjE2YmU3OWQ4NWYzNWY1ZTFlYWU1MWM4ZWU5MWY3ODA5NDlmOGNkZGE2NjQ5OTg1YzFlNWEyOWU3MDIifQ"
         },
         {
-          "resource": "repo://src/locales/zh.js#L114-L139",
+          "resource": "repo://src/locales/zh.js#L116-L141",
           "version": "repo-lines-v1:sha256:0a5e7f5d158b3fac5fd83f33c24d064e32cb8c976d852db9f6257d7ee9a2c109:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyOGU2YmRhZjMyOTE3YmJhNmU2MTUyMDcwNjY1OGFhNmY3YmFmZWQ2OWFhZDVkNmZhMDhlNzMwNDBkZGRlNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlOWQ0NzdlNDQwNGZmNDc5ZGIxMjcyNTg3MDM0YTlhZWM4YjU0ZDk2ZjJhNDg5Mzc4Y2YyYjVlMDg3ZDg2ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1NzRkMGVlNjU0ZjQxYTNjZjdkMWQ1MWM3ODkyNzg0OThmYmFhNzhkZjRjMDY1ODEzODhmZGE3YjUwMjQxZWMifQ"
         }
       ]
@@ -257,7 +257,7 @@
       "statement": "仓库没有自定义 Service Worker 源文件：SW 由 vite-plugin-pwa 生成（registerType autoUpdate，workbox 的 runtimeCaching 已清空、只剩预缓存与 navigateFallbackDenylist，没有 push / notificationclick 处理器），入口只在 main.jsx 注册 virtual:pwa-register，因此推送的展示样式与点击落地页不由本仓库代码决定，前端职责止于把 PushSubscription 登记到后端。",
       "evidence": [
         {
-          "resource": "repo://src/main.jsx#L9-L18",
+          "resource": "repo://src/main.jsx#L14-L23",
           "version": "repo-lines-v1:sha256:bbc14f02291d72df6fb7ee36693dbff7bca2c12a162d6ee470a4e6496ec03356:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5N2MzYzY5MWM4ZTgzODY5MjFiZjVlY2U5ZmMwYWE1MWE2MzUzZTBjYTY1MWY5MWViZmQyMGJlZWFjZGZjZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkNjRiZDY3MzExZGI4MjQzYjMxZWY1NDkwNTMzNDQ4NTAyNzUzMjIyMTRlZDhiODkzZjJiNmM4YzIxMjA0N2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiMTNmYTNiN2Q3MmQ0NDk3ZmRmNTAzMmYxOGFlNTQzNGNlOGMyMDlkNzY1YTJjMzIwNGUwYTEzNDE2MWI2MDEifQ"
         },
         {
@@ -275,7 +275,7 @@
           "version": "repo-lines-v1:sha256:68b04797358f6db5363812f364b11ccd2a8e067330fc3fec51c8c24955256a0c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWMyZTliNTRjYTEwZDJlZmI1MWZhNTdhMzRlOTg0NzVlOTczZjNiMWI4MTEzM2ZjNWI0MDk2ODU2OGE4MjAwZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWRhMTMwOTU3Yjc2MWNmZGVhYTJmODQ3YmI0MWFhYWJhMmE5MTg5OTgzMWI0MjI4OGI0OGExMzRlM2ZjNGQ0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTMyYTZlMjViZDFlYTNhZWUzNzJjZWM3MzRhOWNhMmI1MTM4ZmEyZjJmMGI5ZWJkMzIxYTM3MWE0ZjUwY2M3NSJ9"
         },
         {
-          "resource": "repo://src/utils/apiEndpoints.js#L85-L100",
+          "resource": "repo://src/utils/apiEndpoints.js#L89-L104",
           "version": "repo-lines-v1:sha256:010adc2eb044cac3f35c919ceb95105a04a20c386764519578fb6fb9ee921fc0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjOTBhOWZkYzFiYjE2M2ZjNjRmOWNiNmQ4MWFlNmY2NTM1YmY0NjE2ZjFmZTIwMmJiMzlhNDMzNDk2ZjRhZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0YzU0MTIzMjZlOTA0NjA4Y2U1YzBjMzA1MjUwMWMzYjBlY2M2MTBjY2ZiMjE1YzMyMDIxNTY3ZWM0YWRlZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjYThmNWI4ZjBkMGMwMmU3ZTk1NjYyN2ZjMTZmY2U1NjVlZTQ1YWYyNDg5YzNmZjU5OGEyMDA0YjVjOWQ0MWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxODhkMzI4NzY1ODM1YjdmYzE3OTc2NmMyYzY5OGVlZmM1ZTY4OWI1NWU1YTM0MWQ1MTJkNTQ5NmQzMzg5ZjcifQ"
         }
       ]
@@ -299,10 +299,28 @@
           "version": "repo-lines-v1:sha256:3ef4070d571910c106f65ad862e2dfecc77614a4545dd7d7630849027462dbd0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiZjU2Mjk2ZjA0ODQxOGIzMTk5YzUxYmNmODAwNTQwOGY3ZjgyNTkxNGY5NTA2ZjdjYzEwYTE3NmNkZDEzNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwZTE3NTZlYmI1MDNhMDc0ODg1ZTgxYWYyMDllY2E2MmJkNDNiYzg4ZTcxMzQ2MDYzN2JkMzM3YWYwMjMwOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0ZDA5NGNmZmU3YTI4ZjkzNDE5YmRjNjI2MzYyODA2NTkxNGU0NGQ2N2I5YzE1NGM4OGE3MTc5NjhkOTVhMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhZGRlNDY5NmE1OGE2YzMyMmM3MmQ3MjkxZjFlNGRiYTI3MzQ2Y2E4Njc0YmE4MTgwNThkZmMxNWRiNDA0NTcifQ"
         }
       ]
+    },
+    {
+      "id": "claim_d082b291822d46f79832ac3334e0b7ab",
+      "statement": "Web Push 订阅链路的失败是完全静默的：subscribe 与 unsubscribe 的 catch 只 setLoading(false) 并返回 false，既不写控制台也不走 formatApiError，权限被拒、pushManager.subscribe 抛错、POST /push/subscribe 返回错误码三种原因在 UI 上表现一致（开关弹回去），排障只能靠 DevTools。",
+      "evidence": [
+        {
+          "resource": "repo://src/components/Settings.jsx#L1-L40",
+          "version": "repo-lines-v1:sha256:928fc7b67f8ca9f9d538e6ddf19e3d34cb1f49974bf38d7e175776c02ccdc7ca:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyOWVmNzk1MmUyZjUxOTgxNjhlYmJhNmFlODNhNzlmYzJjYzgwZTczNDU1MzJjOWY2NjA2OTU3MWVjNDM5ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzODNlZGE4MDRmNzUxNjc0Nzc5MGQzNWU4YjM2MGQwNjA3Zjg4MThjNmQ2YzM2OTU0YWNmZjRlN2JlMjI4ZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1MjZlNTNlMDY2ZDg0NmE2OTM1YjNkOTQ4ZDliODk2MGU4NGNmYTllN2YwZmU1ZmNkNGRlOGIyZjg0ODIwNmEifQ"
+        },
+        {
+          "resource": "repo://src/hooks/usePushNotifications.js#L77-L80",
+          "version": "repo-lines-v1:sha256:66b30818b6aa073e514b99d075a595332956cf5c3b99ced8c086ede7a25762a0:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjFiNTFhMTY0OGMzNjQ3MjczZTM3MWRkZGJjNjYwNjQxNzRjMjFjM2E0MzM1OGNhYTA2MjQ1ZjYwNzU2OWI5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjkwZWE1ZDg5MGYwYzViMTgxOGI4MzQ2ZWVmYWVhNmRjNDBhYjBmMDM3YWY5YmViMjBlYzhlMmJlNzg3MzA1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTgxMmYwN2Q5NDg0ZTcwMTIxMjE4NjQ3ZTMxYzcwNGNjNzQ2NjVmZTNkMjRhMTU1MDhkNjljNWU3NWViMWNjOCJ9"
+        },
+        {
+          "resource": "repo://src/hooks/usePushNotifications.js#L99-L102",
+          "version": "repo-lines-v1:sha256:66b30818b6aa073e514b99d075a595332956cf5c3b99ced8c086ede7a25762a0:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjFiNTFhMTY0OGMzNjQ3MjczZTM3MWRkZGJjNjYwNjQxNzRjMjFjM2E0MzM1OGNhYTA2MjQ1ZjYwNzU2OWI5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjVhNzQ5OWYwYjFkZTZiZmRjMTI5MWIzMzlkMDNiYTRlOWI3NWFkZWMyN2M5MTA3NDY0NWFlMmE4YzQ5MjkzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDBiN2JjOTE1MTI1YTc4NjhiYzhhYTU5OWI5MmJkNGFmOThkMmJiNmQ1MGQzZjRmNWZhZTM5OTY4MjgyOGQ1MiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-13T19:07:27.754Z"
+    "at": "2026-12-01T17:27:21.346Z"
   }
 }

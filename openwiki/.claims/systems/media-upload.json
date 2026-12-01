@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b5c3e702b698b4889df26863f6e8fdd155d6cac62a97fb515f43ca01b92df906",
+  "pageVersion": "sha256:6ba1b68db0e6ce8448ac283a5c76ceaa80915fd169d962bac64dd8c2934f16a7",
   "claims": [
     {
       "id": "claim_b34b804e8556438e821b4a02ab9b38c7",
       "statement": "ImageUploader 是受控组件，只通过 value/onChange 与父表单交互；它在内部维护 mode（默认 'url' 的 URL 输入 / 'upload' 本地上传）与 urlInput（用 useEffect 跟随 value 同步），并且当 showCropper 为真时组件提前返回、整块替换为裁剪界面。",
       "evidence": [
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L196-L211",
+          "resource": "repo://src/components/ImageUploader.jsx#L197-L212",
           "version": "repo-lines-v1:sha256:19cb44624f4ae6df81cac29db391271f3497e62ac708f96a18377d3bfb005c1d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhZWZmZjM1MTA0Njc4YTNiZjRiNTMyZmQwOTE3NzM0Mzc1MmQ4MjE4MDliZDlkYjM5YzNkYThhYTVmOGM1M2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3NzhkZDE4MjkxNzNhZTMzYjdlZDE2ZmJkZDA1MWI1YWI4ZDNkZmY2YjkyYzVmMTVmY2Q3N2ZmODkyNTJhZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0YzI3ZDMxODM5NjU0NjNlODQ5ZDIyNjEyYWNjNWE5ZDkyYzg3MjM0NDcyY2Y1OWUwOTM4YjY5MDA3NWU0MGUifQ"
         },
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L8-L16",
+          "resource": "repo://src/components/ImageUploader.jsx#L9-L17",
           "version": "repo-lines-v1:sha256:ac0125ed439d3c728e558d64ddfbb1c800b6dbc1b2f29a8ec9fe4e5aa15e6080:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmFkY2ZhODQxNWM2ZDMxYzAwZWNmZDBiMWNjODU2ZWNkNmM4MjIwMzdjN2EwMDk0ZDE0ZDAyMzYyYTJmZDUzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjBiZWJkOThjNDU0NzY2MDMyMjg2ZmRlN2FkMjE2OTZlNmZjMTRkYWI1MDNlNWIzNDk4MzNlODFjZmQxM2RkZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmE2YWYwMGE3MWQzMzgwOGExZGYwYmJkMThmYmNlMjAzMmEwYTk1ZjcyNjlhZmQxZmQ1OWZmMjcxMjZkY2VmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDVmODQ5MDE2N2Y3NWUxMjk1MWJjMTc4MTljNjc5ZjY4MDcyZDVhN2E0NjFjYjUxYzBlYzQ3NjFkZDViM2UwZiJ9"
         }
       ]
@@ -21,15 +21,15 @@
       "statement": "裁剪指针坐标被归一化到 0–1（getPointerPos 用容器 getBoundingClientRect 换算并夹取，触摸取 e.touches[0]），容器同时绑定 onMouseDown 与 onTouchStart 并设 touchAction: none；拖拽开始后 mousemove/mouseup/touchmove/touchend 挂到 window（touchmove 用 passive: false 以便 preventDefault），拖拽结束即解绑，因此拖出容器边界不会中断拖拽。",
       "evidence": [
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L131-L146",
+          "resource": "repo://src/components/ImageUploader.jsx#L132-L147",
           "version": "repo-lines-v1:sha256:1508d94d16766adafe3aeb01555849a15b67a3f5b73bf0cdc8275e8640be6246:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhNjE3MTlhZDM3N2EwMjBmMWNmNjAyYmRmNDBhMzJjNTgwMzhjYWViMzE2Mzk5NTc5MTkwM2E1MzIwMGNmMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhNzY3N2M1MGI4M2RkZjE0YjM5NzA4MzFiMDcwMGRlMzFjOGE5YjQxN2QzOGFkYjk0MzM5OTM1MzA1NWRkMTYifQ"
         },
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L30-L55",
+          "resource": "repo://src/components/ImageUploader.jsx#L31-L56",
           "version": "repo-lines-v1:sha256:7d84747264ccf4ddf4d1affda5b9b7a2e1e53d6ceef37ade5369b2bc9c528f75:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyYzkxOTcyZWQxOGNkMmVkNGRkODg4Y2M4YThlM2NjMWY2OTFlMzc2MjU5ZmRmMGJhZGFmMjExNmQ0NjFjMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3MTk5ODUzYTA0NmRkYWUzMDRkN2VlZjZlNGQ1MzNiYTgxMjZkNjM5ODQwNzllMzhiYTdhNThjOThkMGY5MTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkY2MwMTc5ZDlmZGRjNzZjOTMyNmU3ZmNhYjJhN2RjYTdiYmVlZTc0YmI5M2MzNDA1YTQwNTc5YzdjYmY0YmIifQ"
         },
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L280-L286",
+          "resource": "repo://src/components/ImageUploader.jsx#L281-L287",
           "version": "repo-lines-v1:sha256:edeb70e8b7a0bcb41dec034de5dae32ef40727d8ef5b9a4e54869bdd3522a9fa:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDExZWExZjA4ZmZhNTk2MTJkYTFkM2Q5OTcwOWY0MzJlYWFmZDk4MGE2OTc0NzYyZmRiZWU5MjRmZjA0MTBmMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzZkMWRlYTBiNTc0MTBmODhlYjc5YTBhMTA2ZGYwOTRjMDE3NzBkOWZkOGYwYWNjMjliMTc4N2MyNDJjMzJmOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTllNGQwMDZmZDRmNDZjOTA1NDBjZDFhMzkwNjRhMGIzMDE1ODg3ZjFlZWUzNGJiZjRiYjc2OWI1MTAzODkxOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDNhNjBhYzg0ODY3MTc0ODY3Nzk2YTYwNDdmNjIwMjc4ZmZjMzViNTI3YTcyZWY0NDllNTFmNGI3MTExMzM2NCJ9"
         }
       ]
@@ -39,11 +39,11 @@
       "statement": "裁剪框只有两种拖拽语义：落点在已有矩形内为 move（位移叠加到起始矩形快照并对四条边做 0–1 夹取以保持宽高），落点在矩形外为 create（以落点为锚点重建矩形）；覆盖层的四个白色角块只是装饰，没有 resize 处理器，改尺寸必须重新起拖。",
       "evidence": [
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L297-L306",
+          "resource": "repo://src/components/ImageUploader.jsx#L298-L307",
           "version": "repo-lines-v1:sha256:59f50093a8c68efefc52592a306b18d124a57867953974a3016bd1fb4044d0b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5ZjkzYjUwNmEwNTYzYThjODBiNDExMTdlNzJlYjBmMTNhZjY5ZGUzOGQxYzgzYjQzODkzNmFlZTgxYjAzZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4ODNlODNhNjM2NzFlMjhjOTVmZmVmZjA2NTA3ODE3MzU1Mzk3OTBlNTU4MTU1YTk1ZGZiYzJlYjA0ZTQ2NTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmODg2ZWU2ZjhkNTA3ODIwMTEwMDc3YjYyZWFlMzZkMzVmYzIxYjVjNTU2NTZkNTZlM2UyNzhiNmNmYTRlMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1ODg3Yzk0ZmU4MDU3OTQxMTUzOWNkM2JkNWExZmUxY2VlYWEwMDcwYTE3N2MxMDhiYzdiYTliZTYyYjAxMjEifQ"
         },
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L84-L130",
+          "resource": "repo://src/components/ImageUploader.jsx#L85-L131",
           "version": "repo-lines-v1:sha256:4b6f0608e72fea21149ff3856b839e5c543232be2327a32bbdb994ed196e241e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjNjg2MmJhMjJhY2M1ZGMyOGMxYTVmM2RiOWFkNGJmMWI3ODkwNmJjNDE3ZjkxNjc1ODM4YzY3NzE0YWQzZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlOGFlYThjZTZmZWE0Y2M5NTI2Zjk4YjFhYzUxZTE1YTQ3NTM1N2FiY2U3OGY5MmMwNGE3N2Q2MzU2NGE2MjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxODJhZmQ4MTU3MjgwZmFlNTUyYmFiMzFkZTZlMmYzODY3ZWFkOTM3NWUxZDMzOGFkODQyNTYyM2FmNzRkNjQifQ"
         }
       ]
@@ -53,11 +53,11 @@
       "statement": "constrainAspectRatio 在归一化坐标空间强制 dx/dy 等于 aspectRatio（先按主轴收窄另一轴，再把终点夹回 0–1 并用比例反算另一轴），因此屏幕上的裁剪框像素比等于 aspectRatio ×（图宽/图高），只有正方形源图才与 outputWidth:outputHeight 一致。",
       "evidence": [
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L262-L268",
+          "resource": "repo://src/components/ImageUploader.jsx#L263-L269",
           "version": "repo-lines-v1:sha256:b4a594eb3f0a53cb73a5ae8fbe559d02d4d31a422797602c81f28238efd95b8d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGNmZjY2MzczNmI0NGUzMjhiYzE3NDUwZDg3M2RkMTgxNDI4MmRiZTg0ZjQ1ZmY3YjA0YzY0NTFkNjhmZWNkZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTBmNDU4NTI3Y2FkMWNhZGUzNjU3OGE4MGJjYjJkY2FjOTRlNzhiN2IyYWJmYWZjNzU2MDYyNTY3NzFhNjZkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjUyNTU0NTU5Mjg5MjMyMmZmNGQ2MmMyYWM1NWFlYjFlZTY4NGZhMjBhZmFiMTNkNmFlMjUzZTg5ZDMwNzAxMyJ9"
         },
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L56-L83",
+          "resource": "repo://src/components/ImageUploader.jsx#L57-L84",
           "version": "repo-lines-v1:sha256:19dbf43e0ceb1e65d422c045bd4bb3fd677ea194ac406b944e3b746858e3d2aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5YjkxZTJlNGQyM2E2MDU3NmFkZmNhNzZkMjI3MjljMzg5ZWZjYTRlMzJiMjI2OTk5YWM2MWY0NTM2ZTE3YzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3ZDVhODA2ZDJmZjAwMGI4NWJkNjA2MTVlOTRlMjdiMWFhMTBiZmM5NjgyMDczYThlYjA3MzJiNzAxZTFjMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhOTExZDU3ODZlODFiYzI2MmM4NWQyNzQxOGFmMTFlNWIxNzU3ZTUyYmRjM2ZkZDI0ZWMzMmI0ODcxZWI3YjUifQ"
         }
       ]
@@ -67,7 +67,7 @@
       "statement": "handleCropConfirm 用 crossOrigin='anonymous' 的 Image 把归一化矩形换算成源像素矩形；无 cropRect、宽高均小于归一化 0.01、或 sw/sh 小于 10px 时退让为「使用裁剪前地址」，否则建立 targetW=outputWidth||round(sw)、targetH=outputHeight||round(sh) 的 canvas，并用 drawImage 把裁剪区拉伸填满目标尺寸后再上传。",
       "evidence": [
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L212-L253",
+          "resource": "repo://src/components/ImageUploader.jsx#L213-L254",
           "version": "repo-lines-v1:sha256:4012c5f839bd389665187e4162c24dd4a88105097a43d60d10b71aba5c0e3b31:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiNDY2NDMxZmY2YzQxMTBjYmFkNTg1MjUzZjU1YmIyYjU1MGM5YjRmNGIzNWY5MjUzODRmMThiNzA5NDBiNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZTM3MjVkYTAwMmI0NmVkOGI0ZGU4ODAwM2FkOTcxMGRjYWYxOGQ1N2M0NzAxZGMzYmVmZjBiMmM1Y2IxM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxNDI4ZGRjYzA3ZDVhZTgyNzMzYzExZGFhZTUzZDhjZDgzMGVkNWQ1Y2E3ZjNjY2MzNmQ4Y2Q2MDQwN2I1MGMifQ"
         }
       ]
@@ -77,26 +77,26 @@
       "statement": "uploadCroppedImage 以 canvas.toBlob('image/jpeg', 0.9) 生成 Blob，用字段名 image、文件名 cropped.jpg、端点 uploadEndpoint || '/api/site-content/upload' POST；POST 失败时会回退到 canvas.toDataURL('image/jpeg', 0.9)，把 base64 字符串当作 value 交给 onChange，即上传失败也可能写入非服务器 URL 的值。",
       "evidence": [
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L147-L170",
+          "resource": "repo://src/components/ImageUploader.jsx#L148-L171",
           "version": "repo-lines-v1:sha256:1a5f2e96f444991db75e1675988048d2f620cef76fa2a8b1cac9ffcdb6983f0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MzY2ODBiMDNjOTMxZTczN2M0MjdhZDVjNzRhNGFmNjliZWM4ZmIzNWJiOTc3OTcxNDA5YmExYmM3ZjI5ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkYWZhZWQwZTMwMjA0ODE5MTk5NDZhNzYxN2NmMWU5MDRjY2VhOGMxYTVjNDg2OTllOGY2MmMwYTUxODg2MjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MGJmYTkwNjIzOGQxYTNhNWI3MTY0Y2MwNGRkMmZmOTg2NTc4M2QyM2ZmNjJiOWY4NDU5MjAxODczZDQ0OTYifQ"
         }
       ]
     },
     {
       "id": "claim_b50fa79e02e446f58d5a02ed9fa4852c",
-      "statement": "handleFileUpload 先上传原始文件取得 URL，再按是否存在 aspectRatio 决定「立刻 onChange」还是「打开裁剪界面二次上传」；上传失败只 alert(imageUploader.uploadFailedRetry)，组件自身不校验文件大小与 MIME（accept 属性仅是选择器提示），且「移除」与「取消裁剪」都只改前端值、不删除服务器文件。",
+      "statement": "handleFileUpload 先上传原始文件取得 URL，再按是否存在 aspectRatio 决定「立刻 onChange」还是「打开裁剪界面二次上传」；上传失败只 alert(formatApiError(err, t('imageUploader.uploadFailedRetry')))，组件自身不校验文件大小与 MIME（accept 属性仅是选择器提示），且「移除」与「取消裁剪」都只改前端值、不删除服务器文件。",
       "evidence": [
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L171-L199",
-          "version": "repo-lines-v1:sha256:8648fa562ebff5502d505b07b28cb6ee04f7c44297c2f35da9805d02e4390ee1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1MTJhNDUzYmEwYjhjZTBiNmQ2MmQzYjFjYmY3NDhhMDhkODU5MDQ3NWFlOWNhY2JkNDkwYWNhZGE1ZjU4YjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmYzE3MTA0N2E2YWI4YTAyNTY5NjZkMzEwNGE2MWVhNmI5NDk4YzY1MDMyZDhmOWY0N2RmMmUyNzNiMzhiMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlOTM2NzcwYjllY2NkMDY3ZTk0Y2JiZjVlYTYzOWQyYWIzMmU1NDUxMWI1MDg5NTk5ZmQwODVlZjYxOTcyZmUifQ"
+          "resource": "repo://src/components/ImageUploader.jsx#L148-L170",
+          "version": "repo-lines-v1:sha256:5d01ecd53ef0cb02e33505bb499081bc40bb6d968c4bf61298deb529653ce45e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MzY2ODBiMDNjOTMxZTczN2M0MjdhZDVjNzRhNGFmNjliZWM4ZmIzNWJiOTc3OTcxNDA5YmExYmM3ZjI5ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkYWZhZWQwZTMwMjA0ODE5MTk5NDZhNzYxN2NmMWU5MDRjY2VhOGMxYTVjNDg2OTllOGY2MmMwYTUxODg2MjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwZDRkNGI3MjRhMzcyM2Q4YzIwNTAyNDM5YzE3ODg2MzliNzU4NjcyYjhmZWE4MmNkMDMxYjIwMjY5N2M2ODQifQ"
         },
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L254-L260",
-          "version": "repo-lines-v1:sha256:04a7b09707fb971b6b36c116f1123bdde2393881fbdd1256d9973b6246019e78:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQ0MjIzZjgyNTY4ZjRjMWQwYzdiY2M3NWIzNDBmN2U4NTUwM2I1ZTllMjc5NDkzOThmZDhhOWQyNzA0YmRjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDNlMzZkZjM2YjY4YTYzZmQ1NzlmNzQ2N2NiZTY4NTVjZDczN2QwYWZjZDU1MTMzNTJiMDZiMGZmMTFhNmRiOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjViYWQ1ZDFlOGY0Y2ZmYzdkZDk0Mjg1ZTEzODA4OWEzYmU5ZWJlYWIxMTYzMmRkZThiN2MxMmJmYzY4ZTcxNiJ9"
+          "resource": "repo://src/components/ImageUploader.jsx#L172-L199",
+          "version": "repo-lines-v1:sha256:61436342351baf6b1224f5ddc41e32c62052819ea87e5f1a38e4a3542dbeaf4c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1MTJhNDUzYmEwYjhjZTBiNmQ2MmQzYjFjYmY3NDhhMDhkODU5MDQ3NWFlOWNhY2JkNDkwYWNhZGE1ZjU4YjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmYzE3MTA0N2E2YWI4YTAyNTY5NjZkMzEwNGE2MWVhNmI5NDk4YzY1MDMyZDhmOWY0N2RmMmUyNzNiMzhiMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1MTA5ZTIyMmYxMWY2M2Y4ZTY2ZWRhM2VjMDkyMjVlZWI0MmJmMmI5NTRjMmMyYWRjMmExOTUzYzFhZGE2NmYifQ"
         },
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L336-L337",
-          "version": "repo-lines-v1:sha256:7be075d63f46dd5befd5b27de6a26e9d8a6e3f3c07b62713f8bbf5f1809a3636:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTk5OTEwOTMxNmViM2ZjODFmNTk2NmZlODJhZjIxOGZkOWE2MzdlZjE3MDY5YWRkOGM2MjFlNDZkNGYwN2I0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTAwNWFkNzk1NDU0NjFmMzc2NmJjYzY4MWRiZDNjZWYzYWQ3MzA2NmQxMTkzOTI0NDUzZTAxNGJmZmQ5YmJjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGIzNWJhMDFkNGM2MDYxODIzZjIzYzhlYTE5M2QyOTE3YjJjMmE1YzVlNTg4ZWExZjgzMzZhZjQ0ZjYwYTQyZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjBjNmJkMTQwZGExYmE3MzQwNzg0YjNmYjI2YzdlYjFiNjVhNDIzYWNmOTc5YTBkNGMwMzZiZjM4NTg5NDY5YyJ9"
+          "resource": "repo://src/components/ImageUploader.jsx#L257-L257",
+          "version": "repo-lines-v1:sha256:08f5430e1f5c0dda80f144a12067dc913d67e7fd65428034f3aaca1a0c0518f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDhmNTQzMGUxZjVjMGRkYTgwZjE0NGExMjA2N2RjOTEzZDY3ZTdmZDY1NDI4MDM0ZjNhYWNhMWEwYzA1MThmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDhmNTQzMGUxZjVjMGRkYTgwZjE0NGExMjA2N2RjOTEzZDY3ZTdmZDY1NDI4MDM0ZjNhYWNhMWEwYzA1MThmNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjJiNDRlYjZkYThjZTdmM2Q2ZjNmNzk2NWYxNzAyNzJiMjZhZTJmMmZkM2UyZDMzOGJjYzljYmQwOTFlZjFkZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDFlOWFmZmUyMzQ0OWQ1YjQ2ZmVmODM3ZGUwYmQzZTliZGI0MTlkYTkxOTFjYjFjODAzMDBlMDM4ZjQyYzgyYiJ9"
         }
       ]
     },
@@ -131,11 +131,11 @@
           "version": "repo-lines-v1:sha256:e0da188d1ccc4c03545d66415ba421bde87ba42d6b898cd12b9e2c9f7d62a367:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY5ZTMwMmQ2MzYyM2IyYmM3ZWJjYWJjNDM3NmJkYTY1YmJiZTcyNjZlN2MyZDJmNWYwODk4ZWZhNzEzMTMyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTFkZjg3YTQ3MzE2YzcwOGM1NTAyMDk4ZTlhZjZjNDQ1MzRlYjgwYmVhZGNmNjA2MzAyOGVmY2E4NTkzN2FiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmMzN2RhYmZmNmI5ZDk4MzQ0MzE1NWRjM2Q0ZDkyMmM0NjYwMGMzNDBjODQ1NDJjOGVjNTZmYjc2N2U5NjlmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTU2NDk3Mzg3MTRkYWI1ZDIwNzRlNWMwM2FmN2E2Nzg0MjU3ODg5ZmM2OWY2NmJlY2I0MzZiYzUwMjZjMTYwZiJ9"
         },
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L527-L531",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L566-L570",
           "version": "repo-lines-v1:sha256:b78e080bc635ca8b1d6074e2c4042ff37ff13c06adbd4a9fe9e198af42fcd3f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2EzOTg3ZTAzNDJlMzEwMjA1MWRmODRkNzExYzJjNzA2NDdlOTU3ZGNlYWVkYWQ5YjQzNWRmZWY2NzQ4YWQ5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGFjMjUxZjNjY2ZhMjBmN2E0NDgwMjRkM2ZiN2U1ZGRhNTJiZTdiMjE5Mjk5MWViMWNmMmRkMjQ2MTU0OWQ0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQ1MzA5YzUyOTcwMjA1NjNjYWI1Mjc5OTU3MGVjMDg1ZDU3YjRmZjYxYzQyZTNiNTEwNDAzMDQwZjY0MjZjYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODk3N2E3MDc0NzJlNmQwNGNlNzljODdhZmFkMjc4ZmI0ZWVmNzk3NWIzMGM0ZWVhOTU2Yzk5N2Y3Y2JlYTZlZSJ9"
         },
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L154-L178",
+          "resource": "repo://src/components/ImageUploader.jsx#L155-L179",
           "version": "repo-lines-v1:sha256:9f60d8d0d34fbe4bf0ec58ab9c8f07a260b1219e561591cd88bd585a6a4a1c02:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MTk1NTQwNzFkYzUwODAxMDE5YTczYWMyMzg4NTFkODY3OWU1NGEyMWJkYTk1ZTk5YWYyNTU5ZDdkMDE1MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlOWYwNzAyODA3MmRiNTMwYjk1ZDAwYjg4M2YxMGFhNmE3NzI0NzljMTVmYzA5NTllMDcwN2M5YTA4ODJkYWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1OTVjZDhiMGEyYWM3MzhjOWNiNGI3Yjk5MTliZGY4YWE3MDg4ZjBkOTBmYTI2Y2IxZDQ5NWYzNGJjNjIyMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmN2E4YTY4Mjg3YTVkMTg4MWIzOWFiMmViNmVjMmQyNDkwMWQ2YjA0MDhlMWIyODNjNDU5N2ZlMjE3N2ZkMzYifQ"
         }
       ]
@@ -145,11 +145,11 @@
       "statement": "默认端点字符串 '/api/site-content/upload' 内联在 ImageUploader 中、没有登记进 apiEndpoints.js；注册表里的 THEMES.UPLOAD_WALLPAPER（/api/themes/upload-wallpaper）仍无前端调用点，实际的主题壁纸上传走 WALLPAPERS.PERSONAL；原 ICONS 分组与 THEMES.UPLOAD_ICON 已从注册表删除（图标引擎移除）。",
       "evidence": [
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L151-L181",
+          "resource": "repo://src/components/ImageUploader.jsx#L152-L182",
           "version": "repo-lines-v1:sha256:3dcc115a8bbdb334a564bf3fa11aeee81c3ab38104d15b5ad62e4e9fbb6134ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NzhhMDdmNWU3MGFhMjU1NTZlYTAwYWVkZmVhNGRmOWVmOTllZTg2ZDI3NDI3NWUwM2I3ZTk3YjRmY2FkNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxN2FmMTEwMWM5N2I3YzJmNTI1NDA3ODJlNjM0Y2M0NDQwZjBlOTcwMzQxZTUyZjk3NTIzMTFkNzhiN2Q3ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViYmIzNTNiMTg3ODRiM2I5MDE5MTIyYzUxZGMwZjY1OWJlOGFhODkzOWM1YWNkYWFkZDk3ZjdjMmU5YzEyODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1N2E2ZTEwM2UyNDhmMTgxN2RhZWI2YWIyOWEyMzQyMTUyNzQwNmU4MmY5ZmY5OWViY2FkNDdiYmEyNTY5NTIifQ"
         },
         {
-          "resource": "repo://src/utils/apiEndpoints.js#L53-L73",
+          "resource": "repo://src/utils/apiEndpoints.js#L57-L77",
           "version": "repo-lines-v1:sha256:e6f97bd3c15fbf70cfcef528cbfbdc864c6d7c62bf1ae7c6554003ab0f89b789:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhNTg4MTk2MjdlMjViNzg4YTg1MzIxNDczMjU3MmY5OTg1NmMyNzYzNDNlY2ZhYmY1MjBiODBhN2RiYzQ0MzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2YjE0ZjM2MzFhYzM1MWQzMTU2ZjE4MDEyNmU1MGNjNTBiZDNjZGY1M2NmNGJhYTAzODBjMmMzMGMyNzkyMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhYWE4YThlYTQxYzFhMTEzOGQwZTJhOTQ4ZGE2MGY5MDI2Y2EyY2MzODMxZDViOTZiODRmODFmMjJlOWFkOTcifQ"
         }
       ]
@@ -159,7 +159,7 @@
       "statement": "useImageUpload 在客户端做 5MB（adminEpisodes.imageSizeExceeded）与 ['image/jpeg','image/jpg','image/png','image/gif','image/webp'] 白名单（adminEpisodes.imageFormatUnsupported）校验，并把文件以字段名 coverImage 发到 /api/episodes/upload——与同一端点下 ImageUploader/AdminEpisodes 使用的 image 字段名不一致，且该 hook 目前没有调用点。",
       "evidence": [
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L154-L182",
+          "resource": "repo://src/components/ImageUploader.jsx#L155-L183",
           "version": "repo-lines-v1:sha256:ecfd5fc11d46f49c7dc33414125ec78160ad6c24adc18fb44520798263863eba:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MTk1NTQwNzFkYzUwODAxMDE5YTczYWMyMzg4NTFkODY3OWU1NGEyMWJkYTk1ZTk5YWYyNTU5ZDdkMDE1MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxYzgzN2E3MTAwOTIyZTMzYmZjYzYyNWZlMjQyZGI5NDY2NzlkMjNjMjMyNDI4MWI1NWM0YTc4MzQwYTlhZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1OTVjZDhiMGEyYWM3MzhjOWNiNGI3Yjk5MTliZGY4YWE3MDg4ZjBkOTBmYTI2Y2IxZDQ5NWYzNGJjNjIyMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5ZjY5ZTM2OWQ3NDA2OTE0Yzg3ZmQzMjEyYzViMmNmZDE5M2VmYjEwZDNmNTQyN2ZiMzBjZDZmMGNkMTQ2ZWEifQ"
         },
         {
@@ -180,37 +180,37 @@
     },
     {
       "id": "claim_63ca2ec3438741bc9c3e16c75915df1b",
-      "statement": "系统壁纸库与主题素材各自直发上传：SystemWallpaperManager 用 FormData 的 image 与 name 字段 POST /api/wallpapers/system 且无客户端大小/类型校验（预览经 assetUrl 补全源站）；ThemeEditorModal 的壁纸用字段 image 发 API.WALLPAPERS.PERSONAL 并用 URL_RE = /^(\\/uploads\\/|https?:\\/\\/)/ 校验响应中的 url；主题图标上传通道（API.THEMES.UPLOAD_ICON）已随图标引擎删除。",
+      "statement": "系统壁纸库与主题素材各自直发上传：SystemWallpaperManager 用 FormData 的 image 与 name 字段 POST /api/wallpapers/system 且无客户端大小/类型校验（预览经 assetUrl 补全源站），失败 alert(formatApiError(e, t('adminContent.wallpaperUploadFail')))；ThemeEditorModal 的壁纸用字段 image 发 API.WALLPAPERS.PERSONAL 并用 URL_RE = /^(\\/uploads\\/|https?:\\/\\/)/ 校验响应中的 url；主题图标上传通道（API.THEMES.UPLOAD_ICON）已随图标引擎删除。",
       "evidence": [
         {
-          "resource": "repo://src/components/SystemWallpaperManager.jsx#L1-L60",
-          "version": "repo-lines-v1:sha256:c8f4e7cc758af22e5c6fb49f93962ff713eecb3a9be839aa37b27fde2883a888:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyOWVmNzk1MmUyZjUxOTgxNjhlYmJhNmFlODNhNzlmYzJjYzgwZTczNDU1MzJjOWY2NjA2OTU3MWVjNDM5ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiZDgwNmU2MmMyNTA4ZTU3Mzk4M2I5YWY2YzM1MGZlNmNiN2M0YmI3YjY2ODM2YjYyMDE0NGFiMDc4ZTRlMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhZDU0OTFjOGRkM2I5ZTlmOGU4YmVmMjk3ZTYxOWMzMThmMzkzOGYzYjAwMzU5ZmY1MzhmYzFhMzJmNTM2MDAifQ"
+          "resource": "repo://src/components/SystemWallpaperManager.jsx#L26-L42",
+          "version": "repo-lines-v1:sha256:4c7c5f6eaa1202fdde1d68bd4c1c3893c1691dc53a494603d81610cbd73cdbf1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2NjlhMTBhZmJlOTQ2ODdiYjU5Nzc0MjBkMjY4MWVkNDk1ZDFhYTI5ZDViNjkxZTYzNDllNGE1ZWIwMzdiNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0MTc3ZjU5M2VkNDNkNTg1NjU2NDgwN2RiMjFlODExZGQyOTY5NjAzZjQyN2FiY2VmM2Q3MDY0ZWZjZmFmZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzY2ExNzBmYzQ0OTg2ZTMxOGJhMjJkYTFkNGU0ZTc4NmEwNDEzMjdiM2U1MTYwM2MzZTA0MmY4OGJiY2M3YTEifQ"
         },
         {
-          "resource": "repo://src/components/SystemWallpaperManager.jsx#L90-L100",
-          "version": "repo-lines-v1:sha256:d944aa862d9ab9e93c2ed3e37d148e8d17fc8696b5435c6905e561757041c984:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlNzg4MjY5ZThkMmE5NmI4MGZiNjJlZmFkZWMzNmM0MGI3M2U1MjUyZWNiZjVjMmU5MGEzOTQ1ZjgxMTY5NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlZWEwYzk2ZmYyM2FkNjUzODgwZjk1MmU5Y2MyZjUwNDVkNjZmMmEwYTlmYTc5MjUzYjliZTU4MjkxNWNhY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmMGQxODg4YmNmOTZiNjdjZDEwYTA0ZjBjNzI1YTk2NmQxNTI4MDQ0N2MxMmIyODUzODY0NmI2MDVmN2ZiN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2MTZlNjQ5NTNhMmUyN2E0ZDBjYzBmYjI2NzdlMGMwMmE2MGMwZWZjZDkyOWExNmUzNjg4YzEzOWFhOWRhZjMifQ"
+          "resource": "repo://src/components/ThemeEditorModal.jsx#L130-L152",
+          "version": "repo-lines-v1:sha256:1233b3aa89684519722609325a351a16c4d05b94911067aedce022b3007d4e30:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxOGI4Yzk0ZjhlNTE3NTc0YjVlNTNlNjhkNzE0NWI0NGIxMzQ0NjlmYjM4NjdiNTlmOThlMmZhOGU2NWEzOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiMDBlODc2Y2U0MjA5MTkxMTQzZjc0NzBhZDhjMjFmNWQ1ODdiYjAwMjM5NzRlNjZkNmQ1YWJhNDJlZWQ5YWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjNmUzNzBmY2QyNWJjZjg0YTczZTI3YzVhYzBlNGRhNDNkOTc0ZTFmN2ZlNjUwMzA1ZmZhYjk4YTVlZmVmYWYifQ"
         },
         {
-          "resource": "repo://src/components/ThemeEditorModal.jsx#L129-L146",
-          "version": "repo-lines-v1:sha256:71adcbd9825350244b37efb7d2b8d7e6464320c0a70818ea47060b21ed9eea6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2NjlhMTBhZmJlOTQ2ODdiYjU5Nzc0MjBkMjY4MWVkNDk1ZDFhYTI5ZDViNjkxZTYzNDllNGE1ZWIwMzdiNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhNDE5YjRlZTg1YWM5ZGEzYTMwM2JiZTUxNTc5N2U1Y2E4MDQ4ZGUyZjI3NTU4ZTU1NzczNDYzMmMxZmJkMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5Njg4NzVjN2E2NmJkNzM2MmNjZGNkYzNmZDkwNzhiNGNkOTNiNDUzNWY5YTU0NzY0YzRlNGNkOWFkOThmN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0NDQyZWNmOTgxYTcyZWE4Nzg1OTRkMWFlM2I0MzIxZDgyNWI2ODc4MGJkZmZjNGI2Y2Q2NzU1YmJiMDliNTYifQ"
+          "resource": "repo://src/components/ThemeEditorModal.jsx#L43-L43",
+          "version": "repo-lines-v1:sha256:e97744885e4f1766a598e7cd62f6d767131b5940d7b057c149d88eb99cc358f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk3NzQ0ODg1ZTRmMTc2NmE1OThlN2NkNjJmNmQ3NjcxMzFiNTk0MGQ3YjA1N2MxNDlkODhlYjk5Y2MzNThmMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk3NzQ0ODg1ZTRmMTc2NmE1OThlN2NkNjJmNmQ3NjcxMzFiNTk0MGQ3YjA1N2MxNDlkODhlYjk5Y2MzNThmMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzIxMjljMjczNTJiNDk1NTQ4YjA3MWFlMzRhYjkwODExNzI4NzM0MjhmNmY4N2Y1NGI1ODBlNTE1M2M5YWEwMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2VjYTIxMDY0ODUxOTIxZjc0YmNlNjNlOWRhZmVhNTc2OWMyMjQxZWI2YTJjNzE0YzRkNGRhYzZjMGRhOWM4MyJ9"
         }
       ]
     },
     {
       "id": "claim_026a87b996ca4fe2b27bc4dc22f63618",
-      "statement": "前端的大小/类型校验只是体验层而非安全边界：5MB + 白名单只出现在 useImageUpload 与 AdminEpisodes.handleFileUpload，头像另用 2MB 与前缀判断，ImageUploader/SystemWallpaperManager/ThemeEditorModal 基本不做校验；本仓库不含后端代码，开发态由 Vite 把 /api 与 /uploads 代理到 http://localhost:5000（或 mock/server.mjs），体积、MIME、存储与清理最终由外部后端决定。",
+      "statement": "前端的大小/类型校验只是体验层而非安全边界：5MB + 白名单只出现在没有被任何组件调用的 useImageUpload 里，头像另用 2MB 与前缀判断，ImageUploader/SystemWallpaperManager/ThemeEditorModal 均不做校验；本仓库不含后端代码，开发态由 Vite 把 /api 与 /uploads 代理到 http://localhost:5000，体积、MIME、存储与清理最终由外部后端决定。",
       "evidence": [
         {
-          "resource": "repo://README.md#L123-L144",
-          "version": "repo-lines-v1:sha256:23ccce1ecfe2fdc641ede9c411e8377126ffd63c15be5067620417a79e0040c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlYTJkOTBiMmE1OTFlMGI5ZWQyYTk2ZjRmMTlhYzkwMjgwODZmYWIwYjI2NjdmYThmYjAwZjE0Y2RlNWQ4OTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2ZjBjOWE2MmNlMDA2YmM4MWJjZmQ5NDQxZmFjMmQyZjkxMGExMzU1Y2I5ZjZkODYxN2VkMzZjY2E4ZDUxNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxMzVjMTYwMTg1MmVjZGZmNmU2MjljNjk0YTdlZGIwM2Q5ZTJkMTA2OWI3NjY5YjY0MzRlZWNmNTRjNzc4OGQifQ"
+          "resource": "repo://README.md#L60-L60",
+          "version": "repo-lines-v1:sha256:71582bde9a8082eb12cbe9cb8fe347e20825d32fd4899857b7d5cc881288df23:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzE1ODJiZGU5YTgwODJlYjEyY2JlOWNiOGZlMzQ3ZTIwODI1ZDMyZmQ0ODk5ODU3YjdkNWNjODgxMjg4ZGYyMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzE1ODJiZGU5YTgwODJlYjEyY2JlOWNiOGZlMzQ3ZTIwODI1ZDMyZmQ0ODk5ODU3YjdkNWNjODgxMjg4ZGYyMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTk2ZmQ2YzAxMGMwODFjMWVlZjdhNmI3OGNlYTdkMjViNTg2YWZlZmUwN2VhY2I4ZWZiZDU3YTQxZDlmNWY1ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGE0NmU5M2MyOTRkMDY5MWI5OGRmNGVjY2M3YTFlYjIwMmI1YmU0YWIxNGFlZjg5MjY0ODE1Yjk5MDRkYTFkZCJ9"
         },
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L527-L531",
-          "version": "repo-lines-v1:sha256:b78e080bc635ca8b1d6074e2c4042ff37ff13c06adbd4a9fe9e198af42fcd3f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2EzOTg3ZTAzNDJlMzEwMjA1MWRmODRkNzExYzJjNzA2NDdlOTU3ZGNlYWVkYWQ5YjQzNWRmZWY2NzQ4YWQ5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGFjMjUxZjNjY2ZhMjBmN2E0NDgwMjRkM2ZiN2U1ZGRhNTJiZTdiMjE5Mjk5MWViMWNmMmRkMjQ2MTU0OWQ0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQ1MzA5YzUyOTcwMjA1NjNjYWI1Mjc5OTU3MGVjMDg1ZDU3YjRmZjYxYzQyZTNiNTEwNDAzMDQwZjY0MjZjYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODk3N2E3MDc0NzJlNmQwNGNlNzljODdhZmFkMjc4ZmI0ZWVmNzk3NWIzMGM0ZWVhOTU2Yzk5N2Y3Y2JlYTZlZSJ9"
+          "resource": "repo://src/components/Profile.jsx#L121-L123",
+          "version": "repo-lines-v1:sha256:fab5b1e06c1e4313e4e9b3ec33b4e7f4cc4169cfba9a0ffdd27a932d0e3d0f9c:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWJhODk2MzQyOGUxOThhMmRmYzQ1OThiNDk3MDYzMGU5MzcxYWJjNzFmN2Q3MmJkZDM1ZDEwODZlNDU4ZWFkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTA3NDhmNGU3M2NhNzkwODc3NGVmMjE5NjcxMGFmYmJjZmNhNTk1NTcwN2E4ZTQ1YWJkODMxYTg0YjU0MTQ4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjRiNmUzNWY2MDU2ODhjYmJjYmY2ODVkYmQxYTE4ZmJjNGE1ZjYwN2EyMzZmOGYzNTA5YTk4ZmRkNjAzNTY1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDExMzBhNzZhMDg0ZmQ0OWM0YjI4OGM3MjIxMjU4MzFlYzAzYzE3Njc3NjIzOWVjYzk4YWU0MjQ4YzQ5MGVmYSJ9"
         },
         {
-          "resource": "repo://src/components/Profile.jsx#L117-L123",
-          "version": "repo-lines-v1:sha256:7b6586a40b66baca6de582a2b2bb4db87820463f09a625d317ca9e3691af2c10:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTA3NDhmNGU3M2NhNzkwODc3NGVmMjE5NjcxMGFmYmJjZmNhNTk1NTcwN2E4ZTQ1YWJkODMxYTg0YjU0MTQ4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDNlODQxOTFkNzQ3Y2I5NzhlZmM3MDk2NzkzYzhmMWY4MzRiYTQzNDhmZDRlMTViNzBlZDM3NmM4ZmMwZTdjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDExMzBhNzZhMDg0ZmQ0OWM0YjI4OGM3MjIxMjU4MzFlYzAzYzE3Njc3NjIzOWVjYzk4YWU0MjQ4YzQ5MGVmYSJ9"
+          "resource": "repo://src/hooks/useImageUpload.js#L14-L23",
+          "version": "repo-lines-v1:sha256:f68eda93e7ff77c5b512c3bf113e89c37f153314c1f6cb709d9f034c691c44dd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmY2Y5YTgxNzBiODhlNTc4MmQ2OTUxZTZmMDEwZTJiMzA2NTFiNTZmMmM1ZmNkYTUxMTEzZTRmMmU5Y2E3NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiM2U3NmIwZjY2ZDA1NDNkMWM2MTA3MWIyN2VlZDRiYTc1YmZiODE1Nzk3ZGJjNmM3MmJhZjI4NzhkMDg3MmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhMDBjNDZhYzgxYjNjYWFlY2RiYzY5NDAyMDg0ZTNiMjM5YjIwMGUyNzY3OGU0YTk5NGUwYzYyN2JkNTVmNTgifQ"
         }
       ]
     },
@@ -255,15 +255,15 @@
       "statement": "站点素材 URL 在运行时被注入文档头：App 用 assetUrl(siteSettingsData.favicon) 设置 link[rel=icon]，用 pwaIcon512 || pwaIcon192 设置 apple-touch-icon（不再把 manifest 链接改指后端动态端点——动态 manifest 在跨域部署下会以 API 域名解析 start_url/scope/icons）；NavBar 渲染 assetUrl(navLogo)。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L413-L429",
+          "resource": "repo://src/App.jsx#L415-L431",
           "version": "repo-lines-v1:sha256:b4813b8ab93513d88638acb94f0e5f4591b06a9cbf1a3c18e113832a3c3cffb4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzYTI4ZjU1MDc4ODEyMjVkNjljZTYxNTlhYjZjMzhkNjQwMDk3NWFmZjQyYWE3NGMzYTlhOTEyZWI1MjlhMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhYjM3ZDNlZTIwYmJlZTU3ZWE0NzcyZWZmNzFlNTkyM2QxODVjOWI0NmIzY2E4ZTU1OTMxZmI4OGI0MjY3YzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0NDkxYmE2NGNhN2RhNTE2ZDhlYjQ4MTBhZjE1YWQ1NGE1OTQ0NjAzZjlhNGFjZmIyZTQwMjMxN2JhOTA0NzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxMzQ1M2VkM2IyODM4MWJhZjFiMTI4ZjU5ZmIwMWRlOGVkZTM2Mjk5ZjBhYTZlMDI3ODJjZGU1YjBmMDNkYjIifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L461-L509",
+          "resource": "repo://src/App.jsx#L463-L511",
           "version": "repo-lines-v1:sha256:493196aef98d3e897685454ef3ba6967560d75f15efa698dd283bd8a31b1a5c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlNzlmZjEwN2E0ZGI1ZmNhMTgxNWNhYmFiODA0MjIyNDAzNDliZDdiNTJiMzZmNGQzZGY3ZDkwZmI1ZjJhMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmOTMwZjlmMjc4ZWZlNmFhNGViNGJiOGIwZWE5ZWExOWY4MTU4M2RjODg5Zjk0Yjg1MTIzN2E0YmRjMTA2M2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0ZGEyN2IxOGIwNzJlZTFhNmZkNmQxN2NjNmNkN2RjMjM4MzAyYmQ1ZTk0YWUzNjg5YzU5NzBjOWZiYjA4YTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkNWI2MjJkN2EyMjU3MTY4MGNmMzlkNWQ3NmU4ZjAwZmUwNjU0YWQwMDg0MGFhZWQyNDBiOWI0YmJmNjI0NjkifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L478-L481",
+          "resource": "repo://src/App.jsx#L480-L483",
           "version": "repo-lines-v1:sha256:9f40a02390938a4cc934b369a7dc6a239c6c57794bd7e105c537782a0ac9e714:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWVhMjA5YmI1NWUwODI2YmFlZGE5MzU1NDk0OTBkODQ4ZDE1NDNhOWJlZmVhOTA4OTBiYjYwOTI4OWNmNzFjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTk2NmZiZmE4ODk5OGRhNzQ2NTZjNTAxOTQ5NTZjMjVmMDg0OTQ1NzY2MGMwMDlmZTYzZDFlOWZhOWRjOTMxYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjJmN2U0ZGE0NTY4NmQwZWU5NmMxMDRjYjMxMzhmNWViOWY2Zjk5Y2NhMGNjMzZjMzVlYjQwMWZmZDJiMWU0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE0ZWY5OTBkMDRjMWZjN2JkMDI1Mjk1Y2I0NWZhODA1YzMyNTY1ZjM0Mjg4ZmNkYzA1ZmMyMTZmNjY4NTFiMSJ9"
         },
         {
@@ -305,7 +305,7 @@
       "statement": "assetUrl 是 /uploads 资产的统一补全器：后端返回的根相对路径在跨域部署下必须经 assetUrl() 渲染（否则请求打到前端域名，ESA Pages 回退 index.html 返回 HTML 而非图片），已接入 ImageUploader 预览、SystemWallpaperManager、ThemeColorPicker 主题缩略图、NavBar logo、App favicon/背景等所有展示点；外链 https:// 与空值原样返回。",
       "evidence": [
         {
-          "resource": "repo://src/components/ImageUploader.jsx#L340-L350",
+          "resource": "repo://src/components/ImageUploader.jsx#L341-L351",
           "version": "repo-lines-v1:sha256:0f4e898e459bc116b17977948aa6f522a82434134aa31675b46a32e06f67c1f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5OGY1NzQzMjkxNGQ4NjlhNThmMGYzNmEzMzA4OTk4ZmFmZWUwMGQwMmI0OTUyNWVmMjk3MTNiODM5NjA5MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlMDkzMTgyOTYwYzhmZTlmODZiOWQ2MzJjMzQ4NmM4NWM0ZjhlMDAzNjdmZWE0MDlmMDI0NGMwMzI5NzE2OWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2MDkzMzIzMWMzN2YyMDc3NmM2N2E0ZDQ0NTRmYzg2M2IxNmMwNDM2NWNiNjE3YjNiNDA1Y2FhODk4ZGNlY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1YTY0MGVkMjk2ZmE1NDg3NDY1NzAwZmZkYjA5NjNjZWM1NzZlZDVlZDk3Mjk2ODZiOTVkNDgzMjUwYTc0NTEifQ"
         },
         {
@@ -317,10 +317,34 @@
           "version": "repo-lines-v1:sha256:e0e23afb861ed4a7e07a18c73cb7a55b1cee78784f73c383814471d4a6f0927b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MWM0YjQ1ZGNiNTJjN2ZkOTZlYWQwMzU1NTliODYzZDVkOGMwMDNhNTk4MTg4MTNjYzBjZGVkN2I1NWNiYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhZDc2YzdkNjE2NzAwMzM1MGYwMDRmM2VhZGRkMjQ2NjQ2NTc1MmU5MWNkN2IwYmFjZGNiZTQ2ZDIzYWI0YWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0MzU0MDNiNDAzMjYxOGNjZDc5ZTZkZjlkYTAxZjVjZTE1Y2JhMDg3ZTMzOTg3YThhYWI3ZDVkNTVjYjNkM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0ZjI0YjBmNDM3NmMwNTRhMWNmMjU1Nzk3MGYzMDljM2JlN2IxM2RkOTc2MDNjOTBmNzEzNTZlNmIyMDRlYjYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_bf27a5b55a854e4c8ee26a99adbc44fc",
+      "statement": "AdminEpisodes 的剧集封面已改用 ImageUploader（uploadEndpoint=/api/episodes/upload、aspectRatio=2/3、400×600），页内自建的 handleFileUpload 与那套 5MB/白名单校验已删除；EpisodeFormModal 虽保留同样的 ImageUploader 用法，但没有任何文件 import 它，属于死代码。",
+      "evidence": [
+        {
+          "resource": "repo://src/components/AdminEpisodes.jsx#L560-L570",
+          "version": "repo-lines-v1:sha256:e9b424db9d5f062f9e1edc2fd8afce377af209404aa68462f313aab04826e712:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1OTczYzJiOGQ0ZGI0MDhmMTE4MDZhMDk4MjE4ZGZiMzJjN2I2OTg4MTY0ZmQ2NWYxNWJiMWZlYmM4ZTMzNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhYzI1MWYzY2NmYTIwZjdhNDQ4MDI0ZDNmYjdlNWRkYTUyYmU3YjIxOTI5OTFlYjFjZjJkZDI0NjE1NDlkNGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0ZTQ2YmM2OGFhYmU1NjdkMDA2NTE5ODU5Y2E3NGFiYTc1NmVhMWRhMWE2NzYxM2NlMjFiYmM4MjRjYzUzM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5NzdhNzA3NDcyZTZkMDRjZTc5Yzg3YWZhZDI3OGZiNGVlZjc5NzViMzBjNGVlYTk1NmM5OTdmN2NiZWE2ZWUifQ"
+        },
+        {
+          "resource": "repo://src/components/EpisodeFormModal.jsx#L111-L120",
+          "version": "repo-lines-v1:sha256:34897be67cec2f033d8ea841279dec34e863c11296ad14ef7c8fbd84f089fac0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkMjFiMGQ4M2RhMzlhNzNhYzkwNDQzNGJhZTM5ZjM5OGMwODQ3MmNmNmI1MjA2MTkxZGYyZjdjNjgxYjFjYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljMmU3MjBhYWM4ODViNTgzYmFiMTJkYmZlYTU0ZWUwMjBjMjc4YWNjMDY3NGNiMzAzZmZmNzVlMDM4YWFjOTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlZjYyMWY3MjYxMTljYmI3MDRkMzM3YzljMGIyZWQzM2NhMTAzMDMxNDhjNjJkMDExOWJjYmI4MGZjZmNjYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhZGE3ZmE0ZTNjOWQ2OTlmNTM0YTVmZGM0Y2FhNjFiY2I5OTAyN2M3NTdkMWI0MGZhMGVjZjU3Mjk4MDRlOWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_10b80ac11d30498f9d9b65fcdf2f2d40",
+      "statement": "AdminBanners 通过 ImageUploaderWrapper 把受控组件桥接到 Arco Form：用 Form.useWatch('image', form) 取值、form.setFieldsValue 回写，并以 label=\"\" 隐藏组件自带标签；轮播图仍借用 /api/episodes/upload（3 → 1200×400）。",
+      "evidence": [
+        {
+          "resource": "repo://src/components/AdminBanners.jsx#L243-L257",
+          "version": "repo-lines-v1:sha256:8aaf81b2f3fb960bf269f4c5364e6e77fdb430da5c63e77cbbbc7d6b72336e52:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzYzY1MDdiMGQxMTczYjI3MTc4NjQ0MmMxZWVhNzk4OWM2ZjE1MGM4NmUwNjIwMGFmNDRlNGU3Y2M2NDAyYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkYzBmNzEyNGM3YjAzZjQxZjc5ZjlhZjU1NmZlN2ZlYTY4NTdhMzk4ODlhZWFiN2NmNWRhNmVhMDM0OTdkZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1NDZiYjg0OTQxYzI4NmViYTQ2ODYzY2NlYWNkOWZjNDFhNzQ0NDJmMzUwNmM2MWVjNmM4YjM4ODRjNWU3ODYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-16T17:37:19.788Z"
+    "at": "2026-12-01T17:27:21.346Z"
   }
 }

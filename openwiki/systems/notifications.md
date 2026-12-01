@@ -1,7 +1,7 @@
 ---
 type: system
 title: 通知投递：SSE、轮询与 Web Push
-description: 前端通知系统的完整链路：先用 axios 换一次性 ticket 再建 EventSource、notification 事件直接采用后端 unreadCount、断线按指数退避重连并以 60 秒轮询兜底、未读数写入 PWA 角标、Web Push 的 VAPID 订阅与退订，以及 NavBar 面板里通知类型到文案的映射与扩展规则。
+description: 前端通知系统的完整链路：先用 axios 换一次性 ticket 再建 EventSource、notification 事件直接采用后端 unreadCount、断线按指数退避重连并以 60 秒轮询兜底、未读数写入 PWA 角标、Web Push 的 VAPID 订阅与退订（含失败完全静默这一排障前提），以及 NavBar 面板里通知类型到文案的映射与扩展规则。
 tags: [notifications, sse, event-source, web-push, pwa, frontend, i18n]
 sources:
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
@@ -32,10 +32,10 @@ sources:
     resource: repo://src/utils/apiEndpoints.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "zcode", at: "2026-11-04T16:54:50.811Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-13T19:07:27.754Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # 通知投递：SSE、轮询与 Web Push
@@ -169,10 +169,11 @@ sequenceDiagram
 
 订阅流程：`Notification.requestPermission()`（非 `granted` 直接返回 `false`）→ `navigator.serviceWorker.ready` → `GET /api/notifications/vapid-public-key` 拿 `publicKey`（**此次会再校验一次：为空则直接返回 `false`，不发起订阅**）→ `pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) })` → `POST /api/notifications/push/subscribe`（体 `{ subscription: subscription.toJSON() }`）→ 本地写 `'true'`。退订流程反向：取当前 `subscription` → `POST /api/notifications/push/unsubscribe`（体 `{ endpoint }`）→ `subscription.unsubscribe()` → 本地写 `'false'`。`urlBase64ToUint8Array` 负责把 URL-safe base64 的公钥补齐 padding、还原 `+`/`/` 再转 `Uint8Array`；这是 `applicationServerKey` 唯一接受的格式。
 
-两处已知的弱点是改这块时必须先知道的：
+三处已知的弱点是改这块时必须先知道的：
 
 - **`subscribed` 只是 localStorage 镜像，从不向 `pushManager.getSubscription()` 复核。** 用户在浏览器设置里撤销权限、清站点数据、或在另一台设备退订后，本机 UI 仍会显示"已开启"；`permission` 是实时读的，`subscribed` 不是。
 - **设置页的开关与 hook 状态并不同步。** `Settings` 的 `notification` 项初值来自 `Notification.permission === 'granted'`，且在 `push.supported` 为 `false`（浏览器不支持或后端未配 VAPID）时整体禁用；关闭时 `handleToggleNotification` 只 `setNotificationEnabled(false)`、**根本没有调用 `unsubscribe()`**（浏览器订阅仍然存在、后端记录仍在）；开启时先 `await push.toggle()` 再 `setNotificationEnabled(push.subscribed)`——读的是本次渲染前的旧值，因此即使订阅成功，UI 也可能显示为关闭。真正可靠的判断是 `localStorage['push-notifications-enabled']` 与后端订阅记录。
+- **订阅链路的失败是完全静默的。** `subscribe` 里 `catch (e) { setLoading(false); return false; }` 既不 `console.warn` 也不碰 `formatApiError`，三种典型原因（权限被拒、`pushManager.subscribe` 抛错、`POST /push/subscribe` 返回错误码）在 UI 上都是同一个「开关弹回去」。排障时只能靠 DevTools 的 Network/Application 面板，别指望控制台有线索。
 
 另一个结构性事实：仓库里没有自定义 Service Worker 源文件，SW 由 `vite-plugin-pwa` 生成（`registerType: 'autoUpdate'`，workbox 的 `runtimeCaching` 已清空、只剩预缓存与 `navigateFallbackDenylist`，无 `push`/`notificationclick` 处理器），入口只在 `src/main.jsx` 里注册 `virtual:pwa-register`。所以**推送的展示样式与点击后的落地页不由本仓库代码决定**；前端的责任止于"把有效的 `PushSubscription` 交给后端"。
 

@@ -1,8 +1,8 @@
 ---
 type: workflow
 title: 剧集创作、审核与版本流转
-description: 从前端视角串联剧集内容生产链路——AdminEpisodes 的创作与单集维护、AdminReview 的通过与驳回（含待审修改对照和授权编辑）、审核态与前台可见性、版本历史对比与回滚、回收站恢复/彻底删除与驳回后重提，以及仪表盘上的自动状态任务。
-tags: [episode, review-workflow, admin-console, version-history, trash, publication]
+description: 从前端视角串联剧集内容生产链路——AdminEpisodes 的创作与单集维护（含 Altcha 人机校验的覆盖不对称、封面统一走 ImageUploader）、my-episodes 与 episodes 两套 Refine 资源的分页差异、AdminReview 的通过与驳回（含待审修改对照、expectedUpdatedAt 乐观并发与授权编辑）、审核态与前台可见性、版本历史对比与回滚、回收站恢复与彻底删除与驳回后重提，以及仪表盘上的自动状态任务。
+tags: [episode, review-workflow, admin-console, version-history, trash, publication, captcha, refine]
 sources:
   - id: openwiki-source-1fe4306a261748bda5b78973
     resource: repo://src/App.jsx
@@ -30,10 +30,10 @@ sources:
     resource: repo://src/hooks/useEpisodes.js
   - id: openwiki-source-56ece19ff58ff888bdcfad24
     resource: repo://src/utils/refineDataProvider.js
-generated: { by: "zcode", at: "2026-11-17T17:20:17.142Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-17T17:20:17.142Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # 剧集创作、审核与版本流转
@@ -53,30 +53,31 @@ verified:
 
 ## 数据源分叉：my-episodes 与 /api/episodes
 
-`AdminEpisodes` 是后台唯一按角色切换读数据源的页面，写路径却完全不分裂：
+`AdminEpisodes` 是后台唯一按角色切换读数据源的页面，写路径却完全不分裂。两条读源现在是两个 Refine 资源，差别写在 `refineDataProvider` 的 `RESOURCES` 里而不是页面里：
 
 ```mermaid
 flowchart TD
     A["admin 对象（AdminLayout 通过 /api/admin/verify 注入 outlet context）"] --> B{"admin.role 是 creator"}
-    B -->|是| C["GET /api/creator/my-episodes（fetchAll limit=200 循环拉全量, refine 客户端分页）"]
-    B -->|否| D["GET /api/episodes（server 分页 page/limit=20, 仅 approved）"]
+    B -->|是| C["useTable resource=my-episodes（clientSide + fetchAll：limit=200 循环拉满，refine 客户端分页）"]
+    B -->|否| D["useTable resource=episodes（serverPagination：page/limit=20 + sort=latest）"]
     C --> E["创作者列表：审核状态列 + 重新提交按钮"]
     D --> F["管理员列表：创建者与授权编辑列 + 删除按钮"]
-    G["AdminReview"] --> H["GET /api/review/pending 与 /api/review/all"]
-    I["AdminEpisodeTrash"] --> J["GET /api/episode-trash（page + limit=20）"]
+    G["AdminReview"] --> H["useList review-pending 与 review-all"]
+    I["AdminEpisodeTrash"] --> J["useList episode-trash（page + limit=20）"]
     K["写操作：POST/PUT/DELETE /api/episodes 系列"] -.-> L["后端按 createdBy 与 allowedEditors 判定权限"]
 ```
 
 图示：同一页面按角色分叉读源，写入口始终是同一组 `/api/episodes` 端点。
 
-由此得出两条必须同时满足的改动约束：
+由此得出三条必须同时满足的改动约束：
 
-1. **改读路径要看两处**。creator 走 `/api/creator/my-episodes`（返回自己的剧集，含 `reviewStatus`、`reviewNote`、`hasPendingChanges`、`pendingChanges`），其他角色走 `/api/episodes`（返回公开列表结构 `episodes[]`）。两处响应形状在页面里被同一个兼容表达式吃掉（`Array.isArray(data) ? data : (data.episodes || data.list || [])`），所以后端改动某一侧的包装字段时页面不会报错，只会静默变空。
+1. **改读路径要看两处，但改的是 provider 不是页面。** 页面只做 `const episodesResource = isCreator ? 'my-episodes' : 'episodes'` 并把 `pagination.mode` 设成 `client` / `server`；真正的网址、`listKey` 与分页策略都在 `RESOURCES` 里（`episodes.listKey = 'episodes'`、`my-episodes.listKey = 'list'`）。`extractList` 依次尝试「裸数组 → `payload[listKey]` → `payload.data`」，所以**包装字段写错不报错，只会静默空列表**，这是改读源时唯一的失败模式。
 2. **改写路径只需改一处，但要知道权限在后端**。新建、编辑、删除都不按角色分支，创建者/授权编辑的判定完全依赖后端；前端只用操作可见性表达"创作者不能删"——creator 视图根本不渲染删除按钮。单集的播放链接字段更进一步：creator 提交时剔除 `platformLinks`（后端 403 EPS0039）。
+3. **分页语义不能混。** creator 走 `fetchAll`：provider 以 `limit=200` 循环请求、读响应 `totalPages`、硬上限 100 页（≈ 2 万条），拉全量后由 refine 自己切片；admin 走 `serverPagination`：`page`/`limit=20` + `sort=latest`，`total` 优先取响应里的数字、否则用 `totalPages × pageSize` 推算。provider 里有一条注释专门警告**不要在 provider 内部再 slice 一次**——refine v5 的 `useTable` 自己会做客户端分页，双重切片会让第 2 页起永远为空。
 
-`AdminEpisodes` 的分页已随 Refine 迁移分化：creator 视图经 `my-episodes` 资源 fetchAll（provider 按 `limit=200` 循环、读响应 `totalPages`，上限 100 页 ≈ 2 万条）拉全量后由 refine 客户端切片；admin 视图走 `episodes` 资源 server 分页（20 条/页，仅 approved）。顶部 `AdminSearchInput` 在两种视图都渲染（标题候选来自当前已加载的行），搜索词经 `search` 过滤参数分流：creator 视图由 provider 本地过滤，admin 视图交给后端 `search` 参数，且搜索词变化会把页码重置到 1。剧集相关页面里仍做 server 分页的还有回收站（每页 20 条，`total` / `totalPages` 来自响应）。
+顶部 `AdminSearchInput` 在两种视图都渲染（标题候选来自当前已加载的行），搜索词的走法也不同：creator 视图把 `search` 作为 permanent filter 由 `matchesEpisodeFilter` **在本地**匹配 `title`/`description`/`category`；admin 视图由 `buildServerParams` 把 `search` 直接转成后端的 `search` 查询参数。改搜索字段时要两处一起改，否则创作者搜不到、管理员搜得到。剧集相关页面里仍做 server 分页的还有回收站（每页 20 条）。
 
-表格本体已是 Arco `Table`（`columns` props 传列、`pagination={false}`、行内操作用 Arco `Button`——`type="text"` + `size="mini"`，删除按钮 `status="danger"` 且仅 admin 视图渲染；空态用 Arco `Empty`），配合项目自有 `admin.css` 的 `.admin-page-header` 头部骨架与 `.admin-panel` 容器——源力时代的 `.table-wrapper` / `.action-link` 行内操作写法已随 Refine+Arco 迁移移除。
+表格本体是 `AdminResponsiveTable`（**不是**裸 Arco `Table`）：桌面宽度下透传 Arco `Table`（`columns` props 传列、`pagination={false}`、行内操作用 Arco `Button`——`type="text"` + `size="mini"`，删除按钮 `status="danger"` 且仅 admin 视图渲染；空态用 Arco `Empty`），窄屏（`max-width: 768px`）切成 `.admin-mobile-card` 卡片列表，首列作标题、末列作操作区。因此**新增列时不需要为移动端写第二套 JSX**，但列定义里要给关键列标 `mobile: 'title' | 'actions' | 'hidden'`，否则窄屏下所有字段会平铺成一长串标签值对。配合项目自有 `admin.css` 的 `.admin-page-header` 头部骨架与 `.admin-panel` 容器——源力时代的 `.table-wrapper` / `.action-link` 行内操作写法已随 Refine+Arco 迁移移除。
 
 ## 审核态的状态机
 
@@ -137,7 +138,23 @@ stateDiagram-v2
 
 ### 封面与图片
 
-封面既能填 URL 也能上传：`ImageUploader` 之外还保留一条原生 `<input type="file">` 兜底，客户端校验 5MB 上限与 `image/jpeg|png|gif|webp` 白名单，通过 `POST /api/episodes/upload`（`FormData` + `X-Requested-With`）换回 URL 写入 `coverImage`。上传通道的约定见[媒体上传](../systems/media-upload.md)。
+封面统一走 `ImageUploader`：`aspectRatio={2/3}`、`outputWidth/outputHeight = 400×600`、`uploadEndpoint="/api/episodes/upload"`，既支持填 URL 也支持本地上传，且**本地上传会发两次请求**（先存原图、裁剪确认后再存一次 JPEG）。早先页内那条原生 `<input type="file">` 兜底与 5MB + `image/jpeg|png|gif|webp` 白名单校验**已被删除**——现在这条路径没有任何客户端体积/类型校验，只有 `accept` 提示，超限由后端拒绝后以 `alert(formatApiError(...))` 呈现。上传通道的完整约定见[媒体上传](../systems/media-upload.md)。
+
+## 人机校验（Altcha）：哪些写操作要过、哪些不用
+
+编辑页顶部挂了一个 `<CaptchaWidget floating="auto" />`（浮动气泡形态，挂载即自动求解 PoW），payload 从组件的 `statechange` 事件写进 `altchaPayload`，成功提交后 `setCaptchaKey(k => k+1)` 重挂载换取新挑战。**但不是所有写操作都带它**，这个不对称是当前实现里最容易误判的地方：
+
+| 操作 | 端点 | 带 `altcha` | 说明 |
+| --- | --- | --- | --- |
+| 新建剧集 | `POST /api/episodes` | **否** | 客户端只校验封面/标题/描述/总集数四项 |
+| 编辑剧集 | `PUT /api/episodes/:id` | 是 | 缺 payload 直接 `adminEpisodes.captchaRequired`，不发请求 |
+| 新增单集 | `POST /api/episodes/:id/episodes` | 是 | 同上 |
+| 编辑单集 | `PUT /api/episodes/single/:id` | 是 | 同上 |
+| 删除单集 | `DELETE /api/episodes/single/:id` | **否** | 只 `window.confirm` |
+| 拖拽排序 | 批量 `PUT /api/episodes/single/:id` | **否** | 只传 `episodeNumber` 与 `episodeLabel` |
+| 删除剧集 / 重新提交审核 | `DELETE /api/episodes/:id`、`POST .../resubmit` | **否** | 走 Refine / `useCustomMutation` |
+
+源码注释给出的依据是「编辑页的更新与单集增改会触发追更邮件广播，后端要求过验证码」。这解释了两件必须知道的事：一是**新建剧集不过校验**（此时还没有订阅者，没有广播），二是**拖拽排序与删除单集不过校验**——它们要么只改序号、要么不改内容。反过来说，如果后端把校验扩到这些端点，前端会以「重排整批失败并 `reorderFailed`」的形式暴露，因为那批 `PUT` 里根本没有 `altcha` 字段。后端错误码与端点清单见[后端接口地图](../integrations/backend-api-map.md)与[领域模型](../concepts/domain-model.md)。
 
 ## 审核：AdminReview 的三个页签
 
@@ -234,7 +251,7 @@ sequenceDiagram
 2. **改审核态取值**：同步 `ReviewStatusBadge` 的 `statusStyles` / `statusLabelKeys`、`AdminReview` 的 `reviewStatus || 'pending'` 默认值、`EpisodeDetail` 的 noindex 判定、通知面板的 `review_result` 分支。
 3. **改驳回备注**：`AdminReview` 的 `note` 入参与必填校验、`reviewNote` 展示、通知 `metadata.note` 三处对齐。
 4. **新增审核写操作**：记得刷新待审队列 + 全量列表（现有审核动作统一走 `refreshTables()` 同时刷两者）；同时考虑是否需要清空页面级 `error`。改 approve 请求体时注意 `expectedUpdatedAt` 的转换在 `toEpochMs`（非法输入剔除、缺省跳过校验），并保持"409 REV0007 → 写 error + 刷新两个表格"这条失败路径的耦合。
-5. **改单集表单守卫**：`episodeLabel` 与 `title` 的必填都是提交前手动校验（`Form.Item` 的 `required` 没有 `rules` 不会拦截提交）；创作者侧 `platformLinks` 在提交时剔除（EPS0039），新增单集字段若涉及时效性要同步 `isScheduled`/`releaseDate`/`scheduledDate` 互斥关系。
+5. **改单集表单守卫**：`episodeLabel` 与 `title` 的必填都是提交前手动校验（`Form.Item` 的 `required` 没有 `rules` 不会拦截提交）；创作者侧 `platformLinks` 在提交时剔除（EPS0039），新增单集字段若涉及时效性要同步 `isScheduled`/`releaseDate`/`scheduledDate` 互斥关系。**任何新增的"内容型"写操作都要同时决定是否带 `altcha`**——编辑剧集与单集增改带它，新建/删除/重排不带，这个不对称必须显式维护（见上文对照表），不要靠"上一个接口带了"来推断。
 6. **新增可待审字段**：加入 `PENDING_DIFF_FIELDS` 与 `renderPendingValue`，并确认 `handleEditEpisode` 的 `pick` 回填覆盖它。
 7. **改单集字段**：`AdminEpisodes` 的内联实现与 `useEpisodes` hook 是两份互不引用的代码（见下节），任一侧的字段/端点改动都要人工对齐。
 8. **改版本快照结构**：同时检查 `/api/versions/*`（列表 / diff / 回滚）与 `/api/episode-trash/:id/versions`（只读列表）两个消费方。
@@ -244,6 +261,8 @@ sequenceDiagram
 | 现象 | 位置 | 影响 |
 | --- | --- | --- |
 | creator 全量拉取有上限 | `AdminEpisodes`（my-episodes fetchAll） | creator 视图按 `limit=200` 循环最多 100 页 ≈ 2 万条，超出部分静默缺失；admin 视图为 server 分页不受影响 |
+| Altcha 覆盖不对称 | `AdminEpisodes` | 只有编辑剧集与单集增改带 `altcha`；新建剧集、删除剧集/单集、拖拽重排都不带。后端一旦扩面，这些路径会以 400 或整批 `reorderFailed` 暴露 |
+| 封面无客户端校验 | `AdminEpisodes` → `ImageUploader` | 原先的 5MB + 白名单校验已随页内 `handleFileUpload` 删除，大文件/错类型只能等后端拒绝 |
 | `reviewNote` 为页面级共享状态 | `AdminReview` 待审核表格 | 一行输入的备注会作用于之后点击的任意一行 |
 | "所有剧集"页签没有备注输入框 | `AdminReview` | 在该页签点"拒绝"必被 `rejectReasonRequired` 拦下 |
 | 失败红字无自动清除 | `AdminReview` 的 `handleApprove` / `handleReject` | 失败红字没有定时器清除，会一直显示到下一次操作；approve 失败（含 409 REV0007）现在还会刷新两个表格 |

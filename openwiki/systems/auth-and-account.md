@@ -1,7 +1,7 @@
 ---
 type: system
 title: 认证与账号体系
-description: 前端用户账号全流程：altcha 人机校验下的注册与登录多分支状态机（needVerification / need2FA / accountNotFound）、双标识登录（用户名/邮箱）、Passkey 单因素登录、2FA 方法页签（TOTP/邮箱 OTP）、TwoFactorPage 的 2FA 与 Passkey 凭据管理、Force2FASetup 强制设置、Profile 用户名改名、密码找回与重置、邮箱验证与变更、AuthContext 初始化与心跳、数据导出与账号注销。
+description: 前端用户账号全流程：CaptchaWidget 承载的 altcha 人机校验（Cupcake 主题容器、floating 气泡）下的注册与登录多分支状态机（needVerification / need2FA / accountNotFound）、双标识登录（用户名/邮箱）、Passkey 单因素登录、QQ 互联登录与无会话回调页、2FA 方法页签（TOTP/邮箱 OTP）、TwoFactorPage 的 2FA 与 Passkey 凭据管理、Force2FASetup 强制设置、Profile 用户名改名、密码找回与重置、邮箱验证与变更、AuthContext 初始化与心跳、数据导出与账号注销。
 tags: [auth, account, login, passkey, webauthn, two-factor, email-otp, altcha, session, frontend]
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
@@ -50,17 +50,17 @@ sources:
     resource: repo://src/utils/clearClientData.js
   - id: openwiki-source-4846c3b27b770d3975fb2c4e
     resource: repo://src/utils/deviceInfo.js
-generated: { by: "zcode", at: "2026-11-13T19:07:27.754Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:37:19.788Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # 认证与账号体系
 
 这一页覆盖用户侧账号的全部前端行为。先给出最重要的立场：**登录态的真相在 httpOnly cookie 与服务端，前端只持有一份可丢弃的快照**。所有「已登录」判断（`user` 非空）都是体验层的，真正的准入由后端按 cookie 会话判定；cookie、CSRF 与 401/419 刷新重试的机制在[HTTP 请求与会话生命周期](../architecture/http-and-session.md)，本页只讲账号流程如何消费它们。路由层的分区与守卫（谁能进入 `/profile`、`/admin`）见[路由分区与访问守卫](../architecture/routing-and-guards.md)。
 
-2026-11 用户系统重构后，本页的主线变化是：登录标识符改为 `identifier`（用户名或邮箱，含 `@` 按邮箱分流）；登录第一因素支持 **Passkey 单因素登录**（即使账号开启 2FA 也不再挑战第二因素）；2FA 第二因素来自登录响应的 `twoFactorMethods`（`totp`/`emailOtp`）并渲染成方法页签；原设备验证码链（`/verify-device`、`needDeviceVerify`）整体移除——新设备登录只发提醒邮件；`/two-factor` 页面扩展为 2FA 管理 + Passkey 凭据管理 + 备份码面板；管理员未开启 2FA 时被全局 `Force2FASetup` 模态拦截；`Profile` 展示 UID 并支持用户名改名。
+2026-11 用户系统重构后，本页的主线变化是：登录标识符改为 `identifier`（用户名或邮箱，含 `@` 按邮箱分流）；登录第一因素支持 **Passkey 单因素登录**（即使账号开启 2FA 也不再挑战第二因素）；新增 **QQ 互联登录**（取授权地址 → 整页跳转 → 回调页换会话）；2FA 第二因素来自登录响应的 `twoFactorMethods`（`totp`/`emailOtp`）并渲染成方法页签；原设备验证码链（`/verify-device`、`needDeviceVerify`）整体移除——新设备登录只发提醒邮件；`/two-factor` 页面扩展为 2FA 管理 + Passkey 凭据管理 + 备份码面板；管理员未开启 2FA 时被全局 `Force2FASetup` 模态拦截；`Profile` 展示 UID 并支持用户名改名。人机校验这一轮也扩了面：`CaptchaWidget` 统一承载 altcha 组件与 Cupcake 主题，除注册/登录/找回/重发外，反馈、举报与后台剧集写路由也都要过它。
 
 ## 页面地图
 
@@ -70,6 +70,7 @@ verified:
 | --- | --- | --- | --- |
 | `/login` | `Login` | 公开 | `POST /api/auth/login`、`login-2fa`、`/api/auth/passkey/options|verify`、`forgot-password` |
 | `/register` | `Register` | 公开 | `POST /api/auth/register`、`verify-email` |
+| `/auth/qq/callback` | `QQCallback` | 公开（无会话，正是它存在的理由） | `POST /api/auth/qq/callback` |
 | `/reset-password` | `ResetPassword` | 公开（凭 `?token=`） | `POST /api/auth/reset-password` |
 | `/verify-email` | `VerifyEmail` | 公开（凭 `?email=`） | `POST /api/auth/verify-email`、`resend-verification-by-email` |
 | `/verify-email-change` | `VerifyEmailChange` | 公开（凭 `?token=`） | `POST /api/auth/verify-email-change` |
@@ -156,12 +157,29 @@ flowchart TD
 
 ## altcha 人机校验
 
-注册、登录、忘记密码、按邮箱重发验证码这四个入口都受 altcha 保护，形态一致：`auto="onload"`、`hidefooter`/`hidelogo`，挑战地址显式指向后端源站 `challenge={apiUrl('/api/auth/captcha')}`（跨域直连部署下，Web Component 不会相对前端域名解析挑战 URL）。
+所有需要人机校验的表单都经由同一个包装组件 `src/components/CaptchaWidget.jsx`，它把 altcha v3 的 Web Component 包成可 `ref` 的受控元件：
 
-- 组件是 Web Component `<altcha-widget>`，`public/altcha.js` 是它的本地副本（自执行并 `customElements.define('altcha-widget', …)`）。运行时真正生效的注册发生在 `src/main.jsx` 的 `import 'altcha'`：它必须在首屏执行，因为使用它的表单一半在首屏（`Login`、`Register`）、一半在懒加载路由里（`VerifyEmail`、`FriendLinks`），等路由 chunk 再注册就晚了。
-- **payload 只能通过 `statechange` 事件拿**：监听器读 `ev.detail.payload`，存进组件 state，提交时作为 `altcha` 字段随请求发送。`Login` 用 callback ref 实现（元素切换时先解绑旧监听、清空 payload 再绑新的），因为同一组件会在「登录表单」和「忘记密码表单」两个分支里各渲染一次；`Register` 则用普通的 `useRef` + 一次性 `useEffect`。
-- **未通过校验时提交是被静默吞掉的**：`Login.handleSubmit` 与 `Register.handleSubmit` 都以 `if (!altchaPayload) return;` 开头，而提交按钮只受 `submitting`（以及注册页的协议勾选）控制，不会因为 altcha 未完成而禁用；只有 `VerifyEmail` 的重发按钮把 `!altchaPayload` 用在 `disabled` 上。
-- 仓库里**没有任何源码引用 `public/altcha.js`**（`index.html` 也没有 `<script>` 指向它）。它是随包发布的离线兜底/历史副本，与 `package.json` 的 `altcha` 依赖并列存在；改动验证码接入方式时不要误以为改那个文件就会生效。
+```jsx
+<div data-altcha-theme="cupcake">
+  <altcha-widget ref={ref} challenge={challenge || apiUrl('/api/auth/captcha')}
+                 auto={auto} floating={floating || undefined} language="zh-CN|en-US"
+                 configuration='{"hideFooter":true,"validationMessage":"…"}' />
+</div>
+```
+
+三个细节都是踩过坑之后定下来的：
+
+- **主题走容器选择器，不走 `theme` 属性**。altcha v3 启动时会清空组件自身的属性，`theme="cupcake"` 挂不住；`altcha/themes/cupcake.css` 是按 `[data-altcha-theme]` 容器选择器写的，所以外层 `div` 才是主题的落点。该 CSS 在 `src/main.jsx` 里全局导入（见[启动链与全局 Provider 树](../architecture/boot-and-providers.md)），组件本身不导入样式。
+- **`floating` 只在需要的地方开**。传 `"auto"` 时挑战以浮动气泡呈现（聚焦/提交时弹出），不再占表单内联空间——反馈弹窗、举报弹窗与 `AdminEpisodes` 的单集/剧集表单用这个；登录、注册、邮箱重发、友链申请保持内联。
+- **挑战地址显式补源站**：`challenge={apiUrl('/api/auth/captcha')}`。跨域直连是默认部署形态，Web Component 不会自己相对前端域名解析这个路径；调用方可以传自己的 `challenge` 覆盖。
+
+payload 只能从 `statechange` 事件拿：监听器读 `ev.detail.payload` 存进组件 state，提交时作为 `altcha` 字段随请求发送。`Login` 用 callback ref 实现（元素切换时先解绑旧监听、清空 payload 再绑新的），因为同一组件会在「登录表单」和「忘记密码表单」两个分支里各渲染一次；其余调用方多用普通 `useRef` + 一次性 `useEffect`，弹窗类还会用 `key={captchaKey}` 强制重建以重置挑战。
+
+**缺 payload 现在是显式报错，不是静默吞掉。** `Login.handleSubmit`、`Register` 的提交、`FeedbackModal`、`ReportModal` 与 `AdminEpisodes` 都以 `if (!altchaPayload) { setError(t('…captchaRequired')); return; }` 开头——用户点提交会看到「请先完成人机校验」而不是毫无反应。只有 `VerifyEmail` 把 `!altchaPayload` 用在按钮 `disabled` 上，连点击都点不下去。
+
+当前使用点共 7 处：`Login`、`Register`、`VerifyEmail`（按邮箱重发）、`FriendLinks`（申请友链）、`FeedbackModal`、`ReportModal`、`AdminEpisodes`（剧集与单集写路由）。后端对应错误码分别是 `FBK0014`（反馈）、`RPT0007`（举报）、`EPS0040`/`EPS0041`/`EPS0042`（剧集写路由）。
+
+仓库里**没有任何源码引用 `public/altcha.js`**（`index.html` 也没有 `<script>` 指向它）。它是随包发布的离线兜底/历史副本，与 `package.json` 的 `altcha` 依赖并列存在；改动验证码接入方式时不要误以为改那个文件就会生效。
 
 ## 注册流程
 
@@ -223,6 +241,22 @@ stateDiagram-v2
 3. 把 attestation 响应 `POST /api/auth/passkey/verify?ceremonyKey=…` 交给后端，成功即 `login(verRes.data)` 并跳首页。
 
 Passkey 是**单因素登录**：即使账号开启 2FA 也不再挑战第二因素（抗钓鱼的硬件级因素视为足够）。后端会照常执行注销宽限与邮箱验证门槛，失败语义与普通登录一致。
+
+### QQ 互联登录（整页跳转 + 回调页）
+
+第三方登录是唯一会离开 SPA 的登录路径，分三段、跨两个页面：
+
+1. **发起**：登录表单底部固定渲染 `QQLoginButton`（QQ 品牌蓝 `#12B7F5` + Simple Icons 的 `SiQq` + "QQ登录"文案，尺寸继承 `.form-group button` 与密码登录、Passkey 按钮同高）。点击后 `GET /api/auth/qq/start` 拿 `authUrl`，把 URL 里的 `state` 存进 `sessionStorage.qq_oauth_state`（解析失败就不存），再 `window.location.assign(authUrl)` 跳到 QQ 授权页。
+2. **回跳**：QQ 把浏览器送回 `/auth/qq/callback?code=…&state=…`（用户取消时带 `error`），落点是懒加载的 `QQCallback`。它**故意不判 `user`**——此刻会话还不存在，套 `user ? … : <Navigate>` 只会把刚拿到的 `code` 丢掉。
+3. **换取**：`QQCallback` 的 `useEffect` 按序判定：带 `error`/`error_description` → `auth.qqLoginCancelled`；缺 `code` → `auth.qqCallbackInvalid`；`sessionStorage` 里的 `state` 与回跳 `state` 都存在但不相等 → `auth.qqStateMismatch`（防 CSRF）；都过则 `POST /api/auth/qq/callback { code, state }`，成功后 `login(res.data)` 并 `navigate('/', { replace: true })`。`replace` 是为了把带 `code` 的历史条目换掉，避免回退/刷新时重放一个已被消费的授权码。
+
+几条实现约束：
+
+- 用 `exchangedRef` 顶住 StrictMode 的双跑，否则同一个 `code` 会被提交两次（第二次必然失败并把页面刷成错误态）。
+- 失败不自动跳转：只渲染 `formatApiError` 的结果（`<错误码>: <文案> (<参考号>)`）并给一个回 `/login` 的链接。
+- 后端未配置 `QQ_APPID`/`QQ_APPKEY` 时 `start`/`callback` 返回 **501**，`QQLoginButton` 把后端文案透出到登录页错误区——所以"QQ 登录按钮一直报错"通常先是后端配置问题，不是前端 bug。
+- 部署侧必须把 `https://<前端域名>/auth/qq/callback` 登记成 QQ 互联后台的 `redirect_uri`。这条不在代码里，只能靠文档提醒。
+- 换取成功后走的是同一个 `login()`，因此 **QQ 用户与密码用户的快照形态完全一致**；后端若判定该 QQ 账号还需要补邮箱/开启 2FA，同样通过 `forceEmailChange`/`force2FASetup` 的既有链路表达。
 
 ### 2FA 第二步与邮箱 OTP
 
@@ -348,6 +382,7 @@ Passkey 是**单因素登录**：即使账号开启 2FA 也不再挑战第二因
 | `public/altcha.js` 无任何引用 | 仓库根 | 误以为改它就能改验证码行为 |
 | `codeResend*` 只写不读 | `Register` | 无害但会误导后续维护者 |
 | 登录成功固定回首页 | `Login` | 受保护页面的深链体验丢失 |
+| `AUTH.QQ_STATUS` 已登记但无人调用 | `apiEndpoints.js` | 登录页无条件渲染 QQ 按钮，不先问后端「是否启用」，于是未配置 QQ 的部署上按钮仍在、点击才报 501 |
 | `TwoFactorAuth.jsx` 已删除 | —— | 旧陷阱消失：改 2FA 界面只改 `TwoFactorPage.jsx` |
 
 改动账号相关代码时，按此顺序自查：**先确认端点契约**（响应标志位与状态码是前后端唯一协议，见[后端 API 地图](../integrations/backend-api-map.md)）→ **再确认凭据路径**（不要在组件里加 `Authorization`，会话续命交给拦截器）→ **最后补路由、i18n 与判空**。
@@ -358,6 +393,6 @@ Passkey 是**单因素登录**：即使账号开启 2FA 也不再挑战第二因
 
 - 静态：`npm run lint`、`npm run build`。
 - 冒烟主路径：注册（含错邮箱/重复邮箱）→ 邮箱验证码 → 登录（用户名与邮箱各一次，验证大小写折叠）→ Passkey 注册与登录 → 2FA（TOTP 与邮箱 OTP 两种方法）→ 管理员账号验证 force2FASetup 阻断 → 用户名改名（预检 + 冷却）→ 忘记密码 → 重置后重新登录。
-- 边界：未完成 altcha 直接点提交（应无任何反馈）、普通用户访问 `/two-factor` 点启用（应得 403 文案）、会话过期时点数据导出（应显示失败而不是白屏）。
+- 边界：未完成 altcha 直接点提交（应看到 `captchaRequired` 文案而不是无反应）、普通用户访问 `/two-factor` 点启用（应得 403 文案）、会话过期时点数据导出（应显示失败而不是白屏）、QQ 登录在未配置 `QQ_APPID` 的后端上点击（应透出 501 文案）、手工把 `sessionStorage.qq_oauth_state` 改成别的值再回跳（应报 state 不一致）。
 
 更完整的门禁清单见[验证与质量门禁](../testing/verification-and-quality-gates.md)；通知与邮件偏好（`/settings` 的 `email-notification-prefs`）见[通知与实时推送](notifications.md)。

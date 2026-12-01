@@ -58,10 +58,10 @@ sources:
     resource: repo://src/utils/refineDataProvider.js
   - id: openwiki-source-a40ec8eba1327ab0c96f271f
     resource: repo://src/utils/translationCache.js
-generated: { by: "zcode", at: "2026-11-13T19:07:27.754Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:37:19.788Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # 状态管理与浏览器持久化契约
@@ -76,7 +76,7 @@ flowchart TD
   S["SiteSettingsContext"] --> K4["localStorage site_settings_cache"]
   AX["axiosConfig 拦截器"] --> K3
   AX -->|"auth:token-refreshed / auth:session-expired / auth:force-email-change"| A
-  AX -->|"api-error"| AC["AppContent 顶部错误条"]
+  AX -->|"api-error"| AC["AppContent 错误浮层（10 秒，可复制）"]
   MJ["main.jsx"] -->|"pwa-install-available"| IP["InstallPrompt"]
   NA["navigator online / offline"] --> A
   NA --> OI["OfflineIndicator"]
@@ -100,7 +100,7 @@ flowchart TD
 
 ## AuthContext：服务端会话的本地快照
 
-`AuthContext` 的名字容易让人以为它管登录态真相，实际上**真相在 httpOnly cookie 与服务端**，前端只有一份快照。
+`AuthContext` 的名字容易让人以为它管登录态真相，实际上**真相在 httpOnly cookie 与服务端**，前端只有一份快照。三种登录入口最终都收敛到同一个 `login(user)`：密码 + 2FA（`Login`）、Passkey（`Login`）、QQ 互联（`QQCallback` 用回调接口返回的 body 调 `login(res.data)`），所以快照形态不因登录方式而异。
 
 **冷启动不会用快照渲染。** `localStorage.user` 只在启动 effect 里被读出、`JSON.parse` 校验一次格式，然后 `initAuth()` 被调用——注意它接收的 `storedUser` 参数在函数体里根本没有被使用。真正的流程是：`fetchCsrfToken()` → `GET /api/auth/me`（带 `skipRedirect: true`、`_t: Date.now()` 破缓存、`AbortController`）→ 用响应覆盖 `user` 并重写快照 → 再串行 `POST /api/user-sessions/create`（上报 `screen.width/height` 与 `navigator.language`，失败 1 秒后重试一次）。`initializing` 直到 `me` 结束才置假，而 `AppContent` 在 `initializing` 为真时只渲染加载文案，所以**冷启动的可见结果完全取决于 `/api/auth/me`，与快照内容无关**。
 
@@ -195,8 +195,9 @@ ThemeContext 另外导出三个纯函数供 UI 复用：`relativeLuminance(hex)`
 | 键 | 归属模块 | 写入时机 | 读取方 | 清理与过期 |
 | --- | --- | --- | --- | --- |
 | `home_scroll_pos` | `Home` | `scroll` 事件 100ms 防抖后写 `window.scrollY` | `Home` 在列表加载完成后恢复一次 | 从不显式清理，随标签页会话消失；只在首次加载后恢复一次（`scrollRestoredRef` 守卫） |
+| `qq_oauth_state` | `QQLoginButton`、`QQCallback` | 点击 QQ 登录、拿到 `authUrl` 后写入其中的 `state`（解析失败则删除该键） | `QQCallback` 在换取会话前与回跳 `state` 比对 | 回调页读取后立即 `removeItem`；它必须跨整页跳转存活，因此不能放进任何会被 `clearClientData` 或路由切换清掉的位置 |
 
-**存储层面没有 token。** 认证凭据只存在于 httpOnly cookie，`Login`/`ResetPassword`/`VerifyEmailChange` 里的 `token` 全部来自 URL query。`AGENTS.md` 里「token in `localStorage`」的说法与源码不符，不要据此新增 `localStorage.token` 写入。
+**存储层面没有 token。** 认证凭据只存在于 httpOnly cookie，`Login`/`ResetPassword`/`VerifyEmailChange` 里的 `token` 全部来自 URL query。`AGENTS.md` 里「token in `localStorage`」的说法与源码不符，不要据此新增 `localStorage.token` 写入。`sessionStorage.qq_oauth_state` 也不是凭据，只是一次性 CSRF 对照值——它放在 `sessionStorage` 的唯一理由是必须熬过 QQ 授权的那次整页跳转，同时又不该在关掉标签页后继续存在。
 
 ## 跨组件同步：window 事件总线
 
@@ -207,7 +208,7 @@ ThemeContext 另外导出三个纯函数供 UI 复用：`relativeLuminance(hex)`
 | `auth:token-refreshed` | `axiosConfig` 两段响应拦截器（刷新成功） | `AuthContext` 合并 `user` | `detail.user` 为合并后的快照 |
 | `auth:session-expired` | `axiosConfig`（`401` 与 `419` 刷新失败） | `AuthContext`（`detail.type === 'user'` 时置空 `user`）、`OfflineIndicator`（3 秒会话过期横幅） | `detail.type` 必须存在，否则 `AuthContext` 不处理 |
 | `auth:force-email-change` | `axiosConfig`（`403` 且 body 带 `forceEmailChange`） | `AuthContext` 打标 → `AppContent` 渲染强制改邮箱弹窗 | 无 `detail` |
-| `api-error` | `axiosConfig`（任何 `>= 500` 响应） | `AppContent` 顶部红色提示条，3 秒后自动消失 | `detail` 含 `status`、`message`、`messageKey`；`419` 不会触发 |
+| `api-error` | `axiosConfig`（任何 `>= 500` 响应） | `AppContent` 右侧错误浮层：用 `errorMeta.formatErrorMessage` 拼成 `<错误码>: <文案> (<参考号>)`，10 秒后自动消失，带一键复制按钮 | `detail` 含 `status`、`message`、`code`、`ref`，本地文案场景用 `messageKey`；`419` 不会触发 |
 | `pwa-install-available` | `main.jsx` 的 `beforeinstallprompt` 兜底捕获 | `InstallPrompt` 读取 `window.__pwaDeferredPrompt` 并显示提示 | 原生事件可能在 React 挂载前就触发，故配合全局变量两路兜底 |
 | `online` / `offline`（原生） | 浏览器 | `OfflineIndicator`（横幅）、`AuthContext`（`online` 时冲刷离线队列） | — |
 | `visibilitychange`（原生） | 浏览器 | `AuthContext` 回前台时重取 `me` 与 CSRF；心跳在后台跳过 | — |
@@ -246,4 +247,5 @@ ThemeContext 另外导出三个纯函数供 UI 复用：`relativeLuminance(hex)`
 - **`push-notifications-enabled` 会失真**：它只在 `subscribe`/`unsubscribe` 成功时更新，浏览器侧被系统设置撤销或服务端清理订阅后，本地仍显示已开启。
 - **`user` 快照字段不完整**：`AuthContext` 收窄写（含 `uid` 与 `avatar`、不含 `email`/`forceEmailChange`），`axiosConfig` 刷新合并补写 `forceEmailChange`（不写 `uid`/`email`/`avatar`），两者对同一键的 schema 不一致；`email` 现在完全不入快照，依赖它的读取方必须改走服务端。
 - **`site_settings_cache` 不随管理端改动作废**：只有 `AdminSiteContent` 自己调 `refreshSettings()`，其它标签页/其它管理员的缓存最多滞后 30 分钟。
+- **`sessionStorage` 不在登出清理范围内**：`clearClientData` 只处理 `localStorage` 的两个键与全部 Cache Storage，所以 `home_scroll_pos` 与 `qq_oauth_state` 会活到标签页关闭；如果用户在 QQ 授权中途放弃并换账号登录，残留的 `qq_oauth_state` 只会在下一次 QQ 登录时被覆盖，不会造成越权（`state` 不匹配只会报错）。
 - **无测试防护网**：`package.json` 只有 `dev/build/lint/preview/generate-icons`，没有测试运行器。状态契约的验证只能靠 `npm run lint` 加手动场景：登出后刷新（`user` 已清）、断网评分后恢复网络（队列冲刷）、切换 `system` 主题后改系统外观（`matchMedia` 生效）、清空 `site_settings_cache` 后首帧（站点名回退）、以及应用主题后壁纸是否立即生效（`backgroundPrefs` 是否同步进 `user`）。

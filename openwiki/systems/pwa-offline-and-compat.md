@@ -1,17 +1,27 @@
 ---
 type: system
 title: PWA、离线缓存与浏览器兼容
-description: 兽剧前端的 PWA 与离线行为：vite-plugin-pwa autoUpdate 与 virtual:pwa-register 注册、workbox 预缓存与 api-data、uploads 运行时缓存白名单、运行时 manifest 指向后端动态端点与安装性、beforeinstallprompt 事件桥与安装入口、offlineQueue 的去重与 24 小时过期与 3 次重试及上线重放、OfflineIndicator 的离线/恢复/会话过期三态，以及 index.html 与 BrowserCompat 的双层兼容检测和绕过记录。
-tags: [pwa, service-worker, workbox, offline, browser-compat, install-prompt, frontend]
+description: 兽剧前端的 PWA 与离线行为：vite-plugin-pwa autoUpdate 与 virtual:pwa-register 注册、workbox 预缓存与被清空的运行时缓存、构建期 manifest 与运行时 meta 覆盖、beforeinstallprompt 事件桥与安装入口、offlineQueue 的去重与 24 小时过期与 3 次重试及上线重放、OfflineIndicator 的离线/恢复/会话过期三态，以及 index.html 与 BrowserCompat 的双层兼容检测、闸门外漏掉的 Altcha 自定义元素与 matchMedia 订阅两处能力，附 public/altcha.js 被误预缓存 174 KB 的实证。
+tags: [pwa, service-worker, workbox, offline, browser-compat, install-prompt, media-query, web-component, frontend]
 sources:
   - id: openwiki-source-f8d10828394c4129061d5b0e
     resource: repo://index.html
+  - id: openwiki-source-7e75b7923fe8a8860d28572b
+    resource: repo://public/altcha.js
   - id: openwiki-source-1fe4306a261748bda5b78973
     resource: repo://src/App.jsx
+  - id: openwiki-source-11c92b2033df029713925335
+    resource: repo://src/components/AdminLayout.jsx
+  - id: openwiki-source-69a4fd8ceed0df8083fbe176
+    resource: repo://src/components/AdminResponsiveTable.jsx
   - id: openwiki-source-0509c6ce7b137b179b6d51eb
     resource: repo://src/components/BrowserCompat.jsx
+  - id: openwiki-source-c3990f6bf8f6470b161d22e1
+    resource: repo://src/components/CaptchaWidget.jsx
   - id: openwiki-source-8e2cf47532f4659008db992a
     resource: repo://src/components/EpisodeDetail.jsx
+  - id: openwiki-source-515cac064a539c5de93abe92
+    resource: repo://src/components/EpisodeVersionHistory.jsx
   - id: openwiki-source-4fe1d4794a529775b2f37ec1
     resource: repo://src/components/Home.jsx
   - id: openwiki-source-f9734547844d49639091dec3
@@ -24,6 +34,10 @@ sources:
     resource: repo://src/components/Settings.jsx
   - id: openwiki-source-9793b3dd98a0e62ec68a07c3
     resource: repo://src/contexts/AuthContext.jsx
+  - id: openwiki-source-a179f998ae5318f35e50729c
+    resource: repo://src/contexts/ThemeContext.jsx
+  - id: openwiki-source-3f70750f8496f37082ff82c4
+    resource: repo://src/hooks/useMediaQuery.js
   - id: openwiki-source-ff495d7f24153076143f0ee8
     resource: repo://src/locales/zh.js
   - id: openwiki-source-6f6201efb098b41d8f54920f
@@ -38,10 +52,10 @@ sources:
     resource: repo://src/utils/polyfills.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "zcode", at: "2026-11-13T19:07:27.754Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-13T19:07:27.754Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # PWA、离线缓存与浏览器兼容
@@ -292,6 +306,31 @@ stateDiagram-v2
 - `vite.config.js` 的 `build.target: 'es2019'` 只把**语法**降级到 ES2019，不会给运行时 API 打补丁；缺失 API 由 `src/utils/polyfills.js` 手补（`Object.fromEntries`、`Promise.allSettled`、`Array.prototype.flat/flatMap`、`String.prototype.matchAll`、`globalThis`）。
 - 但兼容检测要求的是 `Object.assign` 与 `Array.from`，这两个**没有**进 `polyfills.js`；反过来 polyfills 补的几个 API 也**不在**检测列表里。因此不存在"过了闸门就一定有 polyfill"的保证：`Object.assign`/`Array.from` 缺失的浏览器会被判定不兼容（然后用户可以"继续访问"进一个可能真的会崩的环境），而 `flat`/`matchAll` 缺失则会被 polyfill 静默接住。要新增运行时 API，两个文件都要看。
 
+## 兼容闸门之外的两类能力：自定义元素与 matchMedia
+
+`BrowserCompat` 的六个探针（`Promise`、`fetch`、`IntersectionObserver`、`ResizeObserver`、`Object.assign`、`Array.from`）并不覆盖真正决定「页面能不能用」的两类能力——**自定义元素**与**媒体查询订阅**。它们在别处被使用，失败模式也各不相同，改这两块时不能假设「过了闸门就一定行」。
+
+### 自定义元素：Altcha 人机校验
+
+- `src/main.jsx` 在模块顶部**同步** `import 'altcha'`（另有 `altcha/i18n/zh-cn`、`altcha/i18n/en`、`altcha/themes/cupcake.css`），因此 `<altcha-widget>` 的定义随主 chunk 一起打包——不需要额外 `<script>`，也天然落在预缓存里。代价是它对**离线**只有一半意义：断网时壳子能渲染、组件能定义，但挑战地址 `apiUrl('/api/auth/captcha')` 走网络，拿不到挑战就等于验证永远过不去。所以 PWA 离线能力对「登录/注册/反馈/举报」这几条带校验的路径没有帮助。
+- web component 依赖 `customElements.define` 与 Shadow DOM，这两项**不在探针列表里**。能过闸门却挂不出组件的环境，表现是「一块空白 + 提交时必定 `auth.captchaRequired`」。要给这类环境兜底，得补一条 `'customElements' in window && 'attachShadow' in Element.prototype` 的探测，否则这是一个隐式的兼容门槛。
+- `public/altcha.js`（174 KB）是「脚本直连」时代的遗留副本，`src/` 与 `index.html` 都已不再引用它。但 `globPatterns` 里的 `**/*.js` 会把它一并收进预缓存——已核对构建产物 `dist/sw.js`：`{url:"altcha.js",revision:"bbcb1da0…"}`。也就是说每个访客首次访问就要多下 174 KB 死代码，而且每次发版都会因 `revision` 变化重新下载。删掉这个文件是零风险的净收益。
+
+### matchMedia：三种写法，只有一种完整带清理
+
+| 位置 | 写法 | 订阅与清理 |
+| --- | --- | --- |
+| `src/hooks/useMediaQuery.js` | `useState` 初值直接读 `window.matchMedia(query).matches`，`useEffect` 里订阅 `change` | 有，且优先 `removeEventListener`、回退 `removeListener` |
+| `ThemeContext.getSystemTheme` | 一次性读 `(prefers-color-scheme: dark)` | 无需 |
+| `ThemeContext` 的 `themeMode === 'system'` effect | `addEventListener('change')` 跟随系统主题 | 有清理，但**只调 `removeEventListener`，没有 `addListener` 回退** |
+| `AdminLayout`、`BannerCarousel`、`EpisodeDetail`、`NavBar` | 直接 `window.matchMedia(...)` 一次性读取（断点、`prefers-reduced-motion`、`hover: none`、`display-mode: standalone`） | 无需，但**没有 `typeof` 守卫** |
+
+三条值得记住的细节：
+
+- `useMediaQuery` 的 `addListener` 回退是为 Safari 14 以下准备的（`MediaQueryList.addEventListener` 是 Safari 14 才补齐的）。仓库对外承诺 Safari 12+，而 `ThemeContext` 那处漏了这个回退，因此**Safari 13 上「跟随系统主题」只在首屏生效**，之后在系统里切换深浅色不会实时反映，只能刷新。
+- `useMediaQuery` 的文档注释写「SSR 与首帧返回 false」，实现上 `useState` 初值就取了真实值，首帧即准确；注释比实现保守，不要据此设计「首帧闪一下」的兜底。它的消费者只有两个：`AdminResponsiveTable`（桌面表格 / 移动卡片切换）与 `EpisodeVersionHistory`。
+- 直接调用的四处（`AdminLayout` 断点、`NavBar` 判断是否已安装为 PWA、`BannerCarousel` 的 reduced-motion、`EpisodeDetail` 的触摸判定）都没有 `typeof window.matchMedia === 'function'` 守卫。真实浏览器——包括 IE10 之后的所有版本——都有这个 API，所以线上不会炸；但在 jsdom 之类没有实现 `matchMedia` 的环境里会直接抛错，写测试或做 SSR 时必须补 mock。
+
 ## 改动清单
 
 | 你要改的东西 | 必须同步的位置 |
@@ -304,6 +343,7 @@ stateDiagram-v2
 | 新增离线写操作 | `offlineQueue` 的去重键与丢弃策略（见上文"硬性要求"）；给用户一个"待同步"提示，因为当前没有任何 UI 或重放入口 |
 | 提高/降低浏览器支持范围 | `BrowserCompat.checkCompatibility`、`index.html` 的 `I18N`、`locales` 的 `browserCompat.*` 三处 |
 | 新增运行时 API | `polyfills.js` 与 `checkCompatibility` 的特性探测要一起评估 |
+| 新增依赖自定义元素/媒体查询的组件 | 自定义元素要不要给 `BrowserCompat` 补 `customElements`/`attachShadow` 探针；一次性读媒体查询可以直接 `window.matchMedia`，需要跟随变化的必须走 `useMediaQuery`（只有它带完整清理与旧 API 回退） |
 | 验证以上任何一项 | 只能 `npm run build && npm run preview`：dev 环境没有 SW、没有 manifest 注入（`devOptions.enabled: false`），`beforeinstallprompt` 也不会触发 |
 
 仓库没有自动化测试，PWA 与兼容闸门的改动只能靠构建 + 真机冒烟；质量门禁与冒烟清单见[构建、配置与部署](../operations/build-and-release.md)。

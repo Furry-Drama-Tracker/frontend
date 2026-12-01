@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e9cc8681e5e5d5aa62671b373c255c4a01ec73ac53a2c500faebeb9e6053221e",
+  "pageVersion": "sha256:d57c6c099a8db3b5e8db2626707640d58fe66b74e4f1c41ee21651e6bed2181f",
   "claims": [
     {
       "id": "claim_1786bbb4355944c8b4b25d25c69d0a20",
@@ -166,11 +166,11 @@
     },
     {
       "id": "claim_2842badc68cb44ef9a8f1abfda9f3311",
-      "statement": "事件消费分工：auth:token-refreshed 由 AuthContext 合并进 React 侧 user；auth:session-expired 在 detail.type 为 user 时把 user 置 null，并被 OfflineIndicator 用作 3 秒提示；api-error 由 AppContent 显示 3 秒错误提示。",
+      "statement": "事件消费分工：auth:token-refreshed 由 AuthContext 合并进 React 侧 user；auth:session-expired 在 detail.type 为 user 时把 user 置 null，并被 OfflineIndicator 用作 3 秒提示；api-error 由 AppContent 显示统一格式错误串（10 秒）。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L394-L409",
-          "version": "repo-lines-v1:sha256:cf8ae781be9c9f70ab8da0bd48ec94a4bc3b3bdd62dcc7063cd0682c02bf5734:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NTA2ZWNhYmQ4ZTA4NDNhMGQyYmEyYzE1ZmI5YzY5YzYxMzAwNjE1NmIwODI3YzQxYjAwZDQxZDFjNjVmN2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2NzkwZDFlZTUzZWUyZTM5ZDM5YzkxZDQ0NTUyYjMwMmU4MWM3ZThhOTlhYTRiNGUwMTBlNWMxNDE4NDA0NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0NDkxYmE2NGNhN2RhNTE2ZDhlYjQ4MTBhZjE1YWQ1NGE1OTQ0NjAzZjlhNGFjZmIyZTQwMjMxN2JhOTA0NzYifQ"
+          "resource": "repo://src/App.jsx#L389-L411",
+          "version": "repo-lines-v1:sha256:44037b91d948933ef62c69085009f174873d73fd7f68029df7993c392fcf7887:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwNzNiODMwZmMyOTE0NDkyNzY1ODk0OWNjODEwNDg4ZDUwN2UxYjNkOWY5NjQwOGI3ZDUzNmQyNWY2ZjgzZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NTA2ZWNhYmQ4ZTA4NDNhMGQyYmEyYzE1ZmI5YzY5YzYxMzAwNjE1NmIwODI3YzQxYjAwZDQxZDFjNjVmN2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3MDI3MDAxZDU3MDU3ZjczZWNjY2YzMDQzOWFlOTBiZmJjMjgzODE2ZWY3MTZiZmVkNTU2NmNhOWZjYmI1YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0NDkxYmE2NGNhN2RhNTE2ZDhlYjQ4MTBhZjE1YWQ1NGE1OTQ0NjAzZjlhNGFjZmIyZTQwMjMxN2JhOTA0NzYifQ"
         },
         {
           "resource": "repo://src/components/OfflineIndicator.jsx#L28-L45",
@@ -226,11 +226,11 @@
     },
     {
       "id": "claim_a80d80b8831445d19fc2ce43b6439c57",
-      "statement": "状态码 >= 500 的响应会派发 api-error 事件，载荷含 status、message、messageKey 'common.serverUnavailable'、error 码与 ref 参考号，由 AppContent 显示 10 秒提示；401/419 等低于 500 的失败不会触发该提示。",
+      "statement": "状态码 >= 500 的响应会派发 api-error 事件，载荷含 status、message、messageKey、error 码与 ref，由 AppContent 经 formatErrorMessage 拼成「码: 文案 (参考号)」并显示 10 秒、支持一键复制；401/419 等低于 500 的失败不会触发该提示。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L394-L409",
-          "version": "repo-lines-v1:sha256:cf8ae781be9c9f70ab8da0bd48ec94a4bc3b3bdd62dcc7063cd0682c02bf5734:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NTA2ZWNhYmQ4ZTA4NDNhMGQyYmEyYzE1ZmI5YzY5YzYxMzAwNjE1NmIwODI3YzQxYjAwZDQxZDFjNjVmN2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2NzkwZDFlZTUzZWUyZTM5ZDM5YzkxZDQ0NTUyYjMwMmU4MWM3ZThhOTlhYTRiNGUwMTBlNWMxNDE4NDA0NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0NDkxYmE2NGNhN2RhNTE2ZDhlYjQ4MTBhZjE1YWQ1NGE1OTQ0NjAzZjlhNGFjZmIyZTQwMjMxN2JhOTA0NzYifQ"
+          "resource": "repo://src/App.jsx#L394-L411",
+          "version": "repo-lines-v1:sha256:6ca10d7d3e759cf472248ca2efb32662ae2cc06d404eea8c92564741c30e751a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5ODdjODhiMTUxYmM3ZmVhY2FiMzRiNGE2NDg0NjNjNzU5YjA1NWM1MzIwNmJlYjczZjAxZjY0OWRjMjViZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NTA2ZWNhYmQ4ZTA4NDNhMGQyYmEyYzE1ZmI5YzY5YzYxMzAwNjE1NmIwODI3YzQxYjAwZDQxZDFjNjVmN2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmZmZlZDZhM2MyNjVhZjBmZDA5ZmY3NDlkMzk4YzEyNjVjMDk0MmM4ZjE1NzVhYjMzYmZkMjc0YzExZjM4NzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0NDkxYmE2NGNhN2RhNTE2ZDhlYjQ4MTBhZjE1YWQ1NGE1OTQ0NjAzZjlhNGFjZmIyZTQwMjMxN2JhOTA0NzYifQ"
         },
         {
           "resource": "repo://src/utils/axiosConfig.js#L133-L146",
@@ -278,11 +278,11 @@
     },
     {
       "id": "claim_8029996931e6454eb5557ae7d103b993",
-      "statement": "绕过 axios 的客户端必须自行承担 CSRF 与会话失效：数据导出用原生 fetch（credentials include、无 X-XSRF-TOKEN、无刷新与跳转能力），通知流用 EventSource（URL 经 apiUrl 补全为跨域 API 源站，无法设置自定义头，改用 GET /api/auth/sse-ticket 换取 ticket，出错只按 5 次上限指数退避重连且不参与 token 刷新协议）。",
+      "statement": "绕过 axios 的客户端必须自行承担 CSRF 与会话失效：数据导出用原生 fetch（credentials include、无 X-XSRF-TOKEN、手动透传错误信封给 formatApiError），通知流用 EventSource（URL 经 apiUrl 补全，改用 sse-ticket 换取 ticket，不参与 token 刷新协议）。",
       "evidence": [
         {
-          "resource": "repo://src/components/AccountSecurity.jsx#L27-L48",
-          "version": "repo-lines-v1:sha256:5ccdc5a3559077ed4e8067b6990c7e080c7d42a597c519051e3c60f3e1fbc358:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NDRiOWVjYjUzY2Y1MWU4NTU0ZjNlNzMxNTg2ZWNlMDlmMjNjYzYxN2JlNDczOTA3NjVmZDA4OTM2MGJlNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhOGQ4ZjJkMTEzMTYxMTY1NmYwNDkxZDYzN2JmM2ZhYjgwOWQ5NTNkZGJkOTI1NTVmYjFlOTgwOWE3ZDQyYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2MDg3NTI1OGMxMTBhZDY1NzZiNDAyOWZlYjg3MzE3YzRlNDgzYzdiNDkzM2NiMzM1OTgwNGFjZmFlNDg4MGYifQ"
+          "resource": "repo://src/components/AccountSecurity.jsx#L28-L56",
+          "version": "repo-lines-v1:sha256:4d7a951601da740c548b99a1a983d9d155635b52f8e17ae1c7a3f138bdab24f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NDRiOWVjYjUzY2Y1MWU4NTU0ZjNlNzMxNTg2ZWNlMDlmMjNjYzYxN2JlNDczOTA3NjVmZDA4OTM2MGJlNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhOGQ4ZjJkMTEzMTYxMTY1NmYwNDkxZDYzN2JmM2ZhYjgwOWQ5NTNkZGJkOTI1NTVmYjFlOTgwOWE3ZDQyYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2MDg3NTI1OGMxMTBhZDY1NzZiNDAyOWZlYjg3MzE3YzRlNDgzYzdiNDkzM2NiMzM1OTgwNGFjZmFlNDg4MGYifQ"
         },
         {
           "resource": "repo://src/hooks/useNotifications.js#L41-L82",
@@ -306,11 +306,11 @@
     },
     {
       "id": "claim_e0a29d0a6d3a4f3fac07a44a54c2c749",
-      "statement": "/api/auth/refresh 与 /api/csrf-token 在 axiosConfig 中是硬编码字面量，apiEndpoints 的 AUTH 只有 CSRF_TOKEN 而无 REFRESH（新增了 LOGIN_2FA/PASSKEY_* 等端点）；跳过名单用 URL 子串匹配，因此新增认证端点必须同步维护该名单。",
+      "statement": "/api/auth/refresh 与 /api/csrf-token 在 axiosConfig 中是硬编码字面量，apiEndpoints 的 AUTH 只有 CSRF_TOKEN 而无 REFRESH（新增了 LOGIN_2FA/PASSKEY_* 与 QQ_STATUS/QQ_START/QQ_CALLBACK）；跳过名单用 URL 子串匹配，新增认证端点必须同步维护。",
       "evidence": [
         {
-          "resource": "repo://src/utils/apiEndpoints.js#L1-L45",
-          "version": "repo-lines-v1:sha256:4c63976bdd3f8dcfd9b0696d49612061ee3043baa083ba9613357266fa8a2684:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NjEwNTYyYjFhOGU0NGJmMTYwYTU0MTA0MWRmZmMwNTZlY2ExZjNlMjc3YjZkN2NiY2E0MzA3MTgwNTYxOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyYjA4ZTdjZmZiZDA2MTdmNmNiNTlkNmEyMmZjOWY4MjU5OTA2Y2IwYmJhYThjZDNiZjEyNzk1MDA0NGViYTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdjMjc3ZjdiYmQ4MWM4ZjMzYzg0ZjFkMGMwY2QxYjE2M2I2M2VhYmE3MDIzNzQyOTNlMjI1Y2UyNDcyNDgwMTIifQ"
+          "resource": "repo://src/utils/apiEndpoints.js#L1-L50",
+          "version": "repo-lines-v1:sha256:b1b63ab90ac6228fec30da7a82c248c0416bd03bf448d54b16bc29d8a739b6db:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NjEwNTYyYjFhOGU0NGJmMTYwYTU0MTA0MWRmZmMwNTZlY2ExZjNlMjc3YjZkN2NiY2E0MzA3MTgwNTYxOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlNzNlYjdkNDYyNWQ1ZmZlYzU3MWZmNmY0ODQyM2YzODczZDcxZDc1MjM5NTAyYTYwOGRlNTg0ZTU1ZWMwYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjN2RkNWJiYWYxODZlMGM5YjQ4YWQ4OGMzM2U4NGYzZDA5ODc1NmRlMWUxMjQyNmE4ZWY0YzUzZTU5MmE4ZTkifQ"
         },
         {
           "resource": "repo://src/utils/axiosConfig.js#L151-L179",
@@ -334,29 +334,31 @@
     },
     {
       "id": "claim_402dfa9550f8409b87baba1b8f11edbc",
-      "statement": "Altcha 挑战地址显式使用跨域 API 源站：CaptchaWidget 以 challenge={challenge || apiUrl('/api/auth/captcha')} 把挑战 URL 补全为后端源站，Login/Register 表单各渲染一个 CaptchaWidget 实例，避免组件相对当前页面（前端域名）解析导致跨域部署下取不到挑战。",
+      "statement": "Altcha 挑战地址显式使用跨域 API 源站：CaptchaWidget 以 challenge={challenge || apiUrl('/api/auth/captcha')} 把挑战 URL 补全为后端源站，避免组件相对前端域名解析导致跨域部署下取不到挑战。",
       "evidence": [
         {
-          "resource": "repo://src/components/CaptchaWidget.jsx#L14-L18",
-          "version": "repo-lines-v1:sha256:8bc4f2c37ccf89d86b217d82a8ac0510393ca0f109aeca1f25e1e98e28b0466e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzljYzEzY2MwMTllNGI0YjFhODYwZTJkY2FkNDJiZWE1MmE2YzI1OWJhMzY4ZDMyZDllYjhkZGYyZDQ3NzUyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQxOGIxY2ZjYWE2MDQ0N2FkYjgwMDU5ZjdkOWNkMDczMDc0NDZhYjkyZDY0ZDNmODFmNmU4OWRmMTZmYjQ2MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWE1NjM3ZmU3ZGU5NDM4MDhjYjdhMTJkN2Q4YjIyMGEyMmVhMTRmZTQ3MDU5NmRhMjU5YjQxNzgxYjMwOTM4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQ1N2U4ZDQ1YTIxZTE1OTUyOTM0YjI1ZDRhYzNiMGY1ZWNjNzhhYzM3YjUwZTgyMjIyYWFjMDFkZmQxYmMwNyJ9"
-        },
-        {
-          "resource": "repo://src/components/Login.jsx#L486-L493",
-          "version": "repo-lines-v1:sha256:3df680a31938577d6f5903931ae4266e66962ea1f44856f361cf3d70e6532628:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmViZmM2MmQ3ODIxYTA2ZjhjZjQyNzgwODk1OGMzMzc2YmYwMmRjNzdhODZhMGYwZWNiZTk1N2QyMDNjZjY1ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQzMDBhMDg3NjE4NmFlZjJkNmYwZDVlODAzNzUzNmJkZmYyYWIxOTUzNWZkM2E4NDc4NmU1NGJhOGUwM2Q2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmMxZmZiODI4MTNmMTYwNWQzYjNmMDBiNzNjMDJlNTk2NjliZGQ0YjU1MDY0NjlhN2IzMzJiYmFjM2QyYmYwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTE4MDZhODJhYzUzMzcyNzJiNjE3ZWU4YmFjZjM5YjdjYWFkN2ZmNDA5NTUzZDQyZGNlZDAwNTA2YjE5MzAwNyJ9"
-        },
-        {
-          "resource": "repo://src/components/Login.jsx#L551-L558",
-          "version": "repo-lines-v1:sha256:81c2c19181e9d9f9ca076af93d7fc986d08f12e6ee95a5986b3ed6f5d31574d4:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQ5MTk4MTQyMzAzZmJhN2Q5MTQ3OGIwMjMxMTQ2NDU0ZTE3YzA0N2I2NGZkOTczMDk4ODYzMTEzNjUwY2E0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWYyMTVmZDAzY2ZjMmJlZWJmODA0YTE3YWM1ZTk0Nzk1MWY3Y2QyZGMwNTYwNTIyNDk5YzYwNmZkYmNkNzE4NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjA5M2RjMmU5NzYxMTg4ZjA3MmI4MWQ0ZWIwNGI3NDg4OTQ0NDIzOWRmNWUyODgxZTVlNjc4N2M0ZGJiZGJiZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjFjMzVjNmFiZWRkZjBmMDE2NGZjNjkzZDYyMThhYzhiNDJlM2ExOTYzMWMzOTIxZjU4MTQ1ZGFmZjNhYzEwYiJ9"
+          "resource": "repo://src/components/CaptchaWidget.jsx#L14-L26",
+          "version": "repo-lines-v1:sha256:78d3e7a01a75f404a56935c81ac375e85d959c6ebff4ebe1da865854fd6ac790:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZTk3ZTBlMDQ4Zjk1MjA0ODM0NDlkMTBiNGI0NzIyZGQ4ZmU4MzIxM2NhYjE3YzM1ZjI3MzNhYjI5NjZmOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWYwMWJjMDhkYmMzYjYzZTRlNzVlYTNkMjZhNWI5NDE4OTE4NzdlMjdhZDg5MTMyOWM4NDExZDdkOGRjNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2ODFkOGIwYjFkMDZjNDYyYTdhZGEzM2NiNDcwOTQ3NmQ3OTdjNzJhMjRjZTAyMTgxYzg0ZmZiZDc5Y2VjZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlZjEyMWVlMGU0ODYyNWJmNGM5OTBlZDI3NTkyZmEyYWJiNmIyMzRmMjRhNGJlOWM0NWVhZTFlZDU2ODBkYzUifQ"
         },
         {
           "resource": "repo://src/utils/apiBase.js#L28-L34",
           "version": "repo-lines-v1:sha256:747b3fe2da2f626222c980dd4566be61c89f254eb15da518fd907735703066d2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcyYTQyOTM4MmIyZTE0NzE4ZTBlMzdiMDU3MGE4YTE3MDI5OTFmY2Q4NDk4Y2Q4NDA2MGE4YmY0ZjA1MDE3YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjcxNWEzYzVmMGE5MTcyNTA0NmUzNDIyZTVmYmFjOTQyZjczYmQ4NDRkZmU2MWFmODE4ODAzZmE1NjQ2ZGQ3ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTNlZTU0NTBiZWQwNjU1Mjk5NjM0NzAxZDE5OTNhNWI3NGM1ODg5ZmI3MGFjMjI4MjU3NTNiZmNjZGM5ZThkYiJ9"
         }
       ]
+    },
+    {
+      "id": "claim_dbda4828765b4f4f97136cb7230e51ec",
+      "statement": "错误展示统一为「错误码: 文案 (参考号)」：formatErrorRef 把参考号补零 9 位并按三位空格分组，formatErrorMessage 在码非法时退化为纯文案、ref 非法时省略括号段，formatApiError 是所有 catch 的出口，旧 formatErrorId 已删除。",
+      "evidence": [
+        {
+          "resource": "repo://src/utils/errorMeta.js#L1-L50",
+          "version": "repo-lines-v1:sha256:620d51a49bd54dc2e278be5e3f001ecf58edc1ae9485f79c2926fed3b97d4c0b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5ZmIxMDU3NzFjYzJkYjJkYzJiYTRmMTlmYWFmZGVmZmQxOGZjNThiYWY3NjcyMjI0M2Y3MTk0MWQzY2U0MzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNGM3NjliMWJkM2U4NDJlZTk3NjY0NDFhMmQwOTAxYmI5MjhhYmJiODNiNmJmYTgwNmZiNTFjNWE4MWVkOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhNGVmMTVlOWFmMzVhZmZlNTM2ODg0ZGE1YmNjYzJiNmYxMThiOWQyYzlkZjE4Y2VhNTMwMTVjMGVhZDU5NjQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-16T17:37:19.788Z"
+    "at": "2026-12-01T17:27:21.346Z"
   }
 }

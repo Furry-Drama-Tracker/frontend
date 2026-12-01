@@ -1,8 +1,8 @@
 ---
 type: system
 title: 界面国际化与运行时内容翻译
-description: 前端的两条互不替代的翻译路径：locales 静态 UI 文案与 t() 的插值/回退语义、切换语言整页 reload 的原因，以及后端多语言字段缺失时经 requestTranslation 队列调用 /api/translate 的按需机器翻译、跨实体去重缓存与失败标记；另含 CSP 翻译域名与改动检查清单。
-tags: [i18n, ui-strings, machine-translation, request-queue, localstorage-cache, csp]
+description: 前端的两条互不替代的翻译路径：locales 静态 UI 文案与 t() 的插值/回退语义、切换语言整页 reload 的原因，以及后端多语言字段缺失时经 requestTranslation 队列调用 /api/translate 的按需机器翻译、跨实体去重缓存与失败标记；另含 QQ/Altcha 新增文案、captchaRequired 按命名空间重复的隐性规律、CSP 翻译域名与改动检查清单。
+tags: [i18n, ui-strings, machine-translation, request-queue, localstorage-cache, captcha, csp]
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -36,10 +36,10 @@ sources:
     resource: repo://src/utils/axiosConfig.js
   - id: openwiki-source-a40ec8eba1327ab0c96f271f
     resource: repo://src/utils/translationCache.js
-generated: { by: "zcode", at: "2026-11-04T16:54:50.811Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:37:19.788Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # 界面国际化与运行时内容翻译
@@ -75,7 +75,7 @@ flowchart TD
 
 `I18nContext.jsx` 只认识两种语言：`translations = { zh, en }`，配 `SUPPORTED_LANGUAGES`（供语言选择器渲染）与 `LOCALE_MAP`（`zh → zh-CN`、`en → en-US`）。Provider 暴露 `{ lang, t, switchLang, supportedLanguages, locale }`。`locale` 是给 `Intl` 用的完整标签，后台表格里的 `new Date(x).toLocaleString(locale)` 全靠它，改动 `LOCALE_MAP` 会同时影响时间格式与 `<html lang>`。
 
-**硬约束**：新增 UI 文案必须同时写进 `src/locales/zh.js` 与 `src/locales/en.js`（`AGENTS.md` 中的项目约定）。没有任何构建期校验，靠的是下面的回退语义暴露问题。
+**硬约束**：新增 UI 文案必须同时写进 `src/locales/zh.js` 与 `src/locales/en.js`（`AGENTS.md:40` 的项目约定，另在后台页面约定处重复了一次）。这条**只靠约定**——没有构建期校验、没有测试期望、也没有 lint 规则；两份文件当前同为 2129 行、键序严格对应，是人工保持的结果而不是机制保证。真正兜底的只有下面的回退语义。
 
 ### `t()` 的解析、插值与回退
 
@@ -93,6 +93,8 @@ flowchart TD
 - **只有 zh 也缺时才看到裸 key**（例如页面上出现 `settings.someNewLabel`）。这是定位漏配最强的信号，看到就说明 `t()` 的 key 与两份字典都不匹配（常见于重命名 key 后忘了改调用点）。
 
 `zh.js` 与 `en.js` 是同一套命名空间（`common.*`、`nav.*`、`notification.*`、`browserCompat.*`、`sitePage.*`、`settings.*`、`pageTitle.*`、`adminXxx.*` 等）的平行结构，`en.js` 行数与 `zh.js` 仅差几行，出现新命名空间时两份都要建。带插值的典型用法是通知文案：`t('notification.newEpisode', { title, ep })`、`t('notification.feedbackReply', { reply })`。近期新增的键包括：`notification.newEpisodeCustom` / `newEpisodePreviewCustom` / `previewVideoUpdateCustom` / `previewInfoUpdateCustom`（通知携带自定义集号 `metadata.episodeLabel` 时的变体模板）、`timeline.newEpisodeCustom`、以及 `singleEpisode.*` 与 `adminEpisodes.*` 下的 `episodeLabel` / `episodeLabelHint` / `episodeLabelPlaceholder`（「显示序号」表单三件套）；同时 `adminAnalytics.title`、`adminReports.title` 的 emoji 已从两份字典中移除（后台标题统一交给 PageHeader 骨架）。
+
+登录页那一波改动又加了七条：QQ 互联六个（`auth.qqLogin` / `qqSigningIn` / `qqLoginFailed` / `qqLoginCancelled` / `qqCallbackInvalid` / `qqStateMismatch`，`zh.js:233-238`）与 Altcha 的 `auth.captchaRequired`（`zh.js:240`）。**`captchaRequired` 暴露了这份字典的一条隐性规律：同一个语义按命名空间各存一份，没有共享 key**——`auth`、`feedback`、`report`、`adminEpisodes` 四处都有同名的 `captchaRequired`（`zh.js:240` / `573` / `638` / `1186`），文案一致但键互相独立，改提示语要四处一起改。另有一个易混项：`friendLink.captchaRequired`（`zh.js:666`，文案是「请输入验证码」）属于旧的图形验证码表单，语义与 Altcha 那四处不同，不要顺手合并。
 
 ### 初始语言判定
 
@@ -248,7 +250,7 @@ sequenceDiagram
 
 ## 改动检查清单
 
-- **新增/重命名 UI 文案**：同时改 `src/locales/zh.js` 与 `src/locales/en.js`；`browserCompat.*` 还要同步 `index.html` 的内联字典。页面上出现裸 key 就是漏配，显示中文说明只漏了英文。
+- **新增/重命名 UI 文案**：同时改 `src/locales/zh.js` 与 `src/locales/en.js`；`browserCompat.*` 还要同步 `index.html` 的内联字典。页面上出现裸 key 就是漏配，显示中文说明只漏了英文。**改「验证码」一类跨页面文案时先 `grep` 同名键**——`captchaRequired` 这类通用语义在四个命名空间里各有一份，只改当前页会出现同一句提示在不同表单里措辞不一致。
 - **新增后端多语言字段**：后端需要产出 `fieldEn` 之类的成对字段；前端用 `getLocalizedField(item, 'field')` 或加一个 `getLocalizedXxx` 别名即可自动获得「预置译文优先、缺失才机器翻译」的行为。命名要避开 `content`/`title` 之外的自造后缀。
 - **新增语言**：`translations`（两份字典）、`SUPPORTED_LANGUAGES`、`LOCALE_MAP`、`index.html` 内联脚本的判定与 `I18N` 字典、以及后缀大写拼接逻辑（只支持单段语言码）全部要动。
 - **调整缓存/限流**：`MAX_CONCURRENT`、`REQUEST_TIMEOUT`、`MAX_CACHE_ENTRIES`、`CACHE_TTL` 都是模块常量，改动会同时影响 `useTranslation` 与 `TranslatableText` 的观感（翻译出现延迟 vs 请求数量）。

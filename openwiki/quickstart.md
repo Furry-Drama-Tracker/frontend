@@ -1,7 +1,7 @@
 ---
 type: guide
 title: 快速上手与任务路由
-description: 兽剧聚合追踪平台前端的入口页：说明仓库定位、必须先起的 5000 端口后端与 /api、/uploads 代理前提、真实存在的 npm 脚本与 engines.node 约束、ESA 部署入口，并按“我要改什么”把读者路由到架构、子系统、工作流、后端契约、运维与验证页面。
+description: 兽剧聚合追踪平台前端的入口页：说明仓库定位、必须先起的 5000 端口后端与 /api、/uploads 代理前提（旧文档里的 mock/server.mjs 已删除）、真实存在的 npm 脚本与 engines.node 约束、ESA 部署入口、最近一轮改动速览（QQ 登录、ALTCHA 浮动气泡、错误信封格式、后台窄屏卡片表格），并按“我要改什么”把读者路由到架构、子系统、工作流、后端契约、运维与验证页面。
 tags: [quickstart, task-routing, vite-proxy, dev-environment, navigation]
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
@@ -26,12 +26,14 @@ sources:
     resource: repo://src/utils/apiBase.js
   - id: openwiki-source-37ca2d167bb7e856d4f1a11c
     resource: repo://src/utils/axiosConfig.js
+  - id: openwiki-source-e51c4e3287513c0f08595c3f
+    resource: repo://src/utils/errorMeta.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "zcode", at: "2026-11-16T17:37:19.788Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:37:19.788Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # 快速上手与任务路由
@@ -55,7 +57,9 @@ server: {
 }
 ```
 
-**关键前提：没有独立运行的后端时，所有 API 调用都会失败或挂起。** 这不是"少部分功能不可用"，而是应用根本起不来：入口副作用一加载就 `GET /api/csrf-token` 预热 CSRF，`SiteSettingsProvider` 拉 `/api/site-content/settings`，`AuthProvider` 拉 `/api/auth/me`（`skipRedirect`），`AppContent` 再拉 `/api/themes/active`，页脚 `FooterBeian` 又拉 `/api/site-content/about`。后端缺席时这些请求超时或静默失败（`console.error` 级别的 `Failed to fetch`），界面表现为长期 loading 空壳或功能静默缺省，而不是一个显式报错页。**做全栈调试必须先把后端起在 5000 端口**（接真实后端，或用仓库根的 `mock/server.mjs`——它与真实后端同契约，内置错误信封/CSRF/三角色演示账号，`node mock/server.mjs` 即可无 MongoDB 走查全部页面），遇到"页面空白/一直在转/点了没反应"先确认后端进程还活着，再去读前端代码。（生产形态不同：构建后前端以 `API_BASE_URL` 直连后端源站，不再有代理；同域反代部署需以 `VITE_API_BASE_URL=''` 构建。）
+**关键前提：没有独立运行的后端时，所有 API 调用都会失败或挂起。** 这不是"少部分功能不可用"，而是应用根本起不来：入口副作用一加载就 `GET /api/csrf-token` 预热 CSRF，`SiteSettingsProvider` 拉 `/api/site-content/settings`，`AuthProvider` 拉 `/api/auth/me`（`skipRedirect`），`AppContent` 再拉 `/api/themes/active`，页脚 `FooterBeian` 又拉 `/api/site-content/about`。后端缺席时这些请求超时或静默失败（`console.error` 级别的 `Failed to fetch`），界面表现为长期 loading 空壳或功能静默缺省，而不是一个显式报错页。**做全栈调试必须先把后端起在 5000 端口**。遇到"页面空白/一直在转/点了没反应"先确认后端进程还活着，再去读前端代码。（生产形态不同：构建后前端以 `API_BASE_URL` 直连后端源站，不再有代理；同域反代部署需以 `VITE_API_BASE_URL=''` 构建。）
+
+> 历史提示：早先文档提到的仓库根 `mock/server.mjs` 同契约 mock **已不存在**（目录与文件都已删除）。现在只有"起真后端"一条路，别再按旧文档去 `node mock/server.mjs`。
 
 ## 关键命令
 
@@ -103,6 +107,17 @@ src/App.jsx
 
 补充一条构建期事实：`__APP_VERSION__` 由 `vite.config.js` 读 `.git/HEAD` 解析出的 8 位 commit sha 注入（读取失败回落 `'dev'`），页脚与后台页脚展示它；生产构建同时 drop `console`/`debugger`，所以**只在 dev 可见的日志断言不会出现在 preview/生产产物里**。
 
+## 最近一轮改动速览（2026-12）
+
+四条变化会直接影响你读代码时的预期，先在这里对齐，细节都在各自页面：
+
+| 变化 | 表现 | 深入 |
+| --- | --- | --- |
+| **QQ 互联登录** | 登录页出现「QQ登录」按钮，走 `GET /api/auth/qq/start` → 整页跳转到腾讯授权页 → 回到 `/auth/qq/callback` 再 `POST /api/auth/qq/callback` 换会话。这是全站唯一一条「OAuth 回落路由」，也是唯一一次整页跳转换来的登录 | [认证与账号体系](systems/auth-and-account.md)、[路由分区与访问守卫](architecture/routing-and-guards.md) |
+| **ALTCHA 浮动气泡 + Cupcake 主题** | 人机校验从内联方块变成浮动气泡（`floating="auto"`，聚焦/提交时弹出），主题靠 `<div data-altcha-theme="cupcake">` 容器承载——altcha v3 启动时会清空组件自身属性，`theme` 挂不住 | [认证与账号体系](systems/auth-and-account.md) |
+| **错误展示统一信封** | 所有 4xx/5xx 提示变成 `码: 文案 (参考号)`（如 `FBK0014: 提交过于频繁 (000012345)`），`api-error` 浮层停留 10 秒且可一键复制。看到裸文案说明该调用点还没接 `formatApiError` | [HTTP 层、CSRF 与双 Token 刷新](architecture/http-and-session.md) |
+| **后台窄屏改卡片表格** | 后台列表在 ≤768px 宽时从表格切成卡片（首列作标题、末列作操作），桌面仍是 Arco `Table`。新增列要标 `mobile: 'title' \| 'actions' \| 'hidden'` | [管理后台](systems/admin-console.md) |
+
 ## 任务路由：我要改什么，读哪页
 
 先按"我处在哪一层"选入口，再进具体页面。每条都标注了该页真正解决的问题，避免无谓通读。
@@ -127,15 +142,16 @@ src/App.jsx
 
 | 我要… | 读这页 | 为什么是它 |
 |---|---|---|
-| 改注册/登录（双标识 + Passkey）/2FA 方法页签（TOTP/邮箱 OTP）/Passkey 凭据管理/用户名改名/找回密码/强制改邮箱与强制设置 2FA/会话心跳 | [认证与账号体系](systems/auth-and-account.md) | 登录的多分支状态与 `AuthContext` 初始化时序都在这里；设备验证码链已移除 |
+| 改注册/登录（双标识 + Passkey + QQ 互联）/2FA 方法页签（TOTP/邮箱 OTP）/Passkey 凭据管理/用户名改名/找回密码/强制改邮箱与强制设置 2FA/会话心跳/Altcha 人机校验 | [认证与账号体系](systems/auth-and-account.md) | 登录的多分支状态、`AuthContext` 初始化时序、QQ 整页跳转与回调页的 state 校验、`CaptchaWidget` 的主题容器与 payload 提取都在这里 |
 | 改首页筛选排序分页、详情页装配、收藏/文件夹/历史/关注 | [内容发现、剧集详情与用户内容库](systems/content-catalog.md) | URL 查询参数作为单一真源、无限滚动与滚动位置恢复 |
 | 加 UI 文案、切换语言，或改后端内容的按需机器翻译 | [界面国际化与运行时内容翻译](systems/i18n-and-translation.md) | 静态 `locales` 文案与 `getLocalized*` 运行时翻译是两条独立路径 |
-| 改图片上传与裁剪、头像/封面/壁纸的上传参数 | [图片上传与裁剪管线](systems/media-upload.md) | `ImageUploader` + `useImageUpload` 的校验、FormData 字段与尺寸约束 |
+| 改图片上传与裁剪、头像/封面/壁纸的上传参数 | [图片上传与裁剪管线](systems/media-upload.md) | `ImageUploader` 的双模式与裁剪坐标、各调用点的端点/字段名/输出尺寸；注意 5MB 白名单只活在一个无人调用的 hook 里 |
 | 改通知面板、SSE 连接、轮询兜底、Web Push 订阅 | [通知投递：SSE、轮询与 Web Push](systems/notifications.md) | sse-ticket 换取、指数退避、未读数写 PWA 角标 |
 | 改 PWA 缓存、离线队列、安装提示、浏览器兼容遮罩 | [PWA、离线缓存与浏览器兼容](systems/pwa-offline-and-compat.md) | workbox 运行时缓存白名单、`offlineQueue` 重放、双层兼容检测 |
 | 改站点名称/Logo/favicon/公告/隐私条款等静态页 | [运行时站点配置、公告与静态页](systems/site-settings-and-announcements.md) | 站点配置 30 分钟 TTL 缓存；manifest 已固定为构建期同源版本（运行时只更新 meta） |
 | 改暗/亮主题、强调色、壁纸、主题工坊与主题审核 | [主题与外观（壁纸与主题色）](systems/theming-and-icons.md) | CSS 变量派生、壁纸注入优先级、单壁纸槽主题包 |
-| 改后台外壳、角色可见性、待办徽章、任一管理页 | [管理后台：布局、角色可见性与待办](systems/admin-console.md) | `AdminLayout` 二次 verify、creator/admin/superadmin 三档入口（显示名：站点管理员=superadmin、内容管理员=admin）；审核 `/admin/review` 与单集回收站 `/admin/episode-trash` 已收紧为 admin/superadmin（`ADMIN_ROLES_UP`）；14 个列表/CRUD 页走 Refine（`src/utils/refineDataProvider.js` 资源映射），新增列表页先登记资源再写页面 |
+| 改后台外壳、角色可见性、待办徽章、任一管理页 | [管理后台：布局、角色可见性与待办](systems/admin-console.md) | `AdminLayout` 二次 verify、creator/admin/superadmin 三档入口（显示名：站点管理员=superadmin、内容管理员=admin）；审核 `/admin/review` 与单集回收站 `/admin/episode-trash` 已收紧为 admin/superadmin（`ADMIN_ROLES_UP`）；15 个列表/CRUD 页走 Refine（`src/utils/refineDataProvider.js` 资源映射），新增列表页先登记资源再写页面；窄屏卡片表格由 `AdminResponsiveTable` 统一切换 |
+| 改错误提示文案或排查某个报错码 | [HTTP 层、CSRF 与双 Token 刷新](architecture/http-and-session.md) | `errorMeta.js` 的 `formatErrorMessage` / `formatApiError` / `stripEmbeddedSuffix` 与 `api-error` 浮层；码表本身在后端 |
 
 ### 按流程、契约与运维改
 
@@ -148,7 +164,7 @@ src/App.jsx
 
 ## 最短起跑路径
 
-1. 后端起在 `http://localhost:5000`（本仓库不含后端；代理目标在 `vite.config.js` 可改；无后端时可用仓库根 `mock/server.mjs` 替代）。
+1. 后端起在 `http://localhost:5000`（本仓库不含后端；代理目标在 `vite.config.js` 可改）。
 2. `npm run dev` → 打开 `http://localhost:3000`。首屏即会打 CSRF、站点设置、`auth/me`、主题四组请求（图标映射请求已随图标引擎移除），Open devtools 的 Network 面板确认它们都是 200 而不是 pending。
 3. 改完跑 `npm run lint`（`--max-warnings 0`，warning 也算失败）。
 4. 需要验证生产形态：`npm run build` 之后再 `npm run preview`。注意生产产物已 drop `console`/`debugger`，调试输出会消失。

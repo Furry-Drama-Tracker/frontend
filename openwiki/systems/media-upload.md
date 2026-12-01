@@ -1,8 +1,8 @@
 ---
 type: system
 title: 图片上传与裁剪管线
-description: 前端共享媒体管线的实现说明：ImageUploader 的 URL/本地文件双模式与归一化坐标裁剪框、aspectRatio 与 canvas 输出尺寸如何决定上传内容、各调用点实际使用的 uploadEndpoint 与 FormData 字段名、useImageUpload 的 5MB 与图片类型白名单校验，以及上传结果 URL 在剧集封面、头像、站点素材、主题壁纸与图标、系统壁纸库等处的消费位置。
-tags: [media-upload, image-crop, multipart-formdata, upload-endpoints, client-validation, csrf]
+description: 前端共享媒体管线的实现说明：ImageUploader 的 URL/本地文件双模式与归一化坐标裁剪框、aspectRatio 与 canvas 输出尺寸如何决定上传内容、各调用点实际使用的 uploadEndpoint 与 FormData 字段名、AdminBanners 的 Form.useWatch 包装器、失败提示统一走 formatApiError 的错误信封，以及「5MB 白名单只活在无人调用的 useImageUpload 里」这一校验现状，附上传结果 URL 在各处的消费位置。
+tags: [media-upload, image-crop, multipart-formdata, upload-endpoints, client-validation, error-envelope, dead-code]
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -26,6 +26,8 @@ sources:
     resource: repo://src/components/EpisodeCard.jsx
   - id: openwiki-source-8e2cf47532f4659008db992a
     resource: repo://src/components/EpisodeDetail.jsx
+  - id: openwiki-source-62a1591a06ae3586d5a47bb1
+    resource: repo://src/components/EpisodeFormModal.jsx
   - id: openwiki-source-4fe1d4794a529775b2f37ec1
     resource: repo://src/components/Home.jsx
   - id: openwiki-source-072870d359516d10baf0c128
@@ -56,10 +58,10 @@ sources:
     resource: repo://src/utils/clearClientData.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "zcode", at: "2026-11-11T16:33:24.381Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:37:19.788Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # 图片上传与裁剪管线
@@ -203,9 +205,9 @@ flowchart TD
 
 | 调用点 | uploadEndpoint | FormData 字段 | aspectRatio / 输出 | 结果去向 |
 | --- | --- | --- | --- | --- |
-| `EpisodeFormModal`（剧集创建/编辑弹窗） | `/api/episodes/upload` | `image` | `2/3` → `400×600` | `formData.coverImage` → 提交剧集 |
-| `AdminEpisodes`（页内新建/编辑表单） | `/api/episodes/upload` | `image` | `2/3` → `400×600` | `newEpisode.coverImage` |
-| `AdminBanners`（首页轮播图） | `/api/episodes/upload`（**借用**剧集端点） | `image` | `3` → `1200×400` | 轮播项 `image` |
+| `AdminEpisodes`（页内新建/编辑表单，**线上唯一剧集封面入口**） | `/api/episodes/upload` | `image` | `2/3` → `400×600` | `newEpisode.coverImage` |
+| `EpisodeFormModal`（剧集创建/编辑弹窗，**无人 import 的死代码**） | `/api/episodes/upload` | `image` | `2/3` → `400×600` | `formData.coverImage` |
+| `AdminBanners`（首页轮播图，经 `ImageUploaderWrapper` 包一层） | `/api/episodes/upload`（**借用**剧集端点） | `image` | `3` → `1200×400` | 轮播项 `image` |
 | `AdminSiteContent`（站点设置） | 默认 `/api/site-content/upload` | `image` | `1` → `32×32` | `settingsData.favicon` |
 | 同上 | 默认 | `image` | `1` → `64×64` | `settingsData.navLogo` |
 | 同上 | 默认 | `image` | `1` → `192×192` | `settingsData.pwaIcon192` |
@@ -215,16 +217,20 @@ flowchart TD
 | 同上（关于页） | 默认 | `image` | `1` → `200×200` | `aboutData.logo` |
 | `AdminCreatorProfile` / `AdminCreatorProfiles` | 默认 | `image` | `1` → `200×200` | 创作者 `avatar` |
 
-两条值得记住的例外：
+四条值得记住的例外：
 
 - `AdminBanners` 的轮播图走的是 `/api/episodes/upload` 而不是站点内容端点。它不是笔误就是历史遗留，但复制它到新页面会继承同样的语义错配；新素材应优先用 `/api/site-content/upload`。
 - 创作者头像同样落到站点内容端点（默认值），与「用户头像」完全是两套路径（见下）。
+- **`AdminEpisodes` 已经改回 `ImageUploader`**：早先页内那套自建 `handleFileUpload`（带 5MB/白名单校验）已被删除，现在封面就是一行 `<ImageUploader ... uploadEndpoint="/api/episodes/upload" />`。因此「剧集封面在哪儿传、怎么校验」的答案已与其它素材一致，页内不再有第二份校验实现。
+- **`EpisodeFormModal` 没有任何 import**（`grep -rn EpisodeFormModal src/` 只剩它自己的定义与默认导出），与 `SingleEpisodeManager` 属于同一类死代码；看见它别当成第二套线上实现去改。
+
+`AdminBanners` 的包装器是唯一需要额外状态桥接的调用点：`ImageUploader` 是受控组件，而 Arco `Form` 里的值是 React 状态之外的，所以 `ImageUploaderWrapper` 用 `Form.useWatch('image', form)` 取值、用 `form.setFieldsValue` 回写，再以空字符串 `label=""` 隐藏组件自带的标签（外层已由 `Form.Item` 提供标签）。新增「表单里的上传字段」时照抄这个包装器，否则会出现「上传完表单值没更新」。
 
 ## 不使用 `ImageUploader` 的上传路径
 
 1. **用户头像**（`Profile`）：自建隐藏 `<input type="file" accept="image/*">`，先校验 `file.size > 2 * 1024 * 1024`（`profile.avatarSizeLimit`：「图片大小不能超过2MB」）与 `file.type.startsWith('image/')`（`profile.selectImageFile`），再 `axios.post(API.USERS.AVATAR, FormData{ avatar })`，成功后写回 `user.avatar`。源码里留着一行注释解释了为什么不复用组件：「TODO: 替换为支持裁剪的 ImageUploader（需适配用户认证）」——`ImageUploader` 依赖管理员的 `adminApi` 会话假设。
-2. **系统壁纸库**（`SystemWallpaperManager`）：`FormData` 追加 `image` 与 `name`（取原文件名去扩展名），POST `/api/wallpapers/system`，**无客户端大小/类型校验**、无裁剪，失败仅 `alert(adminContent.wallpaperUploadFail)`。
-3. **主题工作室**（`ThemeEditorModal`）：壁纸 `FormData{ image }` → `API.WALLPAPERS.PERSONAL`（`/api/wallpapers/personal`，上传即存入「我的壁纸」），用 `URL_RE = /^(\/uploads\/|https?:\/\/)/` 校验响应里的 `url`，不匹配即报 `themeEditor.uploadFailed`。主题图标上传通道（`THEMES.UPLOAD_ICON` 与图标选择器）已随自研图标引擎（ac3e6c8）整体删除。
+2. **系统壁纸库**（`SystemWallpaperManager`）：`FormData` 追加 `image` 与 `name`（取原文件名去扩展名），POST `/api/wallpapers/system`，**无客户端大小/类型校验**、无裁剪，失败 `alert(formatApiError(e, t('adminContent.wallpaperUploadFail')))`。
+3. **主题工作室**（`ThemeEditorModal`）：壁纸 `FormData{ image }` → `API.WALLPAPERS.PERSONAL`（`/api/wallpapers/personal`，上传即存入「我的壁纸」），用 `URL_RE = /^(\/uploads\/|https?:\/\/)/` 校验响应里的 `url`，不匹配即 `setError(formatApiError(err, t('themeEditor.uploadFailed')))`。注意这里的 `URL_RE` 与 `uploadCroppedImage` 的 base64 回退互斥：`data:` 值能通过 `ImageUploader` 写进表单，却过不了主题壁纸的这道校验。主题图标上传通道（`THEMES.UPLOAD_ICON` 与图标选择器）已随自研图标引擎（ac3e6c8）整体删除。
 4. **未被使用的注册项**：`apiEndpoints.js` 里仍登记了 `THEMES.UPLOAD_WALLPAPER`（`/api/themes/upload-wallpaper`），前端没有任何调用点；实际的主题壁纸上传走 `WALLPAPERS.PERSONAL`。原 `ICONS` 分组（`ICONS.UPLOAD` 等）与 `THEMES.UPLOAD_ICON` 已从注册表删除。照抄注册表容易选错端点。
 
 ## 校验的真实位置
@@ -233,14 +239,17 @@ flowchart TD
 
 | 路径 | 大小限制 | 类型限制 | 校验失败反馈 |
 | --- | --- | --- | --- |
-| `useImageUpload.uploadImage` | `5 * 1024 * 1024`（`adminEpisodes.imageSizeExceeded`：「图片大小不能超过5MB」） | `['image/jpeg','image/jpg','image/png','image/gif','image/webp']`（`adminEpisodes.imageFormatUnsupported`：「只支持 JPEG、PNG、GIF、WebP 格式的图片」） | `error` 状态（hook 返回 `error` / `clearError`） |
-| `AdminEpisodes.handleFileUpload` | 同上 5MB | 同上白名单 | `setError` 行内提示 |
+| `useImageUpload.uploadImage`（**无调用点**） | `5 * 1024 * 1024`（`adminEpisodes.imageSizeExceeded`：「图片大小不能超过5MB」） | `['image/jpeg','image/jpg','image/png','image/gif','image/webp']`（`adminEpisodes.imageFormatUnsupported`：「只支持 JPEG、PNG、GIF、WebP 格式的图片」） | `error` 状态（hook 返回 `error` / `clearError`） |
 | `Profile.handleAvatarUpload` | `2 * 1024 * 1024` | `file.type.startsWith('image/')` | `alert` |
-| `ImageUploader` | 无 | 仅 `accept` 提示 | 无（由后端拒绝后 `alert(imageUploader.uploadFailedRetry)`） |
-| `SystemWallpaperManager` | 无 | 仅 `accept="image/*"` | `alert`，无大小提示 |
-| `ThemeEditorModal` | 无 | 无 | 依赖后端 `err.response.data.message` |
+| `ImageUploader` | 无 | 仅 `accept` 提示 | 无（由后端拒绝后 `alert(formatApiError(...))`） |
+| `SystemWallpaperManager` | 无 | 仅 `accept="image/*"` | `alert(formatApiError(...))`，无大小提示 |
+| `ThemeEditorModal` | 无 | 无 | 行内 `setError(formatApiError(...))` |
 
-`useImageUpload` 的校验逻辑值得注意，但它目前**没有调用点**：它 POST 到 `/api/episodes/upload` 却把字段名写成 `coverImage`，而同一端点的其它三处调用（`ImageUploader`、`AdminEpisodes` 自己的 handler）都用 `image`。若将来接入这个 hook，字段名必须先核对后端，否则会得到 400/`MulterError`；反之若后端只认 `coverImage`，则现有的三处都会坏——这正是「同端点必须只有一种字段名」的价值所在。
+曾经存在第二份 5MB + 白名单实现（`AdminEpisodes.handleFileUpload`），已随该页改用 `ImageUploader` 一起删除。也就是说**线上没有任何路径用 5MB 阈值拦文件**——那份校验现在只活在一个没人调用的 hook 里。
+
+`useImageUpload` 的校验逻辑值得注意，但它目前**没有调用点**：它 POST 到 `/api/episodes/upload` 却把字段名写成 `coverImage`，而同一端点的实际调用方（`ImageUploader`、`AdminEpisodes` 的封面字段）都用 `image`。若将来接入这个 hook，字段名必须先核对后端，否则会得到 400/`MulterError`；反之若后端只认 `coverImage`，则现有调用点都会坏——这正是「同端点必须只有一种字段名」的价值所在。
+
+三处非 `ImageUploader` 的失败反馈现在都走 `formatApiError(err, fallback)`（`src/utils/errorMeta`），因此 `alert` 里出现的已经是「码: 文案 (参考号)」的统一格式，而不再是裸的兜底文案；只有后端没带错误信封时才回落到 `t()` 兜底串。这也是判断「这个上传点是否已跟进错误信封改造」的最快办法：`grep` 该文件有没有 `formatApiError`。
 
 本仓库**不含后端代码**：开发态由 Vite 把 `/api` 与 `/uploads` 代理到 `http://localhost:5000`，生产态由 nginx/Caddy 同域转发。因此体积上限、MIME/魔数校验、存储路径、写入权限与文件清理全部由外部后端决定；前端的 `accept`、`file.size`、`file.type` 判断都可被绕过，只能用于减少无效请求。
 
@@ -267,8 +276,8 @@ Service Worker 侧**不再对 `/uploads/` 做任何缓存**：`workbox.runtimeCa
 1. **端点**：管理端站点素材用 `/api/site-content/upload`；剧集封面用 `/api/episodes/upload`；主题壁纸用 `/api/wallpapers/personal`（主题图标上传端点已随图标引擎删除）。不要复制 `AdminBanners` 的跨域用法，也不要使用注册表里没有调用点的 `UPLOAD_WALLPAPER`。
 2. **字段名**：`ImageUploader` 与壁纸上传是 `image`，用户头像是 `avatar`，`useImageUpload` 是 `coverImage`。这个不一致是目前最容易踩的坑。
 3. **是否裁剪**：需要固定版式就传 `aspectRatio` 与 `outputWidth`/`outputHeight`（两者数值上应互相吻合），并接受「先上传原图、再上传裁剪图」的两次请求；不需要裁剪就不传 `aspectRatio`，`onChange` 会立即拿到上传 URL。
-4. **校验**：需要 5MB + 白名单时抄 `AdminEpisodes.handleFileUpload` 的写法（而不是引入没有调用点的 hook），并把文案沿用 `adminEpisodes.imageSizeExceeded` / `imageFormatUnsupported`。
-5. **失败与文案**：新增用户可见文案必须同时加到 `src/locales/zh.js` 与 `src/locales/en.js`（`imageUploader.*`、`themeEditor.*` 是既有命名空间）。
+4. **校验**：`ImageUploader` 与所有壁纸上传**都没有**客户端大小/类型校验，5MB + 白名单只存在于没人调用的 `useImageUpload` 里。若要真的拦大文件，别直接启用那个 hook（字段名还不一致），而是在 `ImageUploader` 里加前置判断并沿用 `adminEpisodes.imageSizeExceeded` / `imageFormatUnsupported` 两个既有文案键——这样所有调用点一起生效。
+5. **失败与文案**：失败提示统一走 `alert(formatApiError(err, t('...')))`；新增用户可见文案必须同时加到 `src/locales/zh.js` 与 `src/locales/en.js`（`imageUploader.*`、`themeEditor.*` 是既有命名空间）。
 6. **清理预期**：前端不负责删除已上传文件；若业务要求「换图即删旧图」，需要在保存接口里做，而不是在上传组件里做。
 
 ## 验证方式

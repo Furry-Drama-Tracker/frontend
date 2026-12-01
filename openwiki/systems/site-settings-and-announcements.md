@@ -1,8 +1,8 @@
 ---
 type: system
 title: 运行时站点配置、公告与静态页
-description: 站点配置链路：SiteSettingsContext 如何拉取 /api/site-content/settings 的 JSON 字符串、30 分钟 localStorage 缓存与 refreshSettings 生效路径，App 如何据此写 document.title、favicon、apple-touch-icon、运行时 manifest 与 theme-color，公告 banner 与 popup 的双通道与本地已读记录，以及隐私/条款/关于/许可/友链页的内容来源与后台写入侧（AdminSiteContent 与只读的 AdminEmailSettings）。
-tags: [site-content, site-settings, announcements, localStorage-cache, admin, static-pages, friend-links]
+description: 站点配置链路：SiteSettingsContext 如何拉取 /api/site-content/settings 的 JSON 字符串、30 分钟 localStorage 缓存与 refreshSettings 生效路径，App 如何据此写 document.title、favicon、apple-touch-icon 与 theme-color（manifest 已不再运行时改写）、公告 banner 与 popup 的双通道与本地已读记录、后台早返回分支导致后台既无公告也无页脚，以及隐私/条款/关于/许可/友链页的内容来源与后台写入侧（AdminSiteContent 与只读的 AdminEmailSettings）。
+tags: [site-content, site-settings, announcements, localStorage-cache, admin, static-pages, friend-links, pwa]
 sources:
   - id: openwiki-source-f8d10828394c4129061d5b0e
     resource: repo://index.html
@@ -36,10 +36,12 @@ sources:
     resource: repo://src/contexts/SiteSettingsContext.jsx
   - id: openwiki-source-c2c0ea0f423d599c75fe6a63
     resource: repo://src/hooks/useTranslation.js
-generated: { by: "zcode", at: "2026-11-04T16:54:50.811Z" }
+  - id: openwiki-source-581dc5746c844c4ee0b781c7
+    resource: repo://vite.config.js
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:37:19.788Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # 运行时站点配置、公告与静态页
@@ -65,17 +67,16 @@ flowchart TD
   SS --> NAV["NavBar 站点名与 navLogo"]
   SS --> HOME["Home 欢迎语"]
   SS --> EP["EpisodeDetail 与 CreatorPage 标题"]
-  MAN["GET /api/site-content/pwa-manifest"] --> LINK["link rel manifest 的 href"]
 ```
 
-图：四类 `site-content` 文档与四个独立消费点；只有 `settings` 经过 Context 与 localStorage 缓存。
+图：四类 `site-content` 文档与各自的消费点；只有 `settings` 经过 Context 与 localStorage 缓存。注意图里没有 manifest 分支——后端 `/api/site-content/pwa-manifest` 端点仍然存在，但**前端已不再把 `link[rel=manifest]` 指过去**。
 
 | 文档 key | 前端消费点 | 写入侧 |
 | --- | --- | --- |
-| `settings` | `SiteSettingsContext` → `AppContent`、`NavBar`、`Home`、`EpisodeDetail`、`CreatorPage` | `AdminSiteContent`（`PUT`，保存后调 `refreshSettings`） |
+| `settings` | `SiteSettingsContext` → `AppContent`、`NavBar`、`Home`、`EpisodeDetail`、`CreatorPage`、`AdminLayout` | `AdminSiteContent`（`PUT`，保存后调 `refreshSettings`） |
 | `about` | `SitePage` 的关于页、`FooterBeian`、`BrowserCompat`、`index.html` 老浏览器遮罩（经 `_icp`） | `AdminSiteContent` |
 | `privacy` / `terms` | `SitePage`（`pageKey` 直接拼进 URL） | `AdminSiteContent` |
-| `pwa-manifest` | 浏览器读，前端只改 `link[rel=manifest]` 的 `href` | 后端生成，前端无写入口 |
+| `pwa-manifest` | **前端不消费**（浏览器若直接访问该 URL 仍能拿到后端生成的 manifest，但页面里的 manifest link 固定指向构建期那份） | 后端生成，前端无写入口 |
 | `email` | `AdminEmailSettings`（只读） | 后端已禁用 `PUT`，配置在服务端 env/ini |
 
 ## `SiteSettingsContext`：缓存、拉取与刷新
@@ -120,7 +121,7 @@ flowchart TD
 | `favicon` | 无回退（空则不动） | 只有非空时才改 `link[rel~='icon']` 的 `href`，否则保持 `index.html` 里的 `/icon.svg` |
 | `siteName`、`siteNameEn`、`navLogo` | `getLocalizedContent` → `t('site.defaultName')` | `NavBar` 标题与 Logo；`siteSettingsLoading` 为真时标题渲染空串。**管理后台也加入消费**：`AdminLayout` 侧栏品牌区用 `settings.navLogo` 渲染 `<img>`（无则回退默认「兽」字），站点名用 `getLocalizedContent(settings, 'siteName')` 再回退 `t('site.defaultName')`——后台品牌随站点设置变化，不再写死 |
 | `welcomeTitle`、`welcomeSubtitle`（含 `En`） | `getLocalizedContent` → `t('home.welcomeTitle')` / `t('home.welcomeSubtitle')` | `Home` 首屏欢迎语，同样受 `loading` 抑制 |
-| `pwaName` | `pwaName` → `siteName` → 默认站点名 | `apple-mobile-web-app-title`、`application-name`、后端 manifest 的名称来源 |
+| `pwaName` | `pwaName` → `siteName` → 默认站点名 | `apple-mobile-web-app-title`、`application-name` 的文案；**不影响** manifest（那份是构建期值） |
 | `pwaShortName` | 空则取 `pwaName` 前 12 个字符 | 同上（短名） |
 | `pwaIcon192`、`pwaIcon512` | 二者任一存在即可 | 写 `link[rel='apple-touch-icon']`，优先 512 |
 | `pwaThemeColor` | `#6366f1` | `meta[theme-color]` 与 `meta[msapplication-TileColor]` |
@@ -132,9 +133,9 @@ flowchart TD
 - **改字段名会同时打断三处**：`AdminSiteContent` 的读写、`AppContent` 的 effect、`getLocalizedContent` 的 `field + En` 约定。新增可翻译字段必须同时加 `${field}En`，否则英文用户看到的是机器翻译结果而不是预置文案（见[界面国际化与运行时内容翻译](./i18n-and-translation.md)）。
 - **`pwaMaskableIcon` / `pwaBackgroundColor` 是「后台能填、前端不读」的字段。**排查「后台换了图标但桌面端没变」时不要在前端找消费点。
 
-## `AppContent` 的三个设置消费 effect
+## `AppContent` 的两个设置消费 effect
 
-`AppContent` 把 `settings` 映射到 document 级别的副作用，三个 effect 都以 `if (!siteSettingsData) return;` 开头——**这条守卫定义了整套降级语义**：只要 `settings` 没拿到（后端故障、离线且无缓存、解析失败），`document.title` 就停在 `index.html` 里的静态标题，manifest、`theme-color`、`apple-touch-icon` 全部保持构建期值，页面照常可用。
+`AppContent` 把 `settings` 映射到 document 级别的副作用，两个 effect 都以 `if (!siteSettingsData) return;` 开头——**这条守卫定义了整套降级语义**：只要 `settings` 没拿到（后端故障、离线且无缓存、解析失败），`document.title` 就停在 `index.html` 里的静态标题，`theme-color`、`apple-touch-icon` 全部保持构建期值，页面照常可用。
 
 ```mermaid
 sequenceDiagram
@@ -150,15 +151,14 @@ sequenceDiagram
   C-->>R: settings 就绪
   R->>R: document.title 等于页面标题加站点名
   R->>R: 覆盖 favicon 的 href
-  R->>R: manifest href 指向 /api/site-content/pwa-manifest
   R->>R: 写 apple-touch-icon 与 theme-color meta
 ```
 
-图：一次挂载里设置从接口到 DOM 的传播顺序（首个 effect 还依赖 `location.pathname` 与 `lang`）。
+图：一次挂载里设置从接口到 DOM 的传播顺序（首个 effect 同时依赖 `location.pathname` 与 `lang`，把标题与 favicon 合在一起写）。
 
 - **标题**：用 `getRoutePageTitleKey(pathname)` 把路径映射成 `pageTitle.*` 文案键，拼成 `${pageTitle} - ${siteName}`；没有映射则只用站点名。这张映射表是手写的 if 链，**新增路由忘记登记的表现是「标题只有站点名」**，不报错。`EpisodeDetail`（剧集名 - 站点名）与 `CreatorPage` 会在自己的 effect 里再次覆盖 `document.title`，二者都独立读 `browserTitle{En}`。
 - **favicon**：只在 `settings.favicon` 非空时改写既有 `link[rel~='icon']`，不存在则创建一个；不清空、不删除。
-- **运行时 PWA**：只在 `href` 尚不包含 `/api/site-content/pwa-manifest` 时才改写，避免重复设置；随后写四个 meta。为什么不用 `blob:` URL（浏览器无法校验 manifest，安装提示不弹）以及构建期 manifest 与运行时 manifest 的双份关系，见[PWA、离线缓存与浏览器兼容](./pwa-offline-and-compat.md)。
+- **PWA meta 与图标**：写 `apple-touch-icon`（优先 512）、`apple-mobile-web-app-title`、`application-name`、`theme-color`、`msapplication-TileColor` 五个位置。**manifest 本身一个字节都不改**——源码注释明确写了原因：跨域直连部署下，把 `link[rel=manifest]` 指到 `/api/site-content/pwa-manifest` 会让浏览器按 API 域名解析 `start_url`/`scope`/icons，安装出来的 PWA 指向 API 域名。因此 `pwaName`/`pwaShortName` 只影响 meta 文案，manifest 里的名称仍是 `vite.config.js` 的构建期值；要改 manifest 内容必须改构建配置并重新构建。双份 manifest 的历史与取舍见[PWA、离线缓存与浏览器兼容](./pwa-offline-and-compat.md)。
 
 ## 公告：双通道与本地已读
 
@@ -176,7 +176,7 @@ flowchart LR
 
 图：同一份公告可以由后台勾选「横幅 / 弹窗」分别出现在两条通道，两条已读记录互不影响。
 
-**挂载位置决定了可见范围**：`AnnouncementBanner` 在 `App` 的非后台布局里位于 `NavBar` 之上，`AnnouncementPopup` 与 `InstallPrompt`、`OfflineIndicator` 一起在布局末尾；`/admin/*` 分支的返回值里只有 `FooterBeian`，所以**管理后台看不到横幅与弹窗**。
+**挂载位置决定了可见范围**：`AnnouncementBanner` 在 `App` 的非后台布局里紧跟跳转链接、位于 `NavBar` 之上；`AnnouncementPopup` 与 `InstallPrompt`、`OfflineIndicator` 一起在布局末尾（`FooterBeian` 之后）。而 `/admin/*` 分支是**早返回**，返回值里只有 `Suspense` + 后台路由——不仅没有横幅与弹窗，连 `FooterBeian`、`ThemeColorPicker` 都不在。所以**管理后台既看不到公告，也看不到页脚备案**；反过来说，任何「后台也要显示」的全局组件都必须加到那两个分支里，只写在非后台布局里不会生效。
 
 **`AnnouncementBanner`**：
 
@@ -222,7 +222,7 @@ if (!aboutData.icp && !aboutData.policeRecord && !copyright && !aiDisclaimer && 
 
 **license**：`LicensePage` 完全静态——许可证说明、第三方依赖清单、免责声明全部来自 `t('sitePage.*')`，**不读 `site-content`**。想改许可页文案只能改 `src/locales/*.js`。
 
-`about` 文档因此最多被三处独立请求（`FooterBeian`、关于页、`BrowserCompat` 的兼容遮罩），彼此没有共享缓存；`BrowserCompat` 与 `index.html` 还会把 `icp` 落到 `localStorage._icp`，供老浏览器内联遮罩在无 React 的情况下显示备案号。缓存层上，`/api/site-content/*` 命中 Service Worker 的 `api-data` NetworkFirst 白名单，断网时可能拿到 1 小时内的副本。
+`about` 文档因此最多被三处独立请求（`FooterBeian`、关于页、`BrowserCompat` 的兼容遮罩），彼此没有共享缓存；`BrowserCompat` 与 `index.html` 还会把 `icp` 落到 `localStorage._icp`，供老浏览器内联遮罩在无 React 的情况下显示备案号。缓存层上要特别注意：**Service Worker 的 `runtimeCaching` 已被清空**（原 `api-data` NetworkFirst 白名单已移除），所以 `/api/site-content/*` 断网时没有任何副本可用，能保命的只有 `SiteSettingsContext` 的 30 分钟 `site_settings_cache` 与 `_icp` 这类应用层缓存。改这块的隐私动机见[PWA、离线缓存与浏览器兼容](./pwa-offline-and-compat.md)。
 
 ## 友链页：不属于 site-content 的另一条内容链路
 

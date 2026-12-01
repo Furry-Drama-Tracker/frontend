@@ -1,8 +1,8 @@
 ---
 type: system
 title: 主题与外观（壁纸与主题色）
-description: 前端外观机制的实现说明：ThemeContext 的 dark/light 全量 CSS 变量表与 accent 派生（generateColorShades 覆写 --primary 家族及派生变量、getOnPrimaryColor 决定黑/白字）；App 运行时壁纸注入与优先级（用户壁纸 enabled、壁纸槽为空回落站点默认主题、data-custom-bg 属性）；主题包收敛为单壁纸槽（编辑器只编辑壁纸与主题色、保存不写 icons、legacy 拒绝应用）；以及后台主题管理与主题审核。原自研图标引擎（IconContext/sanitizeSvg/图标槽）已整体删除，UI 图标改为 Font Awesome + Simple Icons 编译期组件。
-tags: [theming, css-variables, accent-color, wallpaper, theme-marketplace, admin-review, font-awesome]
+description: 前端外观机制的实现说明：ThemeContext 的 dark/light 全量 CSS 变量表与 accent 派生（generateColorShades 覆写 --primary 家族及派生变量、getOnPrimaryColor 决定黑/白字）；App 运行时壁纸注入与优先级（用户壁纸 enabled、壁纸槽为空回落站点默认主题、data-custom-bg 属性）；主题包收敛为单壁纸槽（编辑器只编辑壁纸与主题色、保存不写 icons、legacy 拒绝应用）；后台两页改走 Refine themes 资源而用户侧仍用 API.THEMES.*，以及主题审核的动作端点。原自研图标引擎（IconContext/sanitizeSvg/图标槽）已整体删除，UI 图标改为 Font Awesome + Simple Icons 编译期组件。
+tags: [theming, css-variables, accent-color, wallpaper, theme-marketplace, admin-review, refine, font-awesome]
 sources:
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
@@ -28,10 +28,12 @@ sources:
     resource: repo://src/styles/admin.css
   - id: openwiki-source-397248f5d0f5e1b6d6a02a0d
     resource: repo://src/utils/apiBase.js
-generated: { by: "zcode", at: "2026-11-11T16:33:24.381Z" }
+  - id: openwiki-source-56ece19ff58ff888bdcfad24
+    resource: repo://src/utils/refineDataProvider.js
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:37:19.788Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # 主题与外观（壁纸与主题色）
@@ -96,7 +98,7 @@ verified:
 
 主题 = 壁纸包。原「壁纸 + 图标」双槽模型降级为**单壁纸槽**：用户的选择只写 `wallpaperThemeId`，后端对缺失的键保持原值（历史数据中的图标槽不会被清空）。类型由内容推导（`computeThemeType`），现在只服务于徽章展示：有壁纸为 `wallpaper`，无壁纸为 `legacy`（旧版配色主题，前端直接拒绝应用）；`full`/`icons` 只存在于历史数据。
 
-`ThemeEditorModal`（`/admin/themes` 与用户主题工坊共用）的要点（775 行精简到 480 行）：
+`ThemeEditorModal`（`/admin/themes` 与用户主题工坊共用）的要点（775 行精简到 482 行）：
 
 - 只编辑**壁纸与主题色**：原「包含图标」开关、图标区、图标上传（`/api/themes/upload-icon`）、图标选择器与位置预览已删除。
 - 壁纸来自素材库（系统壁纸 `GET /api/wallpapers/system`、个人壁纸 `GET /api/wallpapers/personal`）或上传（走个人壁纸端点，上传即可复用）；个人壁纸可在此删除（后端连带删文件）。
@@ -110,10 +112,11 @@ verified:
 
 ## 后台：上架管理与审核
 
-两个页面职责分明，都通过 `src/utils/apiEndpoints.js` 的 `API.THEMES.*` 取路径：
+两个页面职责分明。**数据层已经分裂成两套**：用户侧的 `ThemeColorPicker` / `ThemeWorkshop` 仍直接 `axios` + `API.THEMES.*`；后台这两页则走 Refine 的 `themes` 资源（`useList` / `useCreate` / `useUpdate` / `useDelete`，加 `useCustomMutation` 打管理端点），**代码里已经不再出现 `API.THEMES.*`**。改后端路径时要清楚自己改的是哪一套：改 `apiEndpoints.js` 只影响用户侧，改 `refineDataProvider` 的 `RESOURCES.themes` 只影响后台。
 
-- **`AdminThemes`（`/admin/themes`）**：主题的「素材与上架状态的家」。列表支持全部 / 系统 / 个人 / 待审核筛选；卡片展示类型徽章、壁纸缩略图与状态徽章（默认 > 待审核 > 驳回 > 系统 > 个人；历史 `icons` 主题的图标数量文案仍在）。操作含编辑、删除、系统主题启停、`isSystem` 双向切换（需确认），以及仅超管可见的「设为站点默认」开关——站点默认主题全站唯一，也允许一个都没有。超管新建主题时直接 `isSystem: isSuper` 落库（POST 路径由 `API.THEMES.LIST.replace('/list', '')` 拼出）；待审核卡片给一个跳转审核页的入口。
-- **`AdminThemeReview`（`/admin/theme-review`，superadmin 专用）**：投稿的审批台。非超管进入即 `navigate('/admin/dashboard', { replace: true })`；分「待审核 / 已通过 / 已驳回」三档，其中**已通过一档把 `status` 缺失的历史主题也算进来**（早于审核流程创建的主题视为已上架）。通过 → 升级为系统主题上架；驳回 → 必须填写 `note`（否则前端拦下），原因回写卡片并通知作者；已通过/已驳回的卡片还提供反向复核（再次驳回 / 再次通过），动作统一走 `POST /api/themes/:id/review`。
+- **`AdminThemes`（`/admin/themes`）**：主题的「素材与上架状态的家」。列表用 `useList({ resource: 'themes', pagination: { mode: 'off' } })` 一次拉全量再前端筛选（全部 / 系统 / 个人 / 待审核）；卡片展示类型徽章、壁纸缩略图与状态徽章（默认 > 待审核 > 驳回 > 系统 > 个人；历史 `icons` 主题的图标数量文案仍在）。操作含编辑、删除、系统主题启停、`isSystem` 双向切换（需确认）、以及仅超管可见的「设为站点默认」开关。新建时 `isSystem: isSuper` 直接随 `useCreate` 落库；三个开关（启停 / 设为默认 / 系统↔个人）都走同一条 `PUT /api/themes/:id/admin`，用 `useCustomMutation` 传 `values: { enabled }` / `{ isDefault }` / `{ isSystem }`——**不是** `SET_DEFAULT` 那个注册表端点。站点默认主题全站唯一，也允许一个都没有。待审核卡片给一个跳转审核页的入口。
+- **`AdminThemeReview`（`/admin/theme-review`，superadmin 专用）**：投稿的审批台。非超管进入即 `navigate('/admin/dashboard', { replace: true })`；同样用 `useList({ resource: 'themes' })` 拉全量后分「待审核 / 已通过 / 已驳回」三档，其中**已通过一档把 `status` 缺失的历史主题也算进来**（早于审核流程创建的主题视为已上架）。通过 → 升级为系统主题上架；驳回 → 必须填写 `note`（否则前端拦下），原因回写卡片并通知作者；已通过/已驳回的卡片还提供反向复核（再次驳回 / 再次通过），动作统一走字面量 `POST /api/themes/:id/review`（`useCustomMutation`，该路径没有进 `RESOURCES` 也不是注册表方法）。
+- 两页的失败提示都走 `formatApiError(err, t('adminThemes.*'))`，报错文案里因此会带后端错误码与参考号。
 
 ## 扩展与改动须知
 

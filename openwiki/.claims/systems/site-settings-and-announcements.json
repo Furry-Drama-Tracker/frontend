@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:275492355ca4bebbf6d949149fb6f6b163b2f97e00596d54ab7b949c3be0614d",
+  "pageVersion": "sha256:fa2a996c31ffacd59489dd3dd9420ce9b80b74490d11df78170638736d013e25",
   "claims": [
     {
       "id": "claim_a26f22b3f5074db98cde03324fbc4caa",
@@ -49,11 +49,11 @@
       "statement": "AppContent 用 browserTitle{En} → browserTitle → t('site.defaultName') 得到站点名，再与 getRoutePageTitleKey(pathname) 映射出的 pageTitle.* 文案拼成「页面标题 - 站点名」；未在这张手写 if 链里登记的路由只显示站点名而不报错（/verify-device 条目已移除）。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L411-L427",
+          "resource": "repo://src/App.jsx#L413-L429",
           "version": "repo-lines-v1:sha256:b4e26ed9fe6e26fd2c4628a2b1453f5e1071415145710ae629fcf2af484eeda3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjNWM5NmEzMTk2ZmI1YzI4NzExNjNlOTFmYTA0MWVhNTFkNzNiZGIxYTc2NjAxYTU3YmMwNDBlNmZjMWY1YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwNGJmMjY3OTlhZGZiNzhjZmExNzcwNGQzNDE5NTZlM2YwYmVjMDNjZTIwZmJjNmRkNmQ3ZTQ0MDliOGI2MDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5YWY0YjczYzU3ZTdjOWFkNWUyOTMyOTYwZjdiY2UzYTQ3MWQ2MjNjYTY1OGM1ZTQyZjBmNDhiZDU1ZGIwODAifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L77-L132",
+          "resource": "repo://src/App.jsx#L78-L133",
           "version": "repo-lines-v1:sha256:11e006a5440a8faf3e2ad9ece3562af57651e1f2fac77b9c1d6628a096bebecc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxNWM1MjFkNzdmODI0ZDY2NDYwYzMxMjA2ZjQ3ZGMxMDgwMjZmYzJlYmNkMDc1NTBjZDUyMGE0ZTE5MDBhYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyOGQ2N2M5MjgxMzI5ZDNhNWU0YjQ4ZmUwNjBjYWU3NTI0Y2VjYzZmMzNkNjBkZDhmNGEwOWNiYjM2OTQzMjMifQ"
         }
       ]
@@ -77,11 +77,11 @@
       "statement": "PWA 运行时 effect 不再改指 manifest link（动态 manifest 改向已移除），只写 apple-touch-icon（优先 pwaIcon512、回退 pwaIcon192）、apple-mobile-web-app-title、application-name、theme-color 与 msapplication-TileColor；其中 pwaName 回退 settings.siteName、pwaShortName 回退 pwaName 前 12 字符、pwaThemeColor 回退 #6366f1；manifest 本身保持构建期同源版本。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L462-L509",
+          "resource": "repo://src/App.jsx#L464-L511",
           "version": "repo-lines-v1:sha256:41bc53cdfea2be4dc2d15becf6a185c4b9a19ed2208a8d923844b8376c894cfd:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmOTMwZjlmMjc4ZWZlNmFhNGViNGJiOGIwZWE5ZWExOWY4MTU4M2RjODg5Zjk0Yjg1MTIzN2E0YmRjMTA2M2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyNzA2MjA1ODY1OGVlODg3MjU4MjZiNzA0NzY3ZTVhYzVhODA3M2NiMzNkODExNzIwMzgzMzRhMTBkNTI4NzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkNWI2MjJkN2EyMjU3MTY4MGNmMzlkNWQ3NmU4ZjAwZmUwNjU0YWQwMDg0MGFhZWQyNDBiOWI0YmJmNjI0NjkifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L478-L481",
+          "resource": "repo://src/App.jsx#L480-L483",
           "version": "repo-lines-v1:sha256:9f40a02390938a4cc934b369a7dc6a239c6c57794bd7e105c537782a0ac9e714:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWVhMjA5YmI1NWUwODI2YmFlZGE5MzU1NDk0OTBkODQ4ZDE1NDNhOWJlZmVhOTA4OTBiYjYwOTI4OWNmNzFjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTk2NmZiZmE4ODk5OGRhNzQ2NTZjNTAxOTQ5NTZjMjVmMDg0OTQ1NzY2MGMwMDlmZTYzZDFlOWZhOWRjOTMxYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjJmN2U0ZGE0NTY4NmQwZWU5NmMxMDRjYjMxMzhmNWViOWY2Zjk5Y2NhMGNjMzZjMzVlYjQwMWZmZDJiMWU0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE0ZWY5OTBkMDRjMWZjN2JkMDI1Mjk1Y2I0NWZhODA1YzMyNTY1ZjM0Mjg4ZmNkYzA1ZmMyMTZmNjY4NTFiMSJ9"
         }
       ]
@@ -95,7 +95,7 @@
           "version": "repo-lines-v1:sha256:03e057ae99675727b32c6921b1e89255e063d3a66e257985d49417d95493397f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNlMDU3YWU5OTY3NTcyN2IzMmM2OTIxYjFlODkyNTVlMDYzZDNhNjZlMjU3OTg1ZDQ5NDE3ZDk1NDkzMzk3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNlMDU3YWU5OTY3NTcyN2IzMmM2OTIxYjFlODkyNTVlMDYzZDNhNjZlMjU3OTg1ZDQ5NDE3ZDk1NDkzMzk3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzhiNTIyYTUxODliZGRiOThkNTI3ZjQ2OGFiMTc1ZjAxNTQyNjMyNDhlOWJlZTgxOTYxN2U2NWI4YjdlNGVlNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGJhODVhN2ZlOGIzZjc4ZTJiMjliMWU5MmU5ZTI4NWM0YjBlNjgxNTVlYTcyYTMzYWFiODM4Y2VmZDM0MWVmOSJ9"
         },
         {
-          "resource": "repo://src/App.jsx#L413-L509",
+          "resource": "repo://src/App.jsx#L415-L511",
           "version": "repo-lines-v1:sha256:f94e5243f504843e67caab93a194caa2ce23c8211fa815b63dd896078f0523e7:eyJzZWxlY3RlZExpbmVDb3VudCI6OTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzYTI4ZjU1MDc4ODEyMjVkNjljZTYxNTlhYjZjMzhkNjQwMDk3NWFmZjQyYWE3NGMzYTlhOTEyZWI1MjlhMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmOTMwZjlmMjc4ZWZlNmFhNGViNGJiOGIwZWE5ZWExOWY4MTU4M2RjODg5Zjk0Yjg1MTIzN2E0YmRjMTA2M2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0NDkxYmE2NGNhN2RhNTE2ZDhlYjQ4MTBhZjE1YWQ1NGE1OTQ0NjAzZjlhNGFjZmIyZTQwMjMxN2JhOTA0NzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkNWI2MjJkN2EyMjU3MTY4MGNmMzlkNWQ3NmU4ZjAwZmUwNjU0YWQwMDg0MGFhZWQyNDBiOWI0YmJmNjI0NjkifQ"
         }
       ]
@@ -162,15 +162,19 @@
     },
     {
       "id": "claim_1eeb3e51fb6c46ad80bac3b80e6b45ad",
-      "statement": "公告横幅与弹窗只在 App 的非 /admin 布局中挂载（横幅在 NavBar 之上、弹窗在布局末尾），管理后台分支的返回值只包含后台路由，因此后台看不到任何公告通道。",
+      "statement": "公告横幅与弹窗只在 App 的非 /admin 布局中挂载（横幅紧跟 skip-link、位于 NavBar 之上；弹窗在布局末尾，FooterBeian 之后），而 /admin 分支是早返回、返回值只包含 Suspense 与后台路由，连 FooterBeian、ThemeColorPicker 都不在，因此后台既看不到公告也看不到页脚备案。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L523-L558",
-          "version": "repo-lines-v1:sha256:e10456033104e03f53bff29ac633fc289bd4194408e72a79fc98eaaf48428b55:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNTE3MDgyNzM4MjFiNDY4MThmYjYxYjM3Yjc5NTY5MWE4ODY2YjlmOGMyMWQyZmNlMDQ4NWQ5Y2UxMTA4ZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhZThjOTQwZDIyZGUzZjZkMmFhZmRlZWE4YWY0NjlhZDM4NTBjZWNhYThiMTdkZmI5ZTExNzZkZTlmNDMzMzkifQ"
+          "resource": "repo://src/App.jsx#L525-L559",
+          "version": "repo-lines-v1:sha256:bb7fc6ed00122a98b9fef1127d5b162dde2feb2d66433e83f8bccb9ad06eda18:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNTE3MDgyNzM4MjFiNDY4MThmYjYxYjM3Yjc5NTY5MWE4ODY2YjlmOGMyMWQyZmNlMDQ4NWQ5Y2UxMTA4ZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzMzAyZmI5NDExYzU4NGVlMGUwMDA3MDlhNzYzMDYzNTk0M2RmOGExYzM4MjYzMGFkNjI1Mzk4YTAyNGJjOTQifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L560-L622",
-          "version": "repo-lines-v1:sha256:60dc227c4895ef030f8c0fc075bf9e4bec8b74fbfe63a6cf30099ac9c4dea518:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MjE2ZThlOWMwYTFhNjhkMDZjMmZiYWE1ZmQyMTM5NDgyYjhlZmQwYTE5MzE1YjkxNWU2Y2NlODQ5ZDg5ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxZGFmNWM3ZjMzNDkxNjVmYTAyNjYxZTliNjMxY2Q0MjRiOTY3ZWVjZmI4NTA3MjA2OTg1YTU1NTI2NWZmMzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3MzAxZWQ4OGU5NWI1MWRhZGU5MDVlMmRlNDM3ZGEyOGYwOTNmZjQ5ZmQ4NWQwMzY2ZjczOWNkYjIyOTBkODkifQ"
+          "resource": "repo://src/App.jsx#L562-L568",
+          "version": "repo-lines-v1:sha256:3da3cf898dec405418b080323d24f954b97fd8a0e3ec96c16800fa569769ea13:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTcyMTZlOGU5YzBhMWE2OGQwNmMyZmJhYTVmZDIxMzk0ODJiOGVmZDBhMTkzMTViOTE1ZTZjY2U4NDlkODlkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmJkOTA2Nzk5NzIxNmJiOGFmNTI4MmE0YTQ4ZGExNmMyNDk1MDMwOTIwZWZjZWYwY2NhYzJlN2E1Zjk0MWNjYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWRiM2U3Y2QwYzNhNjIzMDQ3NjY4MTYxZDEwNGU5OWQ4NjIwOWNhM2U3NzU0YTI1YjExOWE0OTA3ODc4MDQyNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDdhOGMyZmI3ZDI1OWZmZTcwN2I4ZmZjMmFkY2U0NWJjNTcwZDg2ZjNjZTIzNmM1NWVkOTA5YTI5Yjk2MWY5NCJ9"
+        },
+        {
+          "resource": "repo://src/App.jsx#L604-L610",
+          "version": "repo-lines-v1:sha256:3013096e889298f6a0c4cb8c17ac1bdfc619c54389f3aa4875b6bb8e3349f6e3:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGE1NDAzOGQyMDY0Mzk4MjhiZmM4MDRkZDdjNGRkYzBmYjc4MDU2ZWU3M2NhMmM3MmZlZDk2ZTQ2N2UzYjljZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmY1MjM5ZDBkMWMyMTNlMzY4NGIyYjczYmQ1ODU5ZmY5MWU5OTliYzAyODE4YjFiY2NlZGYyNWM0NGU3ZTg0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2Y0NzNiZGEzODU4Mjg3MzJjNGMwZjJhNDE5NTZkMzdkOTlkZDU1MjRkNmRiYjQwOTAyNWM2ZDM4ODg4ZmM3NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTYyODJhNzExYzBiMTBiM2FkZDAxMmMyY2ZhMmM3ZGY5MGY4NTU0NDJiNWY0ZmNlZDk4NDFiMGI3YTQ2ZDNhOCJ9"
         }
       ]
     },
@@ -225,11 +229,11 @@
       "statement": "FooterBeian 独立请求 /api/site-content/about（不复用 SiteSettingsContext、不进其缓存），解析失败则整块不渲染；其显示条件包含 aboutData.version，因此备案、版权与免责声明全空时只要配置了 version 该区块仍会显示，并以 v{version} 与构建期 __APP_VERSION__ 用 · 连接的格式输出。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L183-L233",
+          "resource": "repo://src/App.jsx#L184-L234",
           "version": "repo-lines-v1:sha256:a43ff53adb23b0da5719a87255878ee1364335122ae4c599ba755c4dec008d87:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkNDYwNjE0YjQ2ZDNiOTUyZDNmZWU4OWQ1YmFmNzQ5YjIzYWUzNjMxZDQ3ZmRhODZhYWUwNjA0YjdjNDYxM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MDJjNjQ1N2FjNTQ3MmJkODBjN2FjNDBiZGU5ZDYyOGMxZTJiOTcyYWJmZTcyNjQ1YWZmOWFjZGUxZTJiYTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxYjliNjZhNTg1N2M3ZDFiZTdlMGRkYjY4MGQxMTdmNWYzMzJjN2YyNmQ3ZGY5MmYyMDZjODEwYjA1MmU0YzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljN2VhZTFiMzZkOTZjY2M1ZGNiZDI1ZTNlMGI4ODRlM2NjMjg0Zjc1OWQ0YTI0ZWIwYmQyNmQ3MGYzOTZlOWQifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L362-L377",
+          "resource": "repo://src/App.jsx#L363-L378",
           "version": "repo-lines-v1:sha256:f17775adbd63822238081b99a11611e6adbe1a8958c77009f34a15989d736011:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MzA4YzQ5NmY4Mzg1MzNhMWEwMTM3ZmZlMThlMjQ2Yjc0NzZjOTBhMWJjOTZlNjQzZjY1MjY4MmZiZjQzZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1YjdhZjg0N2MzZTI3YzQ1OTk2NTdhNzkzOGYyMjc1M2UxMmM4YjAxNzQyMzVkOWQyZmQxMmVlODg1ZDU5NWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhY2Q5NzdjMTA5N2I3Y2EzMDkzYzAwZGQ1N2MzMmZmYTg4MDA1ZTkzNDhhNDBlY2ZiMzIwYTZiYjBhNDI2ZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwYzZkMmM1NWIxZmU5ODZiYjMwOGMwMGY5ODNhMjM0NjUyNDg1NGQ0NzYxNTk2Njk4YzljNTNjMWFlNjUyYjYifQ"
         }
       ]
@@ -319,10 +323,78 @@
           "version": "repo-lines-v1:sha256:89b12cfe43ac8cb758f0d850bb5601d89a2e466c56912f64c98c1e533306cf4b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjZmNlODQyOTE2MzVjMjNjYzFiODI5NzQzNTk0OWJkNjA3MmQwOGQzYzk4NzNmMjAwZjQzNDY5YmE0ZGI4OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MDBiMmJhYTdmYjVmNzg4NjU3ZjAyOWUwYjVkMTY1NTkwZjQ0NTIyNTU3MTUyNWE5OWNiMWExNTIwNzZlMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1ZGFhZTI1NmRhZDAwZDYzYmYzYTM5MTYwNWQyOGMzMmVjOTUyMjc0YzFlZGU2MDZkY2JlNGE5YWE4N2Y1NmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5ZWExMGMxY2NiYWQwMjFiNjNlZjliYWZmMDViNmRkZTI0OTczZTJhNzdiZDRhYTZjNWQ2MjUyYjA3N2E1YTcifQ"
         }
       ]
+    },
+    {
+      "id": "claim_030555eef39b40129beef3061c052e2b",
+      "statement": "运行时 manifest 改写已被移除：AppContent 的 PWA effect 只写 apple-touch-icon、apple-mobile-web-app-title、application-name、theme-color、msapplication-TileColor 五个位置，不再把 link[rel=manifest] 指到 /api/site-content/pwa-manifest；源码注释给出的原因是跨域直连部署下浏览器会按 API 域名解析 start_url/scope/icons，导致安装后的 PWA 指向 API 域名。因此 settings 里的 pwaName/pwaShortName 只影响 meta 文案，manifest 内容只能在 vite.config.js 改并重新构建。",
+      "evidence": [
+        {
+          "resource": "repo://src/App.jsx#L414-L414",
+          "version": "repo-lines-v1:sha256:4607638793f674e91b536d05f3913866aaf1caddd46639dc35ed14a2e390e865:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDYwNzYzODc5M2Y2NzRlOTFiNTM2ZDA1ZjM5MTM4NjZhYWYxY2FkZGQ0NjYzOWRjMzVlZDE0YTJlMzkwZTg2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDYwNzYzODc5M2Y2NzRlOTFiNTM2ZDA1ZjM5MTM4NjZhYWYxY2FkZGQ0NjYzOWRjMzVlZDE0YTJlMzkwZTg2NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2IzZDFkMmZkNGZmODY3MGI2NzRhZTVhZGY4ZjAyMjkxNGM2MmE4Y2RmNDBmNTEzZDc4ODYxODY0NWJhODVmNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWE1ZWYyYzlmNTI1M2ZkMDkyNWEwZDY5ZjIyYzU5ZjI2ZTI2ZTFlNTY5NDQ4ZjQ3MDNlNzRmY2JlZjJlYmRlMSJ9"
+        },
+        {
+          "resource": "repo://src/App.jsx#L480-L483",
+          "version": "repo-lines-v1:sha256:9f40a02390938a4cc934b369a7dc6a239c6c57794bd7e105c537782a0ac9e714:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWVhMjA5YmI1NWUwODI2YmFlZGE5MzU1NDk0OTBkODQ4ZDE1NDNhOWJlZmVhOTA4OTBiYjYwOTI4OWNmNzFjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTk2NmZiZmE4ODk5OGRhNzQ2NTZjNTAxOTQ5NTZjMjVmMDg0OTQ1NzY2MGMwMDlmZTYzZDFlOWZhOWRjOTMxYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjJmN2U0ZGE0NTY4NmQwZWU5NmMxMDRjYjMxMzhmNWViOWY2Zjk5Y2NhMGNjMzZjMzVlYjQwMWZmZDJiMWU0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE0ZWY5OTBkMDRjMWZjN2JkMDI1Mjk1Y2I0NWZhODA1YzMyNTY1ZjM0Mjg4ZmNkYzA1ZmMyMTZmNjY4NTFiMSJ9"
+        },
+        {
+          "resource": "repo://src/App.jsx#L508-L514",
+          "version": "repo-lines-v1:sha256:5ae1bdc69d86211cc06d20a44b5c8968bdbfaa82207d8a99c71a14ac89a03572:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI2MmY2MGQ4NTkwYTU3OWNmNDZmOGQ2NzM3OGM0YzU3MmI5NjJjZWNjZGI5MGM3YTVmN2I0MmI5NjA3ODJhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmU0MzI2Nzc5YTIyNDkzNDJkNmE1MDBhOWIzMWFjMjQwMmViZThkZjlmYTE0OGVmNjc1OWUyZjc4MGY4ZjZhMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDkxZDc0YzViZDQ1ZmMwNWEzMzM2ZjVhZGVmYTgwYTFhYzY4YmMyMzliMmY5NzUyOGRkNzMzYTNiOWI1MjVmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGMwNzM4NmRkZDdjMTlkZDEzZGJiNzIzMDdlM2U4ZDEyYWU1NjhlYzM4NGYwZGNlNjM4MjEzOGIyMWM4ZjMxOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b90fcef0d63d4cee9cb120dedfc8e3bc",
+      "statement": "AppContent 中消费 siteSettingsData 的 effect 只剩两个（标题+favicon 合在一个、PWA meta 在另一个），两者都以 if (!siteSettingsData) return 开头；settings 拿不到时 document.title 停在 index.html 的静态值，theme-color/apple-touch-icon 保持构建期值。",
+      "evidence": [
+        {
+          "resource": "repo://src/App.jsx#L414-L414",
+          "version": "repo-lines-v1:sha256:4607638793f674e91b536d05f3913866aaf1caddd46639dc35ed14a2e390e865:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDYwNzYzODc5M2Y2NzRlOTFiNTM2ZDA1ZjM5MTM4NjZhYWYxY2FkZGQ0NjYzOWRjMzVlZDE0YTJlMzkwZTg2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDYwNzYzODc5M2Y2NzRlOTFiNTM2ZDA1ZjM5MTM4NjZhYWYxY2FkZGQ0NjYzOWRjMzVlZDE0YTJlMzkwZTg2NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2IzZDFkMmZkNGZmODY3MGI2NzRhZTVhZGY4ZjAyMjkxNGM2MmE4Y2RmNDBmNTEzZDc4ODYxODY0NWJhODVmNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWE1ZWYyYzlmNTI1M2ZkMDkyNWEwZDY5ZjIyYzU5ZjI2ZTI2ZTFlNTY5NDQ4ZjQ3MDNlNzRmY2JlZjJlYmRlMSJ9"
+        },
+        {
+          "resource": "repo://src/App.jsx#L484-L484",
+          "version": "repo-lines-v1:sha256:4607638793f674e91b536d05f3913866aaf1caddd46639dc35ed14a2e390e865:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDYwNzYzODc5M2Y2NzRlOTFiNTM2ZDA1ZjM5MTM4NjZhYWYxY2FkZGQ0NjYzOWRjMzVlZDE0YTJlMzkwZTg2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDYwNzYzODc5M2Y2NzRlOTFiNTM2ZDA1ZjM5MTM4NjZhYWYxY2FkZGQ0NjYzOWRjMzVlZDE0YTJlMzkwZTg2NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWM5MjZiMWYzMjQ0ODAwNmQwNTYyMTBmNzI3YjkzYjE3MTMwOTY0MzI0NTQ0Y2Y4MTdlODhjZGIxMTA4Y2FkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODg2ZDExOGFkMzE3MDI2OTE2OTA0ZDk2YTVmNjllMTE2Nzk1YWM3NGYzNjhkZGRlYTBiYjdkYjAyNGI1MGQ5NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d350d366d4e149bd841a6028ac2adaaa",
+      "statement": "site-content 的断网可用性只靠应用层：Service Worker 的 runtimeCaching 已清空（原 api-data NetworkFirst 白名单已移除），所以 /api/site-content/* 断网时无副本；能保命的只有 SiteSettingsContext 的 site_settings_cache（30 分钟 TTL）与 BrowserCompat/index.html 共用的 localStorage._icp。",
+      "evidence": [
+        {
+          "resource": "repo://src/contexts/SiteSettingsContext.jsx#L6-L14",
+          "version": "repo-lines-v1:sha256:45367fd9ec5f37fc05431e30d935a7cf0166abdc04e1bbf289ea6d999f022cb7:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTQ0NGJlZjg4MmE1N2NiNWI1ZmVkNjhjMzE5NzcwNjUzNjU0YzFmZDJjNzY0NzY4NzIxZDU2ZWMxMDRhMzU0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTc2MWY1OGFlOWZjODQ3NDQzNmJlODc1M2FiN2MzNGYyMWVkZTQxMTY0NDNkNzA0ZjU0YWFmMjQ4NTU5YzllMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzI2MDllMzgwNWJhMGIwYzYyODM5MjM5YzE2MjY4Yzg4MzFkYjBkMjZiNjNjOWRmZjlhMTdjNzU0ZTNkYTdiNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTQyZWVmNzAyODMzMGQ2MmIyM2I2MTUzYzVkNDY3M2ZmNWJmNWZkOWZkZWZlYzMzMmZhMjUzYjgxMmIzOGFmNyJ9"
+        },
+        {
+          "resource": "repo://vite.config.js#L86-L87",
+          "version": "repo-lines-v1:sha256:61dc5817b3158a1eabbba613a8dc9901ab3a88bd2aa54277f715d79ad18acfa5:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTI1OTBlZTc5MWE2Yjc5N2FiMmM0OWUwZTUwNTAyNzUyOGRlZTFhNGYzYmQzYTJhZmZlNzBkNWM0MGExNzBiYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2JmMmViNTIwZDNmNzc3MTI1Njc1ZmJiNWJjNTVjMjU3Yjk2ZTdmZmI2NDg0YzJhNmJlYTE5ZTg2MzA0Nzg1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzJhNzgzODIxNjhlY2RlNDUxYWM4ODhiMmQxOGFkOGNkZjljNGYwYjA2MGU1ZDUzNDBjNThiYzE1ZGQ2ODhmOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWE3ODBiZTAzZDRiZTczZDU4OTQxMmMwODcyZmMzZTAzMzA5MzYwZjcxNjJhMzhhYmIzMDc0NjdiZTUxODU4YiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b689b915fb640a79fb7334ec3285460",
+      "statement": "公告两条通道各自请求一次并在卸载时 AbortController 取消：横幅 GET /api/announcements/active?channel=banner 配 localStorage fdt_dismissed_banners，弹窗 GET ?channel=popup 配 fdt_dismissed_announcements，两份已读记录互不影响。",
+      "evidence": [
+        {
+          "resource": "repo://src/components/AnnouncementBanner.jsx#L48-L48",
+          "version": "repo-lines-v1:sha256:daaf64433249e99955739c2c790850a185e49461e3123e18df98e2fb2d4d3321:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGFhZjY0NDMzMjQ5ZTk5OTU1NzM5YzJjNzkwODUwYTE4NWU0OTQ2MWUzMTIzZTE4ZGY5OGUyZmIyZDRkMzMyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGFhZjY0NDMzMjQ5ZTk5OTU1NzM5YzJjNzkwODUwYTE4NWU0OTQ2MWUzMTIzZTE4ZGY5OGUyZmIyZDRkMzMyMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDFhMWM0NzYxY2EwNmM3MmUwZDgxOGIwNjhjNjUzM2I0OTgwZjFiNDA1ODViN2FkMTk1Y2U3ZGIyMGVjNTNhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWZlNjM4NzkyYzAyYWYxMmVhZWNhMzg0YTNhNDkxOGM0NjFhYzY0MjAyMzY5OWI0ZDVjYWFjYWI3ZTRmYzcyMCJ9"
+        },
+        {
+          "resource": "repo://src/components/AnnouncementBanner.jsx#L7-L7",
+          "version": "repo-lines-v1:sha256:174d39dde9bebc090f5c8fcf79dedc4e50ca368f8cb03cc8003f596eb25fe07c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTc0ZDM5ZGRlOWJlYmMwOTBmNWM4ZmNmNzlkZWRjNGU1MGNhMzY4ZjhjYjAzY2M4MDAzZjU5NmViMjVmZTA3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTc0ZDM5ZGRlOWJlYmMwOTBmNWM4ZmNmNzlkZWRjNGU1MGNhMzY4ZjhjYjAzY2M4MDAzZjU5NmViMjVmZTA3YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjAxYzI4ODI4OThlNGM2MjA2M2RjMTkzN2RmMzFhMTNjMDIxYWIxODM0ZDM3ODg1YzhiZmRlYzJjOTdkYzkxNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTNiZmY0ZDI4M2E2YzIzNWU0NmE1MDZkMjg4NTNlNjQ4YjE0MGFkNjRhMGQ1ZmI2NTI1MjcwYmYxYWViNWZhZSJ9"
+        },
+        {
+          "resource": "repo://src/components/AnnouncementPopup.jsx#L46-L46",
+          "version": "repo-lines-v1:sha256:109bce940c26dbb437e1608c59bf54e669465f17330312ce3b7c14c39ec71724:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTA5YmNlOTQwYzI2ZGJiNDM3ZTE2MDhjNTliZjU0ZTY2OTQ2NWYxNzMzMDMxMmNlM2I3YzE0YzM5ZWM3MTcyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTA5YmNlOTQwYzI2ZGJiNDM3ZTE2MDhjNTliZjU0ZTY2OTQ2NWYxNzMzMDMxMmNlM2I3YzE0YzM5ZWM3MTcyNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDFhMWM0NzYxY2EwNmM3MmUwZDgxOGIwNjhjNjUzM2I0OTgwZjFiNDA1ODViN2FkMTk1Y2U3ZGIyMGVjNTNhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWZlNjM4NzkyYzAyYWYxMmVhZWNhMzg0YTNhNDkxOGM0NjFhYzY0MjAyMzY5OWI0ZDVjYWFjYWI3ZTRmYzcyMCJ9"
+        },
+        {
+          "resource": "repo://src/components/AnnouncementPopup.jsx#L8-L8",
+          "version": "repo-lines-v1:sha256:c4ae5c0c9ff1c06250f901f4e2d551b19cd40b8e150ed8eac4b9be48f6929f6a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzRhZTVjMGM5ZmYxYzA2MjUwZjkwMWY0ZTJkNTUxYjE5Y2Q0MGI4ZTE1MGVkOGVhYzRiOWJlNDhmNjkyOWY2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzRhZTVjMGM5ZmYxYzA2MjUwZjkwMWY0ZTJkNTUxYjE5Y2Q0MGI4ZTE1MGVkOGVhYzRiOWJlNDhmNjkyOWY2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmJmZDJkYWNmNTQ4YjVlMjk0ZmY5NjRlODgxNTczOTVmMjRiMDhiNmViYzFhMDAwNmE4OTI5NWY0YTc4ZGZhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTNiZmY0ZDI4M2E2YzIzNWU0NmE1MDZkMjg4NTNlNjQ4YjE0MGFkNjRhMGQ1ZmI2NTI1MjcwYmYxYWViNWZhZSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-16T17:37:19.788Z"
+    "at": "2026-12-01T17:27:21.346Z"
   }
 }

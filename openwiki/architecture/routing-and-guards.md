@@ -1,7 +1,7 @@
 ---
 type: architecture
 title: 路由分区与访问守卫
-description: 归纳 App.jsx 中公共与后台两套 Routes 的分区判定、布局骨架、lazy+Suspense 边界、getRoutePageTitleKey 标题映射，以及 Admin 跳板、AdminLayout 与 AdminGuard 组成的 verify 校验链和 forceEmailChange 全局拦截层。
+description: 归纳 App.jsx 中公共与后台两套 Routes 的分区判定、布局骨架、lazy+Suspense 边界、getRoutePageTitleKey 标题映射，无会话的 /auth/qq/callback OAuth 回落路由，以及 Admin 跳板、AdminLayout 与 AdminGuard 组成的 verify 校验链和 forceEmailChange 全局拦截层。
 tags: [routing, access-control, admin, react-router, session, frontend]
 sources:
   - id: openwiki-source-1fe4306a261748bda5b78973
@@ -36,10 +36,10 @@ sources:
     resource: repo://src/utils/axiosConfig.js
   - id: openwiki-source-0772ae522304487a6af3bee6
     resource: repo://src/utils/clearClientData.js
-generated: { by: "zcode", at: "2026-11-16T17:37:19.788Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:37:19.788Z
+    at: 2026-12-01T17:27:21.346Z
 ---
 
 # 路由分区与访问守卫
@@ -54,7 +54,7 @@ verified:
 
 | 分区 | 判定 | 骨架 | 路由声明 | 兜底 |
 | --- | --- | --- | --- | --- |
-| 公共树 | `pathname` 不以 `/admin` 开头 | `skip-link` → `AnnouncementBanner` → `NavBarErrorBoundary`/`NavBar` → `.container#main-content` → `.page-enter`（`key={location.pathname}`）→ `Suspense` → `Routes` | 30 余条扁平路由 | `path="*"` → `NotFound` |
+| 公共树 | `pathname` 不以 `/admin` 开头 | `skip-link` → `AnnouncementBanner` → `NavBarErrorBoundary`/`NavBar` → `.container#main-content` → `.page-enter`（`key={location.pathname}`）→ `Suspense` → `Routes` | 26 条扁平路由（含 `*` 兜底） | `path="*"` → `NotFound` |
 | 后台树 | `pathname` 以 `/admin` 开头 | 无前台骨架，只有 `Suspense` → 后台 `Routes` | `/admin` 跳板 + `/admin` 布局路由及其 23 个子路径 | **无** `*` 兜底 |
 
 两个分区之前还有一道共同前置：`initializing` 为真时直接返回一个 `common.loading` 占位页，所以后台页面同样要等 `AuthContext` 的 `GET /api/auth/me` 初始化结束（无论用户是否登录）。`FooterBeian` 与一批全局浮层（`FeedbackModal`、`ThemeColorPicker`、`OfflineIndicator`、`InstallPrompt`、`AnnouncementPopup`、`ForceEmailChange`、`Force2FASetup`、`apiError` 提示条）都只出现在公共分支的返回值里，后台分支一条都不渲染。这个不对称有实际后果，见后文「forceEmailChange 拦截层」。
@@ -63,7 +63,7 @@ verified:
 
 ## 公共路由树
 
-公开页面（`/`、`/episode/:id`、`/login`、`/register`、`/reset-password`、`/verify-email`、`/verify-email-change`、`/shared-folder/:shareToken`、`/calendar`、`/timeline`、`/creator/:id`、`/privacy`、`/terms`、`/about`、`/friend-links`、`/license`）直接渲染。（原 `/verify-device` 路由已随设备验证码链移除——新设备登录不再拦截，只发提醒邮件，登录页不再有跨设备确认流程。）
+公开页面（`/`、`/episode/:id`、`/login`、`/register`、`/reset-password`、`/verify-email`、`/verify-email-change`、`/auth/qq/callback`、`/shared-folder/:shareToken`、`/calendar`、`/timeline`、`/creator/:id`、`/privacy`、`/terms`、`/about`、`/friend-links`、`/license`）直接渲染。（原 `/verify-device` 路由已随设备验证码链移除——新设备登录不再拦截，只发提醒邮件，登录页不再有跨设备确认流程。）
 
 需要登录的页面用统一的**内联判空**写法，而不引入独立守卫组件：
 
@@ -75,6 +75,17 @@ verified:
 
 - 这里用的是 `<Navigate to="/login" />`（不带 `replace`），而后台守卫用的是 `replace`。未登录访问受保护前台页会在历史栈压入新条目。
 - `Login` 不读取 `location.state`/`from`，登录成功后固定 `navigate('/')`，因此**没有「登录后回到原页面」**的体验；深链被踢到登录页后只能自己再点回去。
+
+### 唯一的 OAuth 回落路由：`/auth/qq/callback`
+
+这是公共树里唯一**既不判 `user`、也不属于常规页面**的路由：它是 QQ 互联授权完成后浏览器整页跳回来的落点，此刻会话还不存在，所以套 `user ? … : <Navigate>` 只会把刚拿到的 `code` 丢掉。`QQCallback` 用 `useEffect` 完成一次性的换取，并用 `exchangedRef` 顶住 React StrictMode 的双跑（否则同一个 `code` 会被提交两次）。
+
+分支判定按顺序是：URL 带 `error`/`error_description` → `auth.qqLoginCancelled`；缺 `code` → `auth.qqCallbackInvalid`；`sessionStorage.qq_oauth_state` 与回跳 `state` 都存在但不相等 → `auth.qqStateMismatch`（防 CSRF，`QQLoginButton` 在跳转前把 `start` 返回的 `authUrl` 里的 `state` 存进这个键）；以上都过则 `POST /api/auth/qq/callback` 交 `{code, state}`，成功 `login(res.data)` 后 `navigate('/', { replace: true })`——`replace` 的作用是把带 `code` 的历史条目换掉，避免用户回退或刷新时重放一个已被消费的授权码。失败只把 `formatApiError` 的结果渲染成 `error-message` 并给一个回 `/login` 的链接，不会自动跳转。
+
+两个容易踩空的前置条件：
+
+- 这条路由仍然排在 `initializing` 门禁之后。`AuthContext` 的 `GET /api/auth/me` 没返回前页面只是一片 `common.loading`，所以「回调页看起来卡了几秒才换会话」是正常的；如果 `/me` 自己挂了，回调页会一直停在这个加载态。
+- 部署侧必须把 `https://<前端域名>/auth/qq/callback` 登记为后端 `QQ_APPID` 配置里的 `redirect_uri`，否则 QQ 会带着错误码回到别的地址；`/api/auth/qq/start` 与 `/api/auth/qq/callback` 在后端未配置 `QQ_APPID`/`QQ_APPKEY` 时返回 501，`QQLoginButton` 会把后端文案透出到登录页错误区。
 
 ## 后台路由树
 
@@ -212,12 +223,14 @@ sequenceDiagram
 | 2. 声明 `<Route>` | 公共树扁平声明；后台树加在 `/admin` 布局路由的子路径下并包 `AdminGuard` | 直接 404 或进入后台后空屏 |
 | 3. 补 `getRoutePageTitleKey` | `App.jsx` 的映射函数，顺序靠前放更具体的规则 | 标签页标题退化为站点名 |
 | 4. 加入口 | 前台 `NavBar` 菜单或 `AdminDashboard` 卡片 | 页面存在但无人可达 |
+| 5. 外部回跳（仅 OAuth 类） | 路由本身 + `sessionStorage` 里的 `state` 键 | 后端 `redirect_uri` 未登记则回不到本页；缺 `state` 比对则失去 CSRF 防护 |
 
 受保护的前台页面沿用 `user ? <Page /> : <Navigate to="/login" />`；后台页面在路由声明处给 `AdminGuard` 传 `roles`（`ADMIN_ROLES_ALL` / `ADMIN_ROLES_UP` / `ADMIN_ROLES_SUPER`），与后端 handler 的角色要求保持一致，页面内再保留既有的 `admin.role !== 'superadmin'` 兜底（`AdminUsers`、`AdminBackup`、`AdminApiUsage`、`AdminThemeReview`）。新增页面还要在 `src/locales` 中补 `pageTitle.*` 与页面文案 key，并在 `AdminLayout` 的 `NAV_GROUPS` 里登记入口与角色。
 
 ## 已知边界与粗糙处
 
 - `App.jsx` 导入了 `AdminErrorBoundary`，但两棵路由树都没有用它包裹；后台页面异常仍由 `App()` 根部的全局 `ErrorBoundary` 兜底，刷新即整页重载。
+- `/auth/qq/callback` 没有进 `getRoutePageTitleKey`，所以回调页的标签标题是站点名——这正是「新增路由要补映射」那条规则的一次现成遗漏。
 - 后台树缺少 `*` 兜底路由，未知 `/admin/...` 表现为空白而非 404。
 - 页面内 `superadmin` 判定读的是 `verify` 返回的 admin 快照。后台期间角色被改动，要等下一次 `verify`（即下一次后台导航或刷新）才会生效。
 - 后台页面无法假设 `AnnouncementBanner`、`InstallPrompt`、离线指示等前台浮层存在；需要这类能力时要显式在后台树补挂。
