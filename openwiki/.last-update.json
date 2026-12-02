@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-01T18:03:10.534Z",
+  "updatedAt": "2026-12-02T06:06:14.646Z",
   "command": "update",
-  "gitHead": "f9baa51f6a759739a7762df96d8dee7125fda1d5",
+  "gitHead": "237bb8de1164c1a3b40fe67c57761f99f56133ec",
   "model": "host-agent/workbuddy",
   "status": "complete",
   "language": "zh-CN"

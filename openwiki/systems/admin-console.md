@@ -70,10 +70,10 @@ sources:
     resource: repo://src/utils/clearClientData.js
   - id: openwiki-source-56ece19ff58ff888bdcfad24
     resource: repo://src/utils/refineDataProvider.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-02T06:01:58.390Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-02T06:01:58.390Z
 ---
 
 # 管理后台：布局、角色可见性与待办
@@ -117,13 +117,15 @@ sequenceDiagram
 
 ### 外壳：顶栏 + 角色化侧栏
 
-`AdminLayout` 现在是「顶栏 + 可折叠侧栏」两段式布局，顶栏动作固定为四项：
+`AdminLayout` 现在是「顶栏 + 可折叠侧栏」两段式布局，顶栏动作按左（折叠 + 品牌）右（站点链接、用户名、控制台按钮、窄屏更多、登出）分布：
 
 | 动作 | 实现 | 说明 |
 | --- | --- | --- |
 | 折叠侧栏 | `setCollapsed(v => !v)` | 控制 `<aside>` 是否渲染，状态不持久化 |
-| 品牌/网站首页 | `<a className="yl-brand" href="/">` | 原生锚点，整页跳出后台路由树；品牌图读取 `useSiteSettings().settings.navLogo`（无则回退默认「兽」字），站点名读 `getLocalizedContent(settings, 'siteName')` 再回退 `t('site.defaultName')`，后台品牌随站点设置变化 |
-| 控制台首页 | `navigate('/admin/dashboard')` | 后台的"总入口" |
+| 品牌（回仪表盘） | `<Link className="admin-brand" to="/admin/dashboard">` | **已从原生 `<a href="/">` 改为 react-router `Link`**，点击不再整页跳出后台，而是回到仪表盘；品牌图读 `useSiteSettings().settings.navLogo`（无则回退默认「兽」字），站点名读 `getLocalizedContent(settings, 'siteName')` 再回退 `t('site.defaultName')`，副标题固定 `t('adminLayout.adminBackend')`，后台品牌随站点设置变化 |
+| 网站首页 | `<a className="admin-topbar-link" href="/">` | 仍然是原生锚点（整页跳转、离开后台路由树），桌面宽度下直接可见 |
+| 控制台首页 | `Button type="primary"` → `navigate('/admin/dashboard')` | 后台的"总入口"，与品牌链接殊途同归 |
+| 更多（窄屏下拉） | Arco `Dropdown`（`trigger="click"`、`position="br"`）+ `faEllipsis` 图标按钮 | 两项菜单：`site` → `navigate('/')`、`console` → `navigate('/admin/dashboard')`；由 `admin-mobile-more` 等类名在窄屏显出，把上面两个链接收进抽屉，`Dropdown/style/index.css` 因此进入后台 chunk |
 | 退出登录 | `POST /api/admin/logout` → `clearClientData()` → `navigate('/login', { replace: true })` | 即使接口失败也会清空本地 `admin` 状态；`clearClientData` 清掉 `localStorage` 快照（`user`/`offline_queue`）与全部 Cache Storage 后再跳转 |
 
 侧栏由 `NAV_GROUPS` 驱动，按「概览 / 内容管理 / 审核与治理 / 用户管理 / 主题外观 / 数据与系统」六组渲染，每个条目自带 `roles` 数组；渲染前用 `admin.role` 过滤掉无权条目与空组。**审核与单集回收站已收紧为 admin/superadmin（`ADMIN_UP`）**，所以创作者现在只会看到概览、剧集、创作者主页三个入口。侧栏用 Arco `Menu`（`selectedKeys` 绑定当前路径），内容区 `<Layout.Content key={location.pathname}>` 在换页时重挂载。窄屏（≤900px）下侧栏自动收起，展开时叠加全屏遮罩，点击遮罩或路由跳转后收回。
@@ -234,7 +236,7 @@ flowchart TD
 
 这一组的分工对应剧集从创作、送审、上架到删除的生命周期；审核状态语义（`pending`/`approved`/`rejected`）通过共享的 `ReviewStatusBadge` 组件统一呈现。`AdminReview` 的审批请求自 2026-11 起携带**乐观并发绑定**：approve 请求体带上审核人所看内容的 `updatedAt` 毫秒值（`expectedUpdatedAt`，非法输入在序列化时剔除），送审内容在查看后被创作者改写时后端回 409 REV0007，前端失败路径也会刷新表格让审核人看到新内容。剧集审核与版本变更的完整流程见 [剧集发布与审核](../workflows/episode-publishing-and-review.md)。
 
-`AdminEpisodes` 是唯一按角色分裂数据源与列的页面：creator 走 refine 资源 `my-episodes`（`GET /api/creator/my-episodes`，fetchAll `limit=200` 循环拉全量）、其他角色走资源 `episodes`（`GET /api/episodes`，server 分页 `page/limit=20`、`sort=latest`，仅返回 approved），搜索为客户端过滤（creator 视图）或服务端 `search` 参数（admin 视图）；creator 视图把"审核状态"列换入、隐藏"创建者"与"授权编辑"列、没有删除按钮，且仅在 `reviewStatus === 'rejected'` 时出现"重新提交"按钮（`POST /api/episodes/:id/resubmit`）。单集管理表单的「显示序号」字段（`episodeLabel`）改为**必填并自动预填「第N集」**（`formatEpisodeLabel(n)`，空提交被 `episodeLabelRequired` 拦截），编辑读取回退链 `episodeLabelCustom ?? episodeLabel ?? formatEpisodeLabel(episodeNumber)`；单集「标题」同样是提交前手动校验的必填项——`Form.Item` 的 `required` 只渲染星号、没有 `rules`，空标题会被 `titleRequired` 在后端 400 之前拦下。创作者的**单集播放链接是角色门禁**：表单对 creator 不渲染链接编辑器（只显示"链接由管理员审核后设置，如需修改联系管理员"提示，`linksAdminOnly`），提交时直接从请求体剔除 `platformLinks`——后端对创作者提交链接返回 403 EPS0039（链接由管理员审核设置，见 backend ADR-022）；省略字段在 `$set` 语义下保持原值，因此编辑既有带链接的单集时，表单预填的旧链接也不会被回传。单集列表新增**排序序号列**（按当前数组顺序渲染 `index + 1`，与 `episodeLabel` 的显示序号解耦），拖拽排序重排 `episodeNumber` 后按并发 5 批量保存（只提交有变化的行，携带未改动的 `episodeLabel`，因此自定义显示序号不随排序漂移）。剧集标签输入支持中英文逗号混排（`split(/[,，]/)` 后逐项 trim 去空）。删除操作本身是软删除——记录进入回收站，由 `AdminEpisodeTrash` 承接恢复或彻底清除。
+`AdminEpisodes` 是唯一按角色分裂数据源与列的页面：creator 走 refine 资源 `my-episodes`（`GET /api/creator/my-episodes`，fetchAll `limit=200` 循环拉全量）、其他角色走资源 `episodes`（`GET /api/episodes`，server 分页 `page/limit=20`、`sort=latest`，仅返回 approved），搜索为客户端过滤（creator 视图）或服务端 `search` 参数（admin 视图）；creator 视图把"审核状态"列换入、隐藏"创建者"与"授权编辑"列、没有删除按钮，且仅在 `reviewStatus === 'rejected'` 时出现"重新提交"按钮（`POST /api/episodes/:id/resubmit`）。单集管理表单的「显示序号」字段（`episodeLabel`）改为**必填并自动预填「第N集」**（`formatEpisodeLabel(n)`，空提交被 `episodeLabelRequired` 拦截），编辑读取回退链 `episodeLabelCustom ?? episodeLabel ?? formatEpisodeLabel(episodeNumber)`；单集「标题」同样是提交前手动校验的必填项——`Form.Item` 的 `required` 只渲染星号、没有 `rules`，空标题会被 `titleRequired` 在后端 400 之前拦下。创作者的**单集播放链接是角色门禁**：表单对 creator 不渲染链接编辑器（只显示"链接由管理员审核后设置，如需修改联系管理员"提示，`linksAdminOnly`），提交时直接从请求体剔除 `platformLinks`——后端对创作者提交链接返回 403 EPS0039（链接由管理员审核设置，见 backend ADR-022）；省略字段在 `$set` 语义下保持原值，因此编辑既有带链接的单集时，表单预填的旧链接也不会被回传。单集列表新增**排序序号列**（按当前数组顺序渲染 `index + 1`，与 `episodeLabel` 的显示序号解耦），排序有两条入口、共用同一段保存逻辑：桌面是**拖拽**（`handleSingleDrop` 用 `dataTransfer` 里的 id 定位源行与目标行），窄屏（`useMediaQuery('(max-width: 768px)')` 命中）时在每张卡片操作列渲染「上移 / 下移」按钮（`moveSingleEpisode(id, ±1)`，首行禁用上移、末行禁用下移），两者都先在前端数组内 splice 重排、再交给 `persistSingleEpisodeOrder` 重排 `episodeNumber` 并按并发 5 批量保存（只提交有变化的行，携带未改动的 `episodeLabel`，因此自定义显示序号不随排序漂移）；列表下方的提示文案也随之切换 `adminEpisodes.mobileReorderHint` / `reorderHint`。剧集标签输入支持中英文逗号混排（`split(/[,，]/)` 后逐项 trim 去空）。删除操作本身是软删除——记录进入回收站，由 `AdminEpisodeTrash` 承接恢复或彻底清除。
 
 ### 站点外观与内容
 
@@ -282,7 +284,7 @@ flowchart TD
 
 - **传输层：`adminApi`**。`src/utils/adminApi.js` 只是 `axios` 的五个方法别名，刻意不加任何 `Authorization` 头——认证完全依赖 httpOnly cookie。因此所有后台请求都会经过 `src/utils/axiosConfig.js` 的全局拦截器：请求侧为写操作挂 `X-XSRF-TOKEN`；响应侧遇到 `401` 先尝试 `/api/auth/refresh` 再重试，最终失败时因为路径以 `/admin` 开头会**整页跳转** `/login`；遇到 `419` 走同一套刷新逻辑；遇到 `403` 且带 `forceEmailChange` 则触发强制改邮箱流程。对后台的直接后果是：任何一次权限失效都会导致整页卸载重载，页面上未提交的编辑内容随之丢失。
 - **列表与数据层**：15 个列表/CRUD 页走 Refine（`useTable`/`useList`/`useCreate`/`useUpdate`/`useDelete`/`useCustomMutation`），表格用 Arco `Table`（**必须用 `columns` props 传列，`<Table.Column>` children API 在当前版本渲染为空**），分页条用 Arco `Pagination` 且渲染条件按 `result.total > 0`（按当前页数据判空会让空页的分页条消失、把用户卡死）。分页模式：client（`AdminUsers`、`AdminFriendLinks`、`AdminEpisodes` creator 视图——provider 返回全量、refine 内部切片，**dataProvider 不得再切片，否则双重分页第 2 页起为空**）与 server（`episodes`/`episode-trash`/`review-*`/`reports`/`feedback`/`audit-logs`）并存；fetchAll 类资源（`admin-users`/`my-episodes`/`review-all-full`）按 `limit=200` 循环依赖 `totalPages`。其余 8 个手写页保持 `adminApi` + 原生按钮组。
-- **窄屏列表：`AdminResponsiveTable`**。它不是新表格，而是 Arco `Table` 的响应式包装：桌面直接透传 `columns`/`data`/`rowKey`/`expandedRowRender` 等全部 props，移动端（`useMediaQuery('(max-width: 768px)')`）把每行渲染成一张卡片——第一个数据列当卡片标题、最后一列当操作行、其余列变成「标签 / 值」对，空值显示 `-`。列可用 `mobile: 'title' | 'actions' | 'hidden'` 覆盖默认分派，`mobileActions={false}` 可关掉「末列即操作行」的推断；加载态是一个居中的 `<Spin>`，空态优先用调用方传入的 `noDataElement`。当前 **7 个页面**用了它：`AdminEpisodes`、`AdminUsers`、`AdminCategories`、`AdminReview`、`AdminEpisodeTrash`、`AdminAuditLogs`、`AdminFriendLinks`；样式在 `src/styles/admin.css` 的 `.admin-mobile-card*` 一组，断点 768px 在 JS 常量与 CSS `@media` 两处各写一遍，改一处不会带动另一处。其余后台页仍在用裸 `Table`，所以后台的移动端体验并不统一——新增列表页应直接用 `AdminResponsiveTable`。
+- **窄屏列表：`AdminResponsiveTable`**。它不是新表格，而是 Arco `Table` 的响应式包装：桌面直接透传 `columns`/`data`/`rowKey`/`expandedRowRender` 等全部 props，移动端（`useMediaQuery('(max-width: 768px)')`）把每行渲染成一张卡片——第一个数据列当卡片标题、最后一列当操作行、其余列变成「标签 / 值」对，空值显示 `-`。列可用 `mobile: 'title' | 'actions' | 'hidden'` 覆盖默认分派，`mobileActions={false}` 可关掉「末列即操作行」的推断；加载态是一个居中的 `<Spin>`，空态优先用调用方传入的 `noDataElement`。当前 **7 个页面**用了它：`AdminEpisodes`、`AdminUsers`、`AdminCategories`、`AdminReview`、`AdminEpisodeTrash`、`AdminAuditLogs`、`AdminFriendLinks`；样式在 `src/styles/admin.css` 的 `.admin-mobile-card*` 一组，断点 768px 在 JS 常量与 CSS `@media` 两处各写一遍，改一处不会带动另一处。其余后台页仍在用裸 `Table`，所以后台的移动端体验并不统一——新增列表页应直接用 `AdminResponsiveTable`。**移动端专属操作**的现成范例是 `AdminEpisodes` 单集卡片上的「上移 / 下移」（`isMobile &&` 条件渲染在操作列里），因为 HTML5 拖拽在触摸设备上不可用，这类交互必须另给按钮而不是指望 `onDrop`。
 - **页面头部**。规范是项目自有 `admin.css` 的 `.admin-page-header`（左 `.admin-page-title`/`.admin-page-desc`、右 `.admin-page-actions`）骨架，覆盖全部后台页面：标题不带 emoji、配色走 CSS 变量。新后台页直接沿用该骨架，不要再手写 flex + `<h2>` 头部。
 - **内容编辑表单**。剧集新增/编辑与管理员新增账号是整页表单；迁移后的分类、轮播图、友链、创作者主页等用 Arco `Modal` + Arco `Form`（layout vertical，提交走 refine mutations）。两种形态并存：重表单（多字段+上传+裁剪）用整页，轻表单用 Modal。
 - **搜索**：列表页用后台专用的 `AdminSearchInput`（`AdminEpisodes`、`AdminUsers`），它在本地 `data` 上按 `searchKey` 过滤并给出最多 8 条候选，支持上下键与回车选中；公开站的 `SearchInput` 与它完全独立，两者不要混用。空列表用 `EmptyState`（可带插画变体与行动按钮）。

@@ -30,10 +30,10 @@ sources:
     resource: repo://src/hooks/useEpisodes.js
   - id: openwiki-source-56ece19ff58ff888bdcfad24
     resource: repo://src/utils/refineDataProvider.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-02T06:01:58.390Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-02T06:01:58.390Z
 ---
 
 # 剧集创作、审核与版本流转
@@ -151,10 +151,12 @@ stateDiagram-v2
 | 新增单集 | `POST /api/episodes/:id/episodes` | 是 | 同上 |
 | 编辑单集 | `PUT /api/episodes/single/:id` | 是 | 同上 |
 | 删除单集 | `DELETE /api/episodes/single/:id` | **否** | 只 `window.confirm` |
-| 拖拽排序 | 批量 `PUT /api/episodes/single/:id` | **否** | 只传 `episodeNumber` 与 `episodeLabel` |
+| 单集排序（拖拽 / 上移下移） | 批量 `PUT /api/episodes/single/:id` | **否** | 只传 `episodeNumber` 与 `episodeLabel` |
 | 删除剧集 / 重新提交审核 | `DELETE /api/episodes/:id`、`POST .../resubmit` | **否** | 走 Refine / `useCustomMutation` |
 
-源码注释给出的依据是「编辑页的更新与单集增改会触发追更邮件广播，后端要求过验证码」。这解释了两件必须知道的事：一是**新建剧集不过校验**（此时还没有订阅者，没有广播），二是**拖拽排序与删除单集不过校验**——它们要么只改序号、要么不改内容。反过来说，如果后端把校验扩到这些端点，前端会以「重排整批失败并 `reorderFailed`」的形式暴露，因为那批 `PUT` 里根本没有 `altcha` 字段。后端错误码与端点清单见[后端接口地图](../integrations/backend-api-map.md)与[领域模型](../concepts/domain-model.md)。
+源码注释给出的依据是「编辑页的更新与单集增改会触发追更邮件广播，后端要求过验证码」。这解释了两件必须知道的事：一是**新建剧集不过校验**（此时还没有订阅者，没有广播），二是**单集排序与删除单集不过校验**——它们要么只改序号、要么不改内容。反过来说，如果后端把校验扩到这些端点，前端会以「重排整批失败并 `reorderFailed`」的形式暴露，因为那批 `PUT` 里根本没有 `altcha` 字段。
+
+排序本身有两条前端入口、共用同一段保存逻辑（`persistSingleEpisodeOrder`）：桌面是 HTML5 拖拽（`handleSingleDrop` 从 `dataTransfer` 取 id，并配 `dragOverId` 画落点），窄屏（`useMediaQuery('(max-width: 768px)')`）时拖拽在触摸设备上不可用，于是每张卡片操作列多出「上移 / 下移」两个 `type="text"` 按钮（`moveSingleEpisode(id, ±1)`，首行禁上移、末行禁下移），列表下方提示也在 `adminEpisodes.reorderHint` 与 `mobileReorderHint` 之间切换。两条路径做的事完全一样：先在本地数组 splice，再按并发 5 批量提交。后端错误码与端点清单见[后端接口地图](../integrations/backend-api-map.md)与[领域模型](../concepts/domain-model.md)。
 
 ## 审核：AdminReview 的三个页签
 
@@ -261,7 +263,7 @@ sequenceDiagram
 | 现象 | 位置 | 影响 |
 | --- | --- | --- |
 | creator 全量拉取有上限 | `AdminEpisodes`（my-episodes fetchAll） | creator 视图按 `limit=200` 循环最多 100 页 ≈ 2 万条，超出部分静默缺失；admin 视图为 server 分页不受影响 |
-| Altcha 覆盖不对称 | `AdminEpisodes` | 只有编辑剧集与单集增改带 `altcha`；新建剧集、删除剧集/单集、拖拽重排都不带。后端一旦扩面，这些路径会以 400 或整批 `reorderFailed` 暴露 |
+| Altcha 覆盖不对称 | `AdminEpisodes` | 只有编辑剧集与单集增改带 `altcha`；新建剧集、删除剧集/单集、单集重排（拖拽与上移下移都算）都不带。后端一旦扩面，这些路径会以 400 或整批 `reorderFailed` 暴露 |
 | 封面无客户端校验 | `AdminEpisodes` → `ImageUploader` | 原先的 5MB + 白名单校验已随页内 `handleFileUpload` 删除，大文件/错类型只能等后端拒绝 |
 | `reviewNote` 为页面级共享状态 | `AdminReview` 待审核表格 | 一行输入的备注会作用于之后点击的任意一行 |
 | "所有剧集"页签没有备注输入框 | `AdminReview` | 在该页签点"拒绝"必被 `rejectReasonRequired` 拦下 |

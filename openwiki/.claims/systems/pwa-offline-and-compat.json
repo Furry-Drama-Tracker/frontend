@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:67cd50bd086c7f09c40504f020effbb2ebca292c717aee94e50faea0c32d1750",
+  "pageVersion": "sha256:16d12090d7eb5b0f41aeb5ad0a2691ff3b98a24e8501c7612c55d3eca25c448e",
   "claims": [
     {
       "id": "claim_df439e2cd4164d62ae99b68b617731ce",
       "statement": "Service Worker 注册只在 `'serviceWorker' in navigator` 时发生：src/main.jsx 在模块顶层动态 import('virtual:pwa-register') 并调用 registerSW({ onOfflineReady })，其中 onOfflineReady 只写一条 console 日志、没有任何 UI；vite.config.js 的 devOptions.enabled 为 false，因此 vite dev 下既没有 SW 也没有 manifest 注入。",
       "evidence": [
         {
-          "resource": "repo://src/main.jsx#L14-L23",
+          "resource": "repo://src/main.jsx#L20-L29",
           "version": "repo-lines-v1:sha256:bbc14f02291d72df6fb7ee36693dbff7bca2c12a162d6ee470a4e6496ec03356:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5N2MzYzY5MWM4ZTgzODY5MjFiZjVlY2U5ZmMwYWE1MWE2MzUzZTBjYTY1MWY5MWViZmQyMGJlZWFjZGZjZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkNjRiZDY3MzExZGI4MjQzYjMxZWY1NDkwNTMzNDQ4NTAyNzUzMjIyMTRlZDhiODkzZjJiNmM4YzIxMjA0N2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiMTNmYTNiN2Q3MmQ0NDk3ZmRmNTAzMmYxOGFlNTQzNGNlOGMyMDlkNzY1YTJjMzIwNGUwYTEzNDE2MWI2MDEifQ"
         },
         {
@@ -21,7 +21,7 @@
       "statement": "vite.config.js 使用 registerType: 'autoUpdate'，而 registerSW 调用既没传 onNeedReload 也没传 immediate：插件在 autoUpdate 模式下生成的注册代码会在 SW activated 且 isUpdate/isExternal 为真时直接整页 reload，注册本身推迟到 window load 之后，因此项目里不存在“有新版本请点更新”的交互。",
       "evidence": [
         {
-          "resource": "repo://src/main.jsx#L14-L23",
+          "resource": "repo://src/main.jsx#L20-L29",
           "version": "repo-lines-v1:sha256:bbc14f02291d72df6fb7ee36693dbff7bca2c12a162d6ee470a4e6496ec03356:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5N2MzYzY5MWM4ZTgzODY5MjFiZjVlY2U5ZmMwYWE1MWE2MzUzZTBjYTY1MWY5MWViZmQyMGJlZWFjZGZjZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkNjRiZDY3MzExZGI4MjQzYjMxZWY1NDkwNTMzNDQ4NTAyNzUzMjIyMTRlZDhiODkzZjJiNmM4YzIxMjA0N2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiMTNmYTNiN2Q3MmQ0NDk3ZmRmNTAzMmYxOGFlNTQzNGNlOGMyMDlkNzY1YTJjMzIwNGUwYTEzNDE2MWI2MDEifQ"
         },
         {
@@ -115,7 +115,7 @@
       "statement": "src/main.jsx 在模块顶层就把 beforeinstallprompt 事件 preventDefault 后存进 window.__pwaDeferredPrompt、置 window.__pwaPromptFired，并派发自定义事件 pwa-install-available，目的是不让 React 挂载前触发的事件丢失；InstallPrompt 与 NavBar 都从这个全局变量或该事件取安装入口。",
       "evidence": [
         {
-          "resource": "repo://src/main.jsx#L24-L34",
+          "resource": "repo://src/main.jsx#L30-L40",
           "version": "repo-lines-v1:sha256:c25d4c5bb73bf0c905fc1dc6ddbae19b0ea9755030bc5b60d30f42fa2305ec7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYzJiZmEwZDIyN2NiYWEzYmI2OGE5MDg5NmY0YWEzMWNkMzhjMzZjMmY5ODUwYTkyNzM5MGU0ODEzZDFlNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMGYyZDNhM2FhZGEyNzU4NjQ1NzhkMGE0MzkxNTYzOGQ1NDNmZWNhMmM5NDg1OGRiOTQxMjExZTg2Y2VmMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyMjAwMzgyNmFiM2I3NDllMzZiMjg2YzNhYzEwNTE0OTlkN2JiZDJjNzQwY2Y5ZjNhZTA1YmY3YjE5MzkxYzAifQ"
         }
       ]
@@ -323,7 +323,7 @@
       "statement": "matchMedia 在仓库里有三种写法：useMediaQuery 用 useState 初值直读 + effect 订阅，清理时优先 removeEventListener 并回退 addListener（兼容 Safari 14 以下的 MediaQueryList 旧 API）；ThemeContext.getSystemTheme 是一次性读取；ThemeContext 的 themeMode==='system' effect 只调了 removeEventListener、没有 addListener 回退，所以 Safari 13 上跟随系统主题只在首屏生效。AdminLayout/BannerCarousel/EpisodeDetail/NavBar 四处直接调用 window.matchMedia 且无 typeof 守卫——真实浏览器都有该 API，但 jsdom 等环境会抛错。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminLayout.jsx#L123-L123",
+          "resource": "repo://src/components/AdminLayout.jsx#L124-L124",
           "version": "repo-lines-v1:sha256:6d85f8b5fdae8ac0671a8a7a50bca91268735dc23a2c97ad9351e6eba3b6bf4e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQ4NWY4YjVmZGFlOGFjMDY3MWE4YTdhNTBiY2E5MTI2ODczNWRjMjNhMmM5N2FkOTM1MWU2ZWJhM2I2YmY0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQ4NWY4YjVmZGFlOGFjMDY3MWE4YTdhNTBiY2E5MTI2ODczNWRjMjNhMmM5N2FkOTM1MWU2ZWJhM2I2YmY0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDAxY2VlMWY1YzM2ZTllNThiMDNhMGUyZjkwMWEyMDM0NzVjZmM2NTVlMmQzMDAzNGI4MmJjN2NlMzY4Yjc0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmIyYjFjNDE4OGIzODI4ZGY3ODAwZWJiZGVhNmMyZWU3ZGUyZjUwZDEyYWQ3MDZiMDNjOWQ2OWZkNjA1NTZmMiJ9"
         },
         {
@@ -357,10 +357,24 @@
           "version": "repo-lines-v1:sha256:074b6a6b944cb8770934a17a5dca400d8bb6cca1a7c1fb43c1ca69fbeb7895dd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0NDQ3MmQxOWFlYzAxZjE2ZjE1Y2NkNmI3N2I1ZDBhYjJiMDFjNzZhNmQ5MmQwNDhhZDFhYzJmMGI4M2FjYzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5MDRmODIyNDBlNTg3ZWZjNGQyYTAxYjQ3ZmJhOTA5ZmU0OWMzZWJkODhjMmU1MDQzZTg5OWY5YjRiMTEzODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5NGQ1ODdhNzg4ZDQwZjkzZDU4NWZkZGE2MmFjNmVhMDg4OTE3ZWM2YjY4ZmM5M2IzNWU1MmJhMGJkOWIwZWUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_27b71d45ff31417bb12a01102b9b076b",
+      "statement": "Altcha 的 Argon2id 求解器是独立 worker：main.jsx 用 altcha/workers/argon2id?worker 导入（Vite worker 插件打包为单独 chunk），再 globalThis.$altcha.algorithms.set('Argon2id', …) 注册；它走 hash-wasm 的 WASM实现、不依赖 crypto.subtle，因此非 HTTPS 上下文与老设备也能求解，而 workbox 的 globPatterns 包含 **/*.js 会把该 worker chunk 一并预缓存。",
+      "evidence": [
+        {
+          "resource": "repo://src/main.jsx#L13-L18",
+          "version": "repo-lines-v1:sha256:6707000b29151513e80d7133defcd362d2f0ee36e105d19be863bcd10d2c0fa9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQ0NDViN2NhOWY3M2FkZTBjNTAxMGVkNzIwYzk5NjA2YzQ5NmY3NDM1ZGNjY2IwMzE1NWJiMDVjMTRhNTFkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBhM2Q1NDQ4ODdmYzRiODdlNGE3OGZmYjExMTE0ZTUxODU2YjlhNjJlYTdmZTQyMTJiZGIzZjg5YWU4ZjdjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmE5MTg5MWNiNjUzYmMwZTRiZjlmYmQzM2RkMGFjYmE2ODNhZGViNGY1NmVhMDQzMjg3MGU2YjkwMzE2ZDYzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGIwY2VkNDgwZWYwMjZkNTVjMjNkY2RkNmZmNGUyYjA5NTgyNGI5N2IzN2VkMmE1Mjg1YjJhOWUwNWMzMWJhYiJ9"
+        },
+        {
+          "resource": "repo://vite.config.js#L76-L82",
+          "version": "repo-lines-v1:sha256:e2e7a9cc54383f8d4b1d0833b65515b6a1b311a312588bf4b7fdb94181b3dce4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmExNGU4NWRiOWIzYTRhOTRlMTEwZTEzNDY5OWQ4Y2U0ODcxZWQ1NDJkYjBhYzZmZjY3ZmY4OWNlZjg2MzkzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTcwN2I2OGRlOWEzOWY3MzMxMGZmN2I4MGQ2OWJjNzBhZjM5NzY2NTIwMDEzMjVkOTQyN2MwM2UwMzYwMDUzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTVhNTFmYjc4OWQwYjAyYWY2OWY0ODMyMTA2YzA2M2M1NDRmNGQ5NWIyMTIyMjExMGU2NDZjNWQ0YTk3ZjJjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzJhNzgzODIxNjhlY2RlNDUxYWM4ODhiMmQxOGFkOGNkZjljNGYwYjA2MGU1ZDUzNDBjNThiYzE1ZGQ2ODhmOCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:21.346Z"
+    "at": "2026-12-02T06:01:58.390Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0e70fc4f1d318e08f07e3310c3d37a6c0804e205bd3b78850aa82bd23035c933",
+  "pageVersion": "sha256:25f2f8b84e36512aaeb6e9f25afa34a31d5e647610b4f2e2a78f4b1de868dbc1",
   "claims": [
     {
       "id": "claim_ea591384b9934882af66446d37af0156",
@@ -204,15 +204,15 @@
     },
     {
       "id": "claim_7ee9f431f4b04c12b73c15adab5f8df6",
-      "statement": "后台浅色画布与前台主题变量的隔离自 admin-kit 删除后由 body.admin-light 类承担：AdminLayout 挂载时加类、卸载时移除，Arco 组件样式与 src/styles/admin.css（独立 token）只影响后台子树，后台固定浅色、不随用户 theme/accent_color 变化，前台主题变量也不会泄漏进后台。",
+      "statement": "后台浅色画布与前台主题变量的隔离自 admin-kit 删除后由 body.admin-light 类承担：AdminLayout 的 useLayoutEffect 挂载时加类并把 body 底部内边距置 0、卸载时移除并恢复，Arco 组件的 19 条按需 CSS 与 src/styles/admin.css（独立 token）只影响后台子树，后台固定浅色、不随用户 theme/accent_color 变化，前台主题变量也不会泄漏进后台。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminLayout.jsx#L147-L156",
+          "resource": "repo://src/components/AdminLayout.jsx#L148-L157",
           "version": "repo-lines-v1:sha256:4444b6348e6a72695807f9ba22c84643cef62aa0f9adf11fe8898e32493ceef5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNjhhYzk1Y2JhYjc2YzBlNmVlODk3NzMwNGZjMzZmZjg4Y2ZjZWYyN2QxOWQ0OWU5ZDc5ZjQ1ZjAzZjEzMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkYzUyZjA4YjM5YjA4YjAxYzhkMzA4YmY4ODBiMGJlZjAyZmQxZGZjYzlkOWFhOTNhNGQxYjVmNGQ1OGI2Y2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhYTdlMzk1OWE4ZmY5M2U2MGUyYzlhODU3YzFhNTA3ZjA2MDE3MzMxOTk2MzhiODliOGM1NThlY2Y5MWIwMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyMDIxOGM2ZjM1ZmFhM2VjMzBmZGU4OTlhZjczOWY1MmFjZDMxNmJkMmU3YjI3OTQzNzIwZjkyMzA0MjZjNDIifQ"
         },
         {
-          "resource": "repo://src/components/AdminLayout.jsx#L18-L36",
-          "version": "repo-lines-v1:sha256:377fe4f09ded41fae8c59072e6c4a8a82fede5fd874d8b38905715768673a269:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4ODk0MWVlYWRkYTE5ZWMzZDVhN2YzZjU0YTE3MmZjMGViOTk0MmY1MWJhMTcwMThiMmNjNzU0ZjhjMjc2NTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNmE4M2UzMzdmYmNlN2I2YjVkNmExZjliOTk2NzQ3OWVhZDhiNGRkMDhmMWI3OGY1OGQ3Y2JiNThlMTc0MTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzZGQ5OWNiODU3MDk1NzZkMjFiNDRhMGRjMDNiNDU1MDE0MzdiZTdmOGE5MTM4OTRiZTc4NDgzOGQyNDE1NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlYjhlMjg4MGJlZjQ0M2IxOGM2NjM2MDI2Y2E2NTYzODVhN2E3NWQ1YTFhMDdhMTFkNmE1YjlhNTQwOTExMWIifQ"
+          "resource": "repo://src/components/AdminLayout.jsx#L18-L37",
+          "version": "repo-lines-v1:sha256:1ec1e5055d99b69f8c4a1be1e143eb7be32b3fce3a5edbad07ec8287b975fe42:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4ODk0MWVlYWRkYTE5ZWMzZDVhN2YzZjU0YTE3MmZjMGViOTk0MmY1MWJhMTcwMThiMmNjNzU0ZjhjMjc2NTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNmE4M2UzMzdmYmNlN2I2YjVkNmExZjliOTk2NzQ3OWVhZDhiNGRkMDhmMWI3OGY1OGQ3Y2JiNThlMTc0MTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzZGQ5OWNiODU3MDk1NzZkMjFiNDRhMGRjMDNiNDU1MDE0MzdiZTdmOGE5MTM4OTRiZTc4NDgzOGQyNDE1NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlYjhlMjg4MGJlZjQ0M2IxOGM2NjM2MDI2Y2E2NTYzODVhN2E3NWQ1YTFhMDdhMTFkNmE1YjlhNTQwOTExMWIifQ"
         },
         {
           "resource": "repo://src/styles/admin.css#L1-L12",
@@ -279,6 +279,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:21.346Z"
+    "at": "2026-12-02T06:01:58.390Z"
   }
 }

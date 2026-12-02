@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1849fac0544726c26686c24b4c396b966fefee688533ffa76dd1edc217591f0c",
+  "pageVersion": "sha256:98e56e9834f69a2370e8cc8196e7fb4840bf80ee2e9dac01e32ae97be97f6fb2",
   "claims": [
     {
       "id": "claim_f6eb76f3380f478e82c29996bd0fe3eb",
@@ -253,10 +253,42 @@
           "version": "repo-lines-v1:sha256:b2483b3c0a5afcf0fb61aaedbeeaa5199d08d57c2dbc932ef175ee73985bd4b1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5ZmIxMDU3NzFjYzJkYjJkYzJiYTRmMTlmYWFmZGVmZmQxOGZjNThiYWY3NjcyMjI0M2Y3MTk0MWQzY2U0MzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExYzViZTE0MzczODI1ODNhYzAwMDM3ZTkzYzQ4Y2JiZDBmMWI3MjJiNmVmMjBiYzFiYTI2MDA0OTllNWFjMGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3MWQ4NDJjYWFlNGIzZDZlOWQxN2ZiYjU1ZDI4YjNlNDFmZWQwODJiNzMyYmIzZmUxMDczYTE1N2U4MGZiNjkifQ"
         }
       ]
+    },
+    {
+      "id": "claim_1d8ad7c1fa3349ada95ba4a79c1f5d3c",
+      "statement": "Node 版本要求两边已对齐为 >= 20.19：README 第 48 行写 Node.js >= 20.19（引 package.json 的 engines），package.json 的 engines.node 也是 >=20.19（Vite 8 要求）；仓库仍无 test 脚本与测试运行器。",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L48-L48",
+          "version": "repo-lines-v1:sha256:21a63b0916bfb7e600dfd104250a7578a8ea9a8fbdfe71e1320452476bd3a78e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjFhNjNiMDkxNmJmYjdlNjAwZGZkMTA0MjUwYTc1NzhhOGVhOWE4ZmJkZmU3MWUxMzIwNDUyNDc2YmQzYTc4ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjFhNjNiMDkxNmJmYjdlNjAwZGZkMTA0MjUwYTc1NzhhOGVhOWE4ZmJkZmU3MWUxMzIwNDUyNDc2YmQzYTc4ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjVmNzcyMzlhZjM5YTQyNTQxNWU0YzQxYmFjMGFmMWM5MTNkODFjYTE5MjI0Njk4M2ZlNTQ0MTQ5NWNkZTQxOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2Q3MWJjMGI1YjBmMDFkYThjYWVlNWRkMWE0Nzk4YzZlYWZlYjM0ZWZkNDhkMGNhNWFkNTZjMWI1Zjk1ZmYzMCJ9"
+        },
+        {
+          "resource": "repo://package.json#L7-L8",
+          "version": "repo-lines-v1:sha256:810e16cab1909abf05c7de0d18b07568e905dc6ff2f76682a528feb4e87af64c:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY2MDE1NTQxMjJlZmU4NTVkNTZlMTBjYzliYWYyMDMxY2EzZjRhYjExY2RiYTIyZjFlYmM1ZDM5YTc1NTgyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzFmOTExNjA4N2ExY2Q3N2I5MDBjNjdiODFlMjE5MmQxZGI5ODhiMDA2NGExNDk3ZTliMzZhZDBlOWFhNGFhZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzUyMDMzNGJlN2IxYjUyMmU5YzNjNzU0N2Y4OWZkMDk0ZjE1MTAxNjMwOWY3NDk0YTdkYmMzNjg2MzIwMmJmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzEwMGNhM2U1OGNhODY1MzlhMjcxMmZiODU0NGUyNTc5NGE0NWFlOGVhYzM5ODNlYjhlNDY5M2FjMzliNjQ5OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5989a48f3474cb58993564335d8ee38",
+      "statement": "本轮入口页收敛的六条变化：QQ 登录、ALTCHA 浮动气泡与 cupcake 容器主题、ALTCHA 挑战改 Argon2id（main.jsx 注册 hash-wasm worker，与后端 ADR-026 配套且需先发前端）、错误信封与可复制 api-error 浮层、后台 ≤768px 卡片表格、后台顶栏品牌改 Link 与窄屏更多下拉加单集触屏上移下移。",
+      "evidence": [
+        {
+          "resource": "repo://src/components/AdminEpisodes.jsx#L1063-L1083",
+          "version": "repo-lines-v1:sha256:3a06fc3d248e8d890beffea7e88a39ece52d4c6ff65b23e7289a1a03fb84d018:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMGNkNTllNjFjZjNlOTlmOGEyNTA3YTE4ZjBiMTIzOGIwYTM4Yjk5ZDgzNDY0MmRjNjIyNDUxN2IwN2RkOTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZWJmNzA5NDYwOWZhNDljMTE0Y2RmZjg1YjYwNGVlZDk4ZWE4MGUyZGRjOGQ4OTQ2OGI1YjdmMWNhNjVhNGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjMjQ5NzliODJiMWU5NmZmMGQyMDEyNmYyMmJlMTQxMWNiMGEzNzE1OWNmZWE3ZGNiMDlhMjQ1YjMwOTVmMWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkOTQyZTJhOWJiZjQzMmYyNTM1YzQxOWViZTdjODMxOGNmYWIwYzQwZTVkMDM1MzM5ZTI2MzE3MzNlMzMzMGMifQ"
+        },
+        {
+          "resource": "repo://src/locales/zh.js#L1255-L1257",
+          "version": "repo-lines-v1:sha256:366899650b43cae62e5cf09f0cc28f6533b06c16a8fcc36057e88f84ee721c51:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQ2MzI5MGQ3MWFmMmM5YTg0NTFiNmM5MTI3NGMwYzJiODNjNWM0MjVkNTE1M2U5MGZkMmQzNTQ5YTVjYTgyNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjM1ZDVlODg1ODM5ODQyNDEzNjVkZThhYjkxZDM0ZDU2NjJlN2YwYjkwMWMxNzllMzU0ZGI5MGY1YmU1MDYyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDYwN2ZjZDRjMWQ0NzU2OTYxZjNjMjcwZDRmNGEyMWQ2OTZiMzlkMjg0ZGQwMmU3NDhlMmIxNTIyZjU1ZWIzYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzMwOWZhMjM2N2RiMTE3ZGVmYjg2MjYxZjViOWEyOTk4MWU0OGMzMmNmNTA2MmY4NjM0NDI0ZDNhMzMxZjEwMCJ9"
+        },
+        {
+          "resource": "repo://src/main.jsx#L13-L18",
+          "version": "repo-lines-v1:sha256:6707000b29151513e80d7133defcd362d2f0ee36e105d19be863bcd10d2c0fa9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQ0NDViN2NhOWY3M2FkZTBjNTAxMGVkNzIwYzk5NjA2YzQ5NmY3NDM1ZGNjY2IwMzE1NWJiMDVjMTRhNTFkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBhM2Q1NDQ4ODdmYzRiODdlNGE3OGZmYjExMTE0ZTUxODU2YjlhNjJlYTdmZTQyMTJiZGIzZjg5YWU4ZjdjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmE5MTg5MWNiNjUzYmMwZTRiZjlmYmQzM2RkMGFjYmE2ODNhZGViNGY1NmVhMDQzMjg3MGU2YjkwMzE2ZDYzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGIwY2VkNDgwZWYwMjZkNTVjMjNkY2RkNmZmNGUyYjA5NTgyNGI5N2IzN2VkMmE1Mjg1YjJhOWUwNWMzMWJhYiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:21.346Z"
+    "at": "2026-12-02T06:01:58.390Z"
   }
 }

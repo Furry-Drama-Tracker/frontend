@@ -14,6 +14,8 @@ sources:
     resource: repo://src/App.jsx
   - id: openwiki-source-5c3dc65a0d96e5c28f808ee1
     resource: repo://src/components/AdminAuditLogs.jsx
+  - id: openwiki-source-602012ce5f31c1a198602c86
+    resource: repo://src/components/AdminEpisodes.jsx
   - id: openwiki-source-ded5eacfdbb89c136cf4740d
     resource: repo://src/components/AdminErrorBoundary.jsx
   - id: openwiki-source-4fe1d4794a529775b2f37ec1
@@ -36,10 +38,10 @@ sources:
     resource: repo://src/utils/axiosConfig.js
   - id: openwiki-source-a40ec8eba1327ab0c96f271f
     resource: repo://src/utils/translationCache.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-02T06:01:58.390Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-02T06:01:58.390Z
 ---
 
 # 界面国际化与运行时内容翻译
@@ -75,7 +77,7 @@ flowchart TD
 
 `I18nContext.jsx` 只认识两种语言：`translations = { zh, en }`，配 `SUPPORTED_LANGUAGES`（供语言选择器渲染）与 `LOCALE_MAP`（`zh → zh-CN`、`en → en-US`）。Provider 暴露 `{ lang, t, switchLang, supportedLanguages, locale }`。`locale` 是给 `Intl` 用的完整标签，后台表格里的 `new Date(x).toLocaleString(locale)` 全靠它，改动 `LOCALE_MAP` 会同时影响时间格式与 `<html lang>`。
 
-**硬约束**：新增 UI 文案必须同时写进 `src/locales/zh.js` 与 `src/locales/en.js`（`AGENTS.md:40` 的项目约定，另在后台页面约定处重复了一次）。这条**只靠约定**——没有构建期校验、没有测试期望、也没有 lint 规则；两份文件当前同为 2129 行、键序严格对应，是人工保持的结果而不是机制保证。真正兜底的只有下面的回退语义。
+**硬约束**：新增 UI 文案必须同时写进 `src/locales/zh.js` 与 `src/locales/en.js`（`AGENTS.md:40` 的项目约定，另在后台页面约定处重复了一次）。这条**只靠约定**——没有构建期校验、没有测试期望、也没有 lint 规则；两份文件当前同为 2132 行、键序严格对应，是人工保持的结果而不是机制保证。真正兜底的只有下面的回退语义。
 
 ### `t()` 的解析、插值与回退
 
@@ -92,7 +94,7 @@ flowchart TD
 - **英文缺键的表现是「显示中文」，不是显示 key**——因为 zh 是回退语言。这类漏配静默无害，只能靠人工审 en 文案或对比两份文件发现。
 - **只有 zh 也缺时才看到裸 key**（例如页面上出现 `settings.someNewLabel`）。这是定位漏配最强的信号，看到就说明 `t()` 的 key 与两份字典都不匹配（常见于重命名 key 后忘了改调用点）。
 
-`zh.js` 与 `en.js` 是同一套命名空间（`common.*`、`nav.*`、`notification.*`、`browserCompat.*`、`sitePage.*`、`settings.*`、`pageTitle.*`、`adminXxx.*` 等）的平行结构，`en.js` 行数与 `zh.js` 仅差几行，出现新命名空间时两份都要建。带插值的典型用法是通知文案：`t('notification.newEpisode', { title, ep })`、`t('notification.feedbackReply', { reply })`。近期新增的键包括：`notification.newEpisodeCustom` / `newEpisodePreviewCustom` / `previewVideoUpdateCustom` / `previewInfoUpdateCustom`（通知携带自定义集号 `metadata.episodeLabel` 时的变体模板）、`timeline.newEpisodeCustom`、以及 `singleEpisode.*` 与 `adminEpisodes.*` 下的 `episodeLabel` / `episodeLabelHint` / `episodeLabelPlaceholder`（「显示序号」表单三件套）；同时 `adminAnalytics.title`、`adminReports.title` 的 emoji 已从两份字典中移除（后台标题统一交给 PageHeader 骨架）。
+`zh.js` 与 `en.js` 是同一套命名空间（`common.*`、`nav.*`、`notification.*`、`browserCompat.*`、`sitePage.*`、`settings.*`、`pageTitle.*`、`adminXxx.*` 等）的平行结构，两份当前**同为 2132 行、同名键落在同一行号**，出现新命名空间时两份都要建。带插值的典型用法是通知文案：`t('notification.newEpisode', { title, ep })`、`t('notification.feedbackReply', { reply })`。近期新增的键包括：`notification.newEpisodeCustom` / `newEpisodePreviewCustom` / `previewVideoUpdateCustom` / `previewInfoUpdateCustom`（通知携带自定义集号 `metadata.episodeLabel` 时的变体模板）、`timeline.newEpisodeCustom`、以及 `singleEpisode.*` 与 `adminEpisodes.*` 下的 `episodeLabel` / `episodeLabelHint` / `episodeLabelPlaceholder`（「显示序号」表单三件套）与 `mobileReorderHint` / `moveUp` / `moveDown`（窄屏卡片排序按钮与提示，与桌面的 `reorderHint` 并列，两个键不能互相替代）；同时 `adminAnalytics.title`、`adminReports.title` 的 emoji 已从两份字典中移除（后台标题统一交给 PageHeader 骨架）。
 
 登录页那一波改动又加了七条：QQ 互联六个（`auth.qqLogin` / `qqSigningIn` / `qqLoginFailed` / `qqLoginCancelled` / `qqCallbackInvalid` / `qqStateMismatch`，`zh.js:233-238`）与 Altcha 的 `auth.captchaRequired`（`zh.js:240`）。**`captchaRequired` 暴露了这份字典的一条隐性规律：同一个语义按命名空间各存一份，没有共享 key**——`auth`、`feedback`、`report`、`adminEpisodes` 四处都有同名的 `captchaRequired`（`zh.js:240` / `573` / `638` / `1186`），文案一致但键互相独立，改提示语要四处一起改。另有一个易混项：`friendLink.captchaRequired`（`zh.js:666`，文案是「请输入验证码」）属于旧的图形验证码表单，语义与 Altcha 那四处不同，不要顺手合并。
 

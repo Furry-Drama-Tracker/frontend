@@ -46,10 +46,10 @@ sources:
     resource: repo://src/utils/polyfills.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-02T06:01:58.390Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-02T06:01:58.390Z
 ---
 
 # 构建、配置与部署
@@ -121,7 +121,7 @@ oxc: {
 
 `optimizeDeps.noDiscovery: true` 关掉了 Vite 的依赖扫描，只有 `include` 里列出的包会被预打包：`react`、`react-dom`、`react-dom/client`、`react/jsx-dev-runtime`、`react/jsx-runtime`、`react-router-dom`、`axios`、`qrcode`，以及后台迁移带入的 `@arco-design/web-react`（含 `es/_util/react-19-adapter`）、`@refinedev/core`、`@tanstack/react-query` 与其传递依赖 `react-is`、`dayjs`（含 `zh-cn`/`en` locale）、`b-validate`。这份名单是**显式 allowlist**，新增运行时依赖时必须同步加进去，否则首次请求会走按需优化路径（通常表现为开发期一次整页刷新）。
 
-白名单仍有漂移：`src/main.jsx` 直接 `import 'altcha'`（还有 `altcha/i18n/*` 与 `altcha/themes/cupcake.css`），图标迁移（ac3e6c8）引入的 `@fortawesome/*`、`@icons-pack/react-simple-icons`、`simple-icons` 也没有列入 `include`（原 `lucide-react` 已移除）。它们靠"按需发现"能跑，但这正是不该依赖的路径；新增运行时依赖时应同步更新这份显式名单。
+白名单仍有漂移：`src/main.jsx` 直接 `import 'altcha'`（还有 `altcha/i18n/*`、`altcha/themes/cupcake.css`，以及 `altcha/workers/argon2id?worker`），图标迁移（ac3e6c8）引入的 `@fortawesome/*`、`@icons-pack/react-simple-icons`、`simple-icons` 也没有列入 `include`（原 `lucide-react` 已移除）。它们靠"按需发现"能跑，但这正是不该依赖的路径；新增运行时依赖时应同步更新这份显式名单。`?worker` 后缀那一条要单独理解：它由 Vite 的 worker 插件处理、产出独立 chunk，不走 `optimizeDeps` 的预打包，所以在 `include` 里补 `altcha` 并不会改变 worker 的行为——但它同样不能因为"dev 能跑"就当作已覆盖。
 
 ### 开发服务器：代理与缓存头
 
@@ -142,11 +142,13 @@ server: {
 
 `build.target: 'es2019'` 是唯一的语法目标来源。`package.json` 里的 `browserslist`（`> 0.5%`、`last 2 versions`、`Firefox ESR`、`not dead`、`not ie 11`）**没有被任何工具消费**——仓库没有 babel、没有 PostCSS/autoprefixer 配置、Vite 也不读 browserslist，所以它目前只是文档性字段，改它不会有任何构建差异。运行时 API 的缺口由 `src/utils/polyfills.js`（ES2019/ES2020：`Object.fromEntries`、`Promise.allSettled`、`Array.prototype.flat/flatMap`、`String.prototype.matchAll`，目标 Safari 13+ / Chrome 80+ / Firefox 80+）在入口副作用里补齐；降低 `build.target` 而不补 polyfill 不会有帮助。
 
+`main.jsx` 里那条 `import Argon2idWorker from 'altcha/workers/argon2id?worker'` 会额外产出一个独立 worker chunk（`hash-wasm` 的 WASM 求解器），它不参与主 chunk 的体积预算，也不受 `build.target: 'es2019'` 的语法降级影响——worker 里跑的是 WASM。代价是发布产物多一个必须能独立加载的文件：如果部署方只同步主 chunk、漏掉 worker 文件，表现是校验位一直转圈或直接报算法不支持，而不是构建失败。
+
 ### 后台样式：Arco 组件 CSS + `src/styles/admin.css`（`src/admin-kit/` 已删除）
 
 后台视觉自 2026-11 起不再来自任何独立样式目录：旧的 `src/admin-kit/`（「源力」专有 token、scope-kit.cjs 生成器、`.yuanli-admin` 作用域）已**整体删除**，取而代之的是 MIT 许可的 Arco Design React 组件体系：
 
-- `AdminLayout.jsx` 顶部按需导入所用 Arco 组件的样式（`@arco-design/web-react/es/Layout/style/index.css`、`Menu`、`Table`、`Pagination`、`Modal`、`Form` 等）；因为 `AdminLayout` 是 `React.lazy` 的 chunk，这些样式只进入后台产物，不增加前台首屏体积。
+- `AdminLayout.jsx` 顶部按需导入所用 Arco 组件的样式（`@arco-design/web-react/es/Layout/style/index.css`、`Menu`、`Button`、`Dropdown`、`Card`、`Tag`、`Alert`、`Space`、`Tabs`、`Input`、`Select`、`Table`、`Pagination`、`Empty`、`Form`、`Checkbox`、`InputNumber`、`Popconfirm`、`Modal` 共十九条）；因为 `AdminLayout` 是 `React.lazy` 的 chunk，这些样式只进入后台产物，不增加前台首屏体积。新增后台组件类型时要同时补一条 `style/index.css`，漏掉的表现是组件无样式而非报错（`Dropdown` 就是随顶栏「站点/管理台」下拉一起补进来的）。
 - 项目自有的后台覆盖样式在 `src/styles/admin.css`（基于 Arco token），同样由 `AdminLayout` 导入。
 - 后台画布通过挂载时给 `document.body` 加 `admin-light` 类锁定浅色，Arco 组件与 portal 弹层继承同一套变量。
 - `vite.config.js` 的 `optimizeDeps.include` 已同步加入 `@arco-design/web-react`、其 react-19 适配器、`@refinedev/core`、`@tanstack/react-query` 及传递依赖（`react-is`、`dayjs` 及两个 locale、`b-validate`）。

@@ -33,7 +33,7 @@ sources:
 generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-02T06:01:58.390Z
 ---
 
 # 主题与外观（壁纸与主题色）

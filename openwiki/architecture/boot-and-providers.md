@@ -1,11 +1,11 @@
 ---
 type: architecture
 title: 启动链与全局 Provider 树
-description: 前端从 index.html 内联脚本、main.jsx 模块副作用到 App.jsx 全局 Provider 嵌套的完整启动顺序，以及各层副作用、错误边界失败表现与不可随意改动的约束。
-tags: [boot-sequence, entry-point, react-context, provider-tree, error-boundary, csp, security-headers]
+description: 前端从 index.html 内联脚本、main.jsx 模块副作用（含 altcha 组件与 Argon2id 求解 worker 的注册时机）到 App.jsx 全局 Provider 嵌套的完整启动顺序，以及各层副作用、错误边界失败表现与不可随意改动的约束。
+tags: [boot-sequence, entry-point, react-context, provider-tree, error-boundary, csp, security-headers, altcha, argon2id]
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-02T06:01:58.390Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -41,7 +41,7 @@ sources:
     resource: repo://src/utils/polyfills.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-02T06:01:58.390Z" }
 ---
 
 # 启动链与全局 Provider 树
@@ -55,7 +55,7 @@ flowchart TD
   A["index.html head 内联脚本：读 localStorage.lang 设定 html lang 与 language meta"] --> B["body 内联脚本：JSON polyfill + IE/EdgeHTML 检测"]
   B --> C["命中旧浏览器：插入全屏双语遮罩（含 ICP 备案号）"]
   B --> D["继续加载 script type=module /src/main.jsx"]
-  D --> E["模块副作用按声明顺序执行：polyfills → index.css → axiosConfig → altcha"]
+  D --> E["模块副作用按声明顺序执行：polyfills → index.css → axiosConfig → altcha → Argon2id worker 注册"]
   E --> F["注册 Service Worker、捕获 beforeinstallprompt、安装表单校验拦截"]
   F --> G["ReactDOM.createRoot 渲染 App（StrictMode）"]
   G --> H["Provider 树自外向内求值，AppContent 读取 user / settings / lang"]
@@ -81,6 +81,7 @@ flowchart TD
 React / ReactDOM → App → './utils/polyfills' → './index.css'
                 → './utils/axiosConfig' → 'altcha' → 'altcha/i18n/{zh-cn,en}'
                 → 'altcha/themes/cupcake.css'
+                → 'altcha/workers/argon2id?worker' → $altcha.algorithms.set('Argon2id', …)
 ```
 
 后面的副作用依次是：
@@ -88,6 +89,7 @@ React / ReactDOM → App → './utils/polyfills' → './index.css'
 1. **polyfills**：`src/utils/polyfills.js` 只补 ES2019–ES2020 缺口（`Object.fromEntries`、`Promise.allSettled`、`Array.prototype.flat/flatMap`、`String.prototype.matchAll`、`globalThis`）。构建目标是 `es2019`（`vite.config.js`），即语法会被降级、但 API 不会被打补丁，所以缺失的运行时 API 必须手工补齐；它排在 axios 之前执行是必要的，axios 与后续 SDK 都依赖 `Promise`。
 2. **axiosConfig 是副作用导入，不可移除**：`import './utils/axiosConfig'` 没有任何具名导入，模块顶层即设置 `axios.defaults.baseURL = API_BASE_URL`（来自 `apiBase.js`，跨域直连后端源站；未配置时保持相对路径）、`axios.defaults.timeout = 15000`、`withCredentials = true`，立刻调用 `initCsrf()` 发起 `GET /api/csrf-token`，并注册请求/响应拦截器：非 GET 请求等待 `csrfReady` 并带 `X-XSRF-TOKEN`、419 与 401 触发双 token 刷新并排队重试、403 + `forceEmailChange` 打标、5xx 派发自定义事件 `api-error`。删掉或挪进懒加载 chunk 会同时失去 CSRF 注入、自动刷新、401 跳登录，以及 `AppContent` 里那条红色错误提示。请求细节见[状态与持久化](./state-and-persistence.md)。
 3. **`import 'altcha'` 注册 Web Component**：`altcha` 只在被导入时注册 `<altcha-widget>` 自定义元素，而使用它的表单（`Login`、`Register`、`VerifyEmail`、`FriendLinks`，以及 `FeedbackModal`、`ReportModal`、剧集编辑）全部位于懒加载路由里，因此必须在这里提前注册，不能等路由 chunk。紧随其后的两行 `altcha/i18n/*` 注册内置中英文案包，`altcha/themes/cupcake.css` 引入内置 Cupcake 主题样式——样式本身按 `[data-altcha-theme]` 容器选择器生效，所以 `CaptchaWidget` 把 widget 包在 `<div data-altcha-theme="cupcake">` 里，而不是给 widget 传 `theme` 属性（altcha v3 启动时会清空组件自身属性，挂在元素上的主题选择器不稳定）。
+   **紧接着的一行是 Argon2id 求解 worker，属于必需项而非优化**：widget 主构建只内置 SHA/PBKDF2，遇到后端下发的 `algorithm: "Argon2id"` 挑战会抛 `Unsupported algorithm`；`main.jsx` 先用 `altcha/workers/argon2id?worker` 拿到 worker 构造函数（hash-wasm WASM 实现），再 `globalThis.$altcha.algorithms.set('Argon2id', () => new Argon2idWorker())` 注册。三条硬约束：键名必须与后端挑战里的 `algorithm` 字符串**完全一致**（`algorithms.get` 是精确匹配，没有大小写或别名归一）；必须在任何 widget 初始化之前执行，所以写在模块顶层而不是组件里；它走 WASM、不依赖 `crypto.subtle`，因此在非 HTTPS 上下文与老设备上仍能求解——这正是后端把 PoW 从 SHA-256 换成 Argon2id 的前提（ADR-026，见[后端接口地图](../integrations/backend-api-map.md)）。
 4. **Service Worker 注册**：仅在 `'serviceWorker' in navigator` 时动态 `import('virtual:pwa-register')` 再 `registerSW({ onOfflineReady })`。动态导入把注册逻辑隔离在独立 chunk；`vite.config.js` 用 `registerType: 'autoUpdate'`，因此没有「有新版本，请点击更新」的 UI，新 SW 在下次加载时接管，`onOfflineReady` 只打一条 console 日志；`devOptions.enabled: false` 意味着开发环境根本没有 SW。缓存策略与离线队列见[PWA、离线与兼容性](../systems/pwa-offline-and-compat.md)。
 5. **`beforeinstallprompt` 提前捕获**：React 挂载前该事件就可能触发，一旦错过就无法再次唤起安装提示。这里全局 `preventDefault()` 后把事件存到 `window.__pwaDeferredPrompt`，并派发 `pwa-install-available` 自定义事件；`InstallPrompt` 挂载时先读全局变量、再订阅事件，两路兜底，安装成功后会把全局变量清空。
 6. **原生表单校验提示拦截**：文档级 `invalid` 监听（capture 阶段）`preventDefault()` 掉浏览器的原生气泡，改从内置的 `VALIDATION_MSG_MAP`（`valueMissing` / `typeMismatch`(email/url/default) / `tooShort` / `patternMismatch`，中英两份）取文案，语言取自 `document.documentElement.lang` 前缀而非 React i18n；随后 `setCustomValidity(msg)` 让元素保持 `:invalid` 样式，并在元素后面插入 `<span class="validation-msg">`（样式见 `index.css` 的 `.validation-msg`）。`input` 监听用 `requestAnimationFrame` 合并高频输入，清 `customValidity` 并移除提示。两个隐含耦合：提示依赖 `nextElementSibling` 的 DOM 结构，且这套文案表是独立于 `src/locales/` 的第二套字典，新增约束类型需要两处同时补。
@@ -176,6 +178,7 @@ sequenceDiagram
 4. 早期内联脚本必须维持 ES5 且不新增外链依赖；CSP meta 是白名单，新增第三方脚本、接口或 iframe 域名时同步扩充对应指令（图片已由 `img-src https:` 通配放开）；`connect-src` 里的 `__API_BASE_URL__` 占位符在构建期被替换为 API 源站，勿在源码里手写真实域名，用户可控文本（如 ICP 备案号）插入 `innerHTML` 前必须经 `escapeHtml` 转义。
 5. 语言切换维持「写 `localStorage.lang` → 整页 reload」两条路径（`I18nProvider.switchLang` 与 `index.html` 遮罩里的切换按钮），否则早期脚本读不到新值。
 6. 新增全局副作用（表单校验文案、PWA 事件、日志）时优先沿用 `main.jsx` 的模块级注册，不要在组件里重复绑定 document/window 监听。
+7. `globalThis.$altcha.algorithms.set('Argon2id', …)` 必须留在 widget 注册之后、任何组件渲染之前的模块顶层；键名改动要与后端挑战的 `algorithm` 同步，否则所有带校验位的表单都会在 widget 内部抛 `Unsupported algorithm`，前端只能表现为校验块空白、提交时报 `captchaRequired`。
 
 ## 验证
 

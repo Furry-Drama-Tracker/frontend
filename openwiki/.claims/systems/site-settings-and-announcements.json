@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:fa2a996c31ffacd59489dd3dd9420ce9b80b74490d11df78170638736d013e25",
+  "pageVersion": "sha256:44f54087ca3aa19df0b0c0a7ee895d02045224539da60a2b86593e3da21c450e",
   "claims": [
     {
       "id": "claim_a26f22b3f5074db98cde03324fbc4caa",
@@ -312,11 +312,11 @@
     },
     {
       "id": "claim_04cff6fca6034a77acd0086e7e90b80c",
-      "statement": "后台品牌区是站点设置的新增消费点：AdminLayout 用 useSiteSettings().settings.navLogo 渲染 <img class=\"admin-brand-mark\">（无则回退默认「兽」字 span），站点名用 getLocalizedContent(settings, 'siteName') 再回退 t('site.defaultName')，后台品牌随站点设置变化而不再写死。",
+      "statement": "后台品牌区是站点设置的新增消费点：AdminLayout 用 useSiteSettings().settings.navLogo 渲染 <img class=\"admin-brand-mark\">（无则回退默认「兽」字 span），站点名用 getLocalizedContent(settings, 'siteName') 再回退 t('site.defaultName')，副标题固定 adminLayout.adminBackend；整个品牌区是 react-router 的 Link（to=/admin/dashboard），后台品牌随站点设置变化而不再写死。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminLayout.jsx#L227-L239",
-          "version": "repo-lines-v1:sha256:0c3bc722270257364e1f8a87c6dcfec82592abfe071fb46db388fe2fade529c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1M2M2ODk0MjcxNTQ2ZmVlNjc1NGFmOTU1OTBmMzk1Y2U4YzliYjllMTEzZWUwOGU4M2UzMjBjN2UwMjM2YzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2Njk0NmYzYTM1YTNmMGI0MDg5MjNlZTk4NjFjZWQzNzhlMDBkMDMwMWU0YTg0NzdmYjAxOWM1NGI3MDI0YTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwZTg3MzQyMzc0ZDM3YTk3MDY0YzNlNGZjYTE5YWE1YTVkMWU0MjhiYzllMTJkYWY4N2EyZThhYjdhNTI4NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkMjM5NzE1MzZjMGU2MjBhMDgwM2RjMjliZWE5MTI4YTFlZjFhZjAzNzI3MGNlMzdhN2I3YTI2ZmU0ZDRmZDYifQ"
+          "resource": "repo://src/components/AdminLayout.jsx#L228-L241",
+          "version": "repo-lines-v1:sha256:3a55ab8f347a055200779666ab30e942605e3579801dbd7bb48b9c33f563284c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiNzkwNWIwZjBjMTJkNjUyYzkyZmQxNjM0ZWY1NjQ2NWE4N2I0MDRkOWVmNDdmZTQ4NGVlYzdkZmZiMDM1MGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmMWQ4MjUxMTZjNTA3YWZlNzUxOWJiMTE0ZDZlOTljNDc3YWY0N2UyYWM5NzRkODRlZTM2ZjkwMmY4ZDJlYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwZTg3MzQyMzc0ZDM3YTk3MDY0YzNlNGZjYTE5YWE1YTVkMWU0MjhiYzllMTJkYWY4N2EyZThhYjdhNTI4NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmNWVmYzYwNzU3YjcyMzYzMWE1OGI5NjhjOTZmODlkZjJmYjM2ODVkODcyOGQzMzE2MDE0ZmFiZGNjNWNkNzgifQ"
         },
         {
           "resource": "repo://src/hooks/useTranslation.js#L114-L130",
@@ -395,6 +395,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:21.346Z"
+    "at": "2026-12-02T06:01:58.390Z"
   }
 }

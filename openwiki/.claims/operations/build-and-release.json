@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c45f10467520af14343d12115d99e3ac88dcd9c73ca3fb68152d81ed74407b8c",
+  "pageVersion": "sha256:a5edc72c802473293c0611eab0a0d68c50f47edc08f2dcdbdd0b63b328b1c40b",
   "claims": [
     {
       "id": "claim_c8bb812813924866bea3a8ae71256c83",
@@ -175,7 +175,7 @@
       "statement": "Service Worker 采用 `registerType: 'autoUpdate'` 并在 `main.jsx` 中用 `virtual:pwa-register` 的 `registerSW` 注册；预缓存 `**/*.{js,css,html,ico,png,svg,woff2}`；运行时缓存已被刻意清空（`runtimeCaching: []`，原 /api NetworkFirst 与 /uploads CacheFirst 移除），并以 `navigateFallbackDenylist` 排除 /^\\/api\\//与 /^\\/uploads\\//，离线读取由应用层缓存承担，恢复运行时缓存须连同登出清理（clearClientData）一起评估。",
       "evidence": [
         {
-          "resource": "repo://src/main.jsx#L14-L23",
+          "resource": "repo://src/main.jsx#L20-L29",
           "version": "repo-lines-v1:sha256:bbc14f02291d72df6fb7ee36693dbff7bca2c12a162d6ee470a4e6496ec03356:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5N2MzYzY5MWM4ZTgzODY5MjFiZjVlY2U5ZmMwYWE1MWE2MzUzZTBjYTY1MWY5MWViZmQyMGJlZWFjZGZjZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkNjRiZDY3MzExZGI4MjQzYjMxZWY1NDkwNTMzNDQ4NTAyNzUzMjIyMTRlZDhiODkzZjJiNmM4YzIxMjA0N2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiMTNmYTNiN2Q3MmQ0NDk3ZmRmNTAzMmYxOGFlNTQzNGNlOGMyMDlkNzY1YTJjMzIwNGUwYTEzNDE2MWI2MDEifQ"
         },
         {
@@ -444,25 +444,35 @@
     },
     {
       "id": "claim_91ecdfe9e7534ae69c3f15704f3d2fd0",
-      "statement": "后台样式自 admin-kit 删除后由两处提供：AdminLayout 按需导入的 Arco 组件 CSS（Layout/Menu/Table/Pagination/Modal/Form 等，随懒加载 chunk 只进后台产物）与项目自有 src/styles/admin.css（基于 Arco token）；挂载时给 body 加 admin-light 类锁定浅色画布；vite optimizeDeps.include 已同步 Arco/Refine 依赖链。",
+      "statement": "后台样式由两处提供：AdminLayout 顶部按需导入的 19 条 Arco 组件 CSS（Layout/Menu/Button/Dropdown/Card/Tag/Alert/Space/Tabs/Input/Select/Table/Pagination/Empty/Form/Checkbox/InputNumber/Popconfirm/Modal，随该懒加载 chunk 只进后台产物，Dropdown 是随顶栏「站点/管理台」下拉新补的）与项目自有 src/styles/admin.css（基于 Arco token，同样由 AdminLayout 导入）；挂载时给 body 加 admin-light 类锁定浅色画布。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminLayout.jsx#L147-L156",
-          "version": "repo-lines-v1:sha256:4444b6348e6a72695807f9ba22c84643cef62aa0f9adf11fe8898e32493ceef5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNjhhYzk1Y2JhYjc2YzBlNmVlODk3NzMwNGZjMzZmZjg4Y2ZjZWYyN2QxOWQ0OWU5ZDc5ZjQ1ZjAzZjEzMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkYzUyZjA4YjM5YjA4YjAxYzhkMzA4YmY4ODBiMGJlZjAyZmQxZGZjYzlkOWFhOTNhNGQxYjVmNGQ1OGI2Y2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhYTdlMzk1OWE4ZmY5M2U2MGUyYzlhODU3YzFhNTA3ZjA2MDE3MzMxOTk2MzhiODliOGM1NThlY2Y5MWIwMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyMDIxOGM2ZjM1ZmFhM2VjMzBmZGU4OTlhZjczOWY1MmFjZDMxNmJkMmU3YjI3OTQzNzIwZjkyMzA0MjZjNDIifQ"
-        },
-        {
-          "resource": "repo://src/components/AdminLayout.jsx#L18-L36",
-          "version": "repo-lines-v1:sha256:377fe4f09ded41fae8c59072e6c4a8a82fede5fd874d8b38905715768673a269:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4ODk0MWVlYWRkYTE5ZWMzZDVhN2YzZjU0YTE3MmZjMGViOTk0MmY1MWJhMTcwMThiMmNjNzU0ZjhjMjc2NTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNmE4M2UzMzdmYmNlN2I2YjVkNmExZjliOTk2NzQ3OWVhZDhiNGRkMDhmMWI3OGY1OGQ3Y2JiNThlMTc0MTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzZGQ5OWNiODU3MDk1NzZkMjFiNDRhMGRjMDNiNDU1MDE0MzdiZTdmOGE5MTM4OTRiZTc4NDgzOGQyNDE1NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlYjhlMjg4MGJlZjQ0M2IxOGM2NjM2MDI2Y2E2NTYzODVhN2E3NWQ1YTFhMDdhMTFkNmE1YjlhNTQwOTExMWIifQ"
+          "resource": "repo://src/components/AdminLayout.jsx#L18-L37",
+          "version": "repo-lines-v1:sha256:1ec1e5055d99b69f8c4a1be1e143eb7be32b3fce3a5edbad07ec8287b975fe42:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4ODk0MWVlYWRkYTE5ZWMzZDVhN2YzZjU0YTE3MmZjMGViOTk0MmY1MWJhMTcwMThiMmNjNzU0ZjhjMjc2NTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNmE4M2UzMzdmYmNlN2I2YjVkNmExZjliOTk2NzQ3OWVhZDhiNGRkMDhmMWI3OGY1OGQ3Y2JiNThlMTc0MTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzZGQ5OWNiODU3MDk1NzZkMjFiNDRhMGRjMDNiNDU1MDE0MzdiZTdmOGE5MTM4OTRiZTc4NDgzOGQyNDE1NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlYjhlMjg4MGJlZjQ0M2IxOGM2NjM2MDI2Y2E2NTYzODVhN2E3NWQ1YTFhMDdhMTFkNmE1YjlhNTQwOTExMWIifQ"
         },
         {
           "resource": "repo://src/styles/admin.css#L1-L12",
           "version": "repo-lines-v1:sha256:e04ac5081ac92536287fd7c144942d898552faf7c3bce2bf4c1ffc98a861baad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3MzI3NzVlZWU3NzAwMThkYjdkNzlkMDM1YTAxNjMwMTVhMDE2ZGUxN2ViYmY4ODg0OTAyZWM2ZDFkOWZjZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0N2E2YzY1YTExNTliMWZmZTdhODkzMmJmNjg2NTA4YWQwMjA2MTNjNWVkMmY1YzljOWJkYTg3N2ZkODEzZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiNzQyYWUzYTY1MmY3M2VlYjExNDZlOWEzOWM0NGJiZDJiYjY3MGIxNDE3ZGU2MmYyM2FmYTBkZDBhNjU4NjEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_5491de42daec4737adce92c58e3d0605",
+      "statement": "optimizeDeps.include 是白名单且 noDiscovery: true（共 17 项，覆盖 react 栈、axios、qrcode、Arco 与 react-19 adapter、Refine、TanStack Query 及 react-is/dayjs/b-validate），其中没有 altcha；而 main.jsx 既有 import 'altcha' 与 i18n/theme 资源，又有 import Argon2idWorker from 'altcha/workers/argon2id?worker'——worker 导入由 Vite worker 插件处理并产出独立 chunk，不参与 optimizeDeps 预打包，所以把 altcha 加进 include 也不会改变 worker 行为。",
+      "evidence": [
+        {
+          "resource": "repo://src/main.jsx#L17-L18",
+          "version": "repo-lines-v1:sha256:dad569454114148f05c006902b31ea3be20f5f63d601b4006f3b33d1db84417a:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQ1NzBkMDdiOTkzODRkOWEzMWI5YjIwOGVkYjk3MThkZGRhYTZjMjU0MGY5MmMzNGM1ZTVhNTU2YzI1NGMzZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBhM2Q1NDQ4ODdmYzRiODdlNGE3OGZmYjExMTE0ZTUxODU2YjlhNjJlYTdmZTQyMTJiZGIzZjg5YWU4ZjdjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTFhMDhiMjMzZGM5ZGU2Mzg2ODIwMjVmOTk5MGI4MWM5NGM4YWU0ODk4ZDZiYWU2NjI5MjVkOTZhZmJmNDU3OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGIwY2VkNDgwZWYwMjZkNTVjMjNkY2RkNmZmNGUyYjA5NTgyNGI5N2IzN2VkMmE1Mjg1YjJhOWUwNWMzMWJhYiJ9"
+        },
+        {
+          "resource": "repo://vite.config.js#L95-L116",
+          "version": "repo-lines-v1:sha256:a80e8f14bf6fe71463f1a3d47677272b8fc776d563a908b8c2616948155aad98:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMjkyNmI0ZDhiNGQyYTk1YThkZDBhMWE3NWU5NDQyYmMwOGYzNjk1YzFjOTdlODMxZWY4ZDk5NzMwYmE3YmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzZjU5NmI0OWVmNTcwYjc0NTJiODIzMzRmYWM4MDExN2FmNDJhMzQ0ZDNmNmM3MDU5YTA0N2I0OTI5M2JiZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiMGU3NTkwNTRjOGMzMjZiYjQ5NTEyN2ViNDY3YmExMGQ4N2E0NDY3MmQ1MWZlMGRmZTFjZTMwODBmZTQ5NDQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:21.346Z"
+    "at": "2026-12-02T06:01:58.390Z"
   }
 }

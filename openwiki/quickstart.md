@@ -1,7 +1,7 @@
 ---
 type: guide
 title: 快速上手与任务路由
-description: 兽剧聚合追踪平台前端的入口页：说明仓库定位、必须先起的 5000 端口后端与 /api、/uploads 代理前提（旧文档里的 mock/server.mjs 已删除）、真实存在的 npm 脚本与 engines.node 约束、ESA 部署入口、最近一轮改动速览（QQ 登录、ALTCHA 浮动气泡、错误信封格式、后台窄屏卡片表格），并按“我要改什么”把读者路由到架构、子系统、工作流、后端契约、运维与验证页面。
+description: 兽剧聚合追踪平台前端的入口页：说明仓库定位、必须先起的 5000 端口后端与 /api、/uploads 代理前提（旧文档里的 mock/server.mjs 已删除）、真实存在的 npm 脚本与 engines.node 约束、ESA 部署入口、最近一轮改动速览（QQ 登录、ALTCHA 浮动气泡与 Argon2id worker、错误信封格式、后台窄屏卡片表格与触屏排序），并按“我要改什么”把读者路由到架构、子系统、工作流、后端契约、运维与验证页面。
 tags: [quickstart, task-routing, vite-proxy, dev-environment, navigation]
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
@@ -16,10 +16,14 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-1fe4306a261748bda5b78973
     resource: repo://src/App.jsx
+  - id: openwiki-source-602012ce5f31c1a198602c86
+    resource: repo://src/components/AdminEpisodes.jsx
   - id: openwiki-source-0563314e4e01b2956353b034
     resource: repo://src/components/Login.jsx
   - id: openwiki-source-52f73cb87517cf05f876b0b4
     resource: repo://src/contexts/SiteSettingsContext.jsx
+  - id: openwiki-source-ff495d7f24153076143f0ee8
+    resource: repo://src/locales/zh.js
   - id: openwiki-source-6f6201efb098b41d8f54920f
     resource: repo://src/main.jsx
   - id: openwiki-source-397248f5d0f5e1b6d6a02a0d
@@ -30,10 +34,10 @@ sources:
     resource: repo://src/utils/errorMeta.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-02T06:01:58.390Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-02T06:01:58.390Z
 ---
 
 # 快速上手与任务路由
@@ -73,7 +77,7 @@ server: {
 | `npm run lint` | `eslint . --ext js,jsx --max-warnings 0` | 提交前唯一自动化门禁（规则面已放宽，见下） |
 | `npm run generate-icons` | `node generate-icons.mjs`：用 `sharp` 从 `public/icon.svg` 生成 `icon-192x192.png`、`icon-512x512.png`、`apple-touch-icon.png`（PWA 应用图标栅格化，与 UI 图标引擎无关——UI 图标已是 Font Awesome/Simple Icons 编译期组件） | 改了应用图标之后 |
 
-环境要求 Node.js >= 20（`README.md`）；`package.json` 已声明 `engines.node >= 20.19`（Vite 8 要求，ESA 构建优先读取）。**没有 `npm test`**：`package.json` 不存在 test 脚本，`AGENTS.md` 明确写了 "No test runner is configured"；`playwright` 虽然躺在 `devDependencies` 里，但没有任何脚本或源码引用它。验证策略见[验证与质量门禁](testing/verification-and-quality-gates.md)。
+环境要求 Node.js >= 20.19（`README.md:48` 与 `package.json` 的 `engines.node` 已对齐，Vite 8 要求，ESA 构建优先读取）。**没有 `npm test`**：`package.json` 不存在 test 脚本，`AGENTS.md` 明确写了 "No test runner is configured"；`playwright` 虽然躺在 `devDependencies` 里，但没有任何脚本或源码引用它。验证策略见[验证与质量门禁](testing/verification-and-quality-gates.md)。
 
 `npm run lint` 使用 ESLint 9 flat config（`eslint.config.js`，忽略 `dist`、`dev-dist`、`node_modules`、`public`），并且带 `--max-warnings 0`——任何 warning 都会以非零码退出。但规则面已刻意放宽：`no-unused-vars`、`react-hooks` 的实验性诊断（`set-state-in-effect` 等）、`exhaustive-deps`、`no-empty`、`no-useless-escape`、`react-refresh/only-export-components` 全部关闭，lint 只拦截语法、`no-undef` 与 react 基础正确性（如 `jsx-key`）问题——风格一致性靠人工评审，完整语义见[验证与质量门禁](testing/verification-and-quality-gates.md)。
 
@@ -85,7 +89,7 @@ server: {
 index.html
   └─ 早期语言脚本写 <html lang> · ES5 兜底遮罩拦截 IE/旧 Edge · CSP meta 锁定资源白名单
 src/main.jsx
-  └─ 副作用导入：polyfills → index.css → utils/axiosConfig → altcha
+  └─ 副作用导入：polyfills → index.css → utils/axiosConfig → altcha → Argon2id worker 注册
      → Service Worker 注册（virtual:pwa-register, autoUpdate）
      → 捕获 beforeinstallprompt · 全局拦截原生表单校验提示
 src/App.jsx
@@ -109,14 +113,16 @@ src/App.jsx
 
 ## 最近一轮改动速览（2026-12）
 
-四条变化会直接影响你读代码时的预期，先在这里对齐，细节都在各自页面：
+六条变化会直接影响你读代码时的预期，先在这里对齐，细节都在各自页面：
 
 | 变化 | 表现 | 深入 |
 | --- | --- | --- |
 | **QQ 互联登录** | 登录页出现「QQ登录」按钮，走 `GET /api/auth/qq/start` → 整页跳转到腾讯授权页 → 回到 `/auth/qq/callback` 再 `POST /api/auth/qq/callback` 换会话。这是全站唯一一条「OAuth 回落路由」，也是唯一一次整页跳转换来的登录 | [认证与账号体系](systems/auth-and-account.md)、[路由分区与访问守卫](architecture/routing-and-guards.md) |
 | **ALTCHA 浮动气泡 + Cupcake 主题** | 人机校验从内联方块变成浮动气泡（`floating="auto"`，聚焦/提交时弹出），主题靠 `<div data-altcha-theme="cupcake">` 容器承载——altcha v3 启动时会清空组件自身属性，`theme` 挂不住 | [认证与账号体系](systems/auth-and-account.md) |
+| **ALTCHA 挑战改 Argon2id** | widget 主构建不含 Argon2id，`main.jsx` 需在渲染前 `$altcha.algorithms.set('Argon2id', …)` 注册 hash-wasm worker；它是独立 chunk、不依赖 `crypto.subtle`，所以非 HTTPS 与老设备也能求解。与后端 ADR-026 配套，**先发前端后发后端** | [启动链](architecture/boot-and-providers.md)、[PWA 与兼容](systems/pwa-offline-and-compat.md) |
 | **错误展示统一信封** | 所有 4xx/5xx 提示变成 `码: 文案 (参考号)`（如 `FBK0014: 提交过于频繁 (000012345)`），`api-error` 浮层停留 10 秒且可一键复制。看到裸文案说明该调用点还没接 `formatApiError` | [HTTP 层、CSRF 与双 Token 刷新](architecture/http-and-session.md) |
 | **后台窄屏改卡片表格** | 后台列表在 ≤768px 宽时从表格切成卡片（首列作标题、末列作操作），桌面仍是 Arco `Table`。新增列要标 `mobile: 'title' \| 'actions' \| 'hidden'` | [管理后台](systems/admin-console.md) |
+| **后台顶栏与触屏排序** | 顶栏品牌改为 `<Link to="/admin/dashboard">`（不再整页跳回前台），窄屏把「网站首页 / 管理台首页」收进 `faEllipsis` 下拉；单集排序在窄屏改用卡片上的「上移 / 下移」按钮（触摸设备没有 HTML5 拖拽） | [管理后台](systems/admin-console.md)、[剧集创作与审核](workflows/episode-publishing-and-review.md) |
 
 ## 任务路由：我要改什么，读哪页
 

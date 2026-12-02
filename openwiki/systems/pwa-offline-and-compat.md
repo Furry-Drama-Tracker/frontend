@@ -1,7 +1,7 @@
 ---
 type: system
 title: PWA、离线缓存与浏览器兼容
-description: 兽剧前端的 PWA 与离线行为：vite-plugin-pwa autoUpdate 与 virtual:pwa-register 注册、workbox 预缓存与被清空的运行时缓存、构建期 manifest 与运行时 meta 覆盖、beforeinstallprompt 事件桥与安装入口、offlineQueue 的去重与 24 小时过期与 3 次重试及上线重放、OfflineIndicator 的离线/恢复/会话过期三态，以及 index.html 与 BrowserCompat 的双层兼容检测、闸门外漏掉的 Altcha 自定义元素与 matchMedia 订阅两处能力，附 public/altcha.js 被误预缓存 174 KB 的实证。
+description: 兽剧前端的 PWA 与离线行为：vite-plugin-pwa autoUpdate 与 virtual:pwa-register 注册、workbox 预缓存与被清空的运行时缓存、构建期 manifest 与运行时 meta 覆盖、beforeinstallprompt 事件桥与安装入口、offlineQueue 的去重与 24 小时过期与 3 次重试及上线重放、OfflineIndicator 的离线/恢复/会话过期三态，以及 index.html 与 BrowserCompat 的双层兼容检测、闸门外漏掉的 Altcha 自定义元素（含 Argon2id WASM worker）与 matchMedia 订阅两处能力，附 public/altcha.js 被误预缓存 174 KB 的实证。
 tags: [pwa, service-worker, workbox, offline, browser-compat, install-prompt, media-query, web-component, frontend]
 sources:
   - id: openwiki-source-f8d10828394c4129061d5b0e
@@ -52,10 +52,10 @@ sources:
     resource: repo://src/utils/polyfills.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-02T06:01:58.390Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-02T06:01:58.390Z
 ---
 
 # PWA、离线缓存与浏览器兼容
@@ -313,6 +313,7 @@ stateDiagram-v2
 ### 自定义元素：Altcha 人机校验
 
 - `src/main.jsx` 在模块顶部**同步** `import 'altcha'`（另有 `altcha/i18n/zh-cn`、`altcha/i18n/en`、`altcha/themes/cupcake.css`），因此 `<altcha-widget>` 的定义随主 chunk 一起打包——不需要额外 `<script>`，也天然落在预缓存里。代价是它对**离线**只有一半意义：断网时壳子能渲染、组件能定义，但挑战地址 `apiUrl('/api/auth/captcha')` 走网络，拿不到挑战就等于验证永远过不去。所以 PWA 离线能力对「登录/注册/反馈/举报」这几条带校验的路径没有帮助。
+- **Argon2id 求解器是一个独立的 worker chunk**：紧接着的一行 `import Argon2idWorker from 'altcha/workers/argon2id?worker'` 加 `globalThis.$altcha.algorithms.set('Argon2id', …)` 把 hash-wasm 的 WASM 求解器注册进 widget。它由 Vite 的 worker 插件打包成单独文件，因为文件名带 hash 且扩展名是 `.js`，同样被 `globPatterns` 的 `**/*.js` 收进预缓存——所以「断网时 worker 拿不到」不是问题，问题仍在挑战接口。它不依赖 `crypto.subtle`，因此在**非 HTTPS 上下文**（例如内网 IP 直连）也能求解，这是选 Argon2id 而非 WebCrypto 实现的直接好处（后端侧见 ADR-026）。
 - web component 依赖 `customElements.define` 与 Shadow DOM，这两项**不在探针列表里**。能过闸门却挂不出组件的环境，表现是「一块空白 + 提交时必定 `auth.captchaRequired`」。要给这类环境兜底，得补一条 `'customElements' in window && 'attachShadow' in Element.prototype` 的探测，否则这是一个隐式的兼容门槛。
 - `public/altcha.js`（174 KB）是「脚本直连」时代的遗留副本，`src/` 与 `index.html` 都已不再引用它。但 `globPatterns` 里的 `**/*.js` 会把它一并收进预缓存——已核对构建产物 `dist/sw.js`：`{url:"altcha.js",revision:"bbcb1da0…"}`。也就是说每个访客首次访问就要多下 174 KB 死代码，而且每次发版都会因 `revision` 变化重新下载。删掉这个文件是零风险的净收益。
 
