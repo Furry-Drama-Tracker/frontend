@@ -104,7 +104,7 @@ generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 
 # 后端契约地图（API 分组与错误语义）
 
-本仓库只有前端，后端是独立的 [Furry-Drama-Tracker/backend](https://github.com/Furry-Drama-Tracker/backend)（Go + Gin，README 标注为 Express 后端的 Drop-In 重写）。前端从不引入后端 SDK、也没有 OpenAPI/类型定义：**后端契约完全由字符串 URL、请求体字段与状态码约定隐式表达**。[src/utils/apiEndpoints.js](../../src/utils/apiEndpoints.js) 是唯一集中登记的端点清单，也是本页的索引——但它只是"索引"，不是完整真源：注册表里有整组条目（`ADMIN`）从未被引用，而真正在用的后台端点和若干关键端点（`/api/auth/refresh`、`/api/auth/sse-ticket`、`/api/translate` 等）只以组件内字面量存在。
+本仓库只有前端，后端是独立的 [Furry-Drama-Tracker/backend](https://github.com/Furry-Drama-Tracker/backend)（Go + Gin，README 标注为 Express 后端的 Drop-In 重写）。前端从不引入后端 SDK、也没有 OpenAPI/类型定义：**后端契约完全由字符串 URL、请求体字段与状态码约定隐式表达**。[src/utils/apiEndpoints.js](../../src/utils/apiEndpoints.js) 是唯一集中登记的端点清单，也是本页的索引；但它只是"索引"，不是完整真源：注册表里有整组条目（`ADMIN`）从未被引用，而真正在用的后台端点和若干关键端点（`/api/auth/refresh`、`/api/auth/sse-ticket`、`/api/translate` 等）只以组件内字面量存在。
 
 因此改动任何一端都要双向核对：注册表 ↔ 组件内字面量 ↔ 后端路由；本页无法从前端代码确认的后端行为一律标注"待后端核对"。HTTP 层的机制细节（CSRF 预热、双 token 刷新、并发合并）见[HTTP 层、CSRF 与双 Token 刷新](../architecture/http-and-session.md)，会话与账号流程见[认证与账号体系](../systems/auth-and-account.md)。
 
@@ -148,7 +148,7 @@ flowchart TD
 
 **跨域已经不是「待接线」状态。** `axiosConfig.js` 在模块顶层判断 `API_BASE_URL` 非空就赋值 `axios.defaults.baseURL`，而 `API_BASE_URL` 本身在 `src/utils/apiBase.js` 里算：`VITE_API_BASE_URL` 显式设置就用它（空串 = 强制同源），未设置时生产环境取硬编码默认值 `https://fdt-api.xiedada.net`、开发环境留空走 Vite proxy。因此线上默认就是跨域直连，切换同域只需用空串构建。代价是**同一个默认值存在两处**（`vite.config.js` 的 `DEFAULT_API_BASE_URL` 与 `apiBase.js` 的同名常量，前者供 `index.html` 注入使用），改源站必须两处同改，否则 CSP 的 `connect-src`、RSS 链接与 axios 会指向不同域名。
 
-`/uploads` 是独立的静态资源前缀（不是 `/api` 的子路径），开发代理、nginx 与 Service Worker 三处都要单独记住它；跨域下它由 `assetUrl()` 补全，绕过 axios 的请求（SSE、Altcha 挑战、fetch 下载）由 `apiUrl()` 补全——两者都在 `apiBase.js`，任何新增的直连通道都要经过它们，否则请求会打到前端域名上。
+`/uploads` 是独立的静态资源前缀，开发代理、nginx 与 Service Worker 三处都要单独记住它；跨域下它由 `assetUrl()` 补全，绕过 axios 的请求（SSE、Altcha 挑战、fetch 下载）由 `apiUrl()` 补全；两者都在 `apiBase.js`，任何新增的直连通道都要经过它们，否则请求会打到前端域名上。
 
 ## 注册表的形状
 
@@ -167,7 +167,7 @@ flowchart TD
 | `ADMIN` | `ADMIN.LOGIN` 已删除；整组其余条目未被任何组件引用，后台实际用的是 `adminApi` + 内联字面量 |
 | `FAVORITES` / `FOLLOWS` / `HISTORIES` / `SERIES` / `TRANSLATE_BATCH` / `FEEDBACK` / `REPORTS` / `FRIEND_LINKS` / `CREATOR_PROFILES` / `HEALTH` | 扁平常量基本空转，对应调用全部写在内联字符串里 |
 
-`adminApi` 本身不是一套独立客户端：它只是把 `get/post/put/delete/patch` 转发给全局 `axios`，`getAdminToken()`/`getAdminData()` 恒返回 `null`——管理端鉴权同样只靠 httpOnly cookie，没有 `Authorization` 头可注入。
+`adminApi` 本身不是一套独立客户端：它只是把 `get/post/put/delete/patch` 转发给全局 `axios`，`getAdminToken()`/`getAdminData()` 恒返回 `null`：管理端鉴权同样只靠 httpOnly cookie，没有 `Authorization` 头可注入。
 
 ## 端点分组
 
@@ -304,7 +304,7 @@ SSE 载荷里 `unreadCount` 是权威值这一点有代码注释背书（后端�
 | `/api/wallpapers/system`、`/api/wallpapers/system/all`、`/api/wallpapers/system/:id` | GET·POST / GET / PUT·DELETE | 系统壁纸管理（后台） |
 | `/api/wallpapers/personal` | GET / POST / DELETE | 个人壁纸；删除时用 `data: { url }` 传地址，后端同时删记录与 `/uploads` 下的文件 |
 
-`POST /api/themes`（新建主题）没有注册表条目，`AdminThemes` 用 `API.THEMES.LIST.replace('/list', '')` 拼出来——这是把一个 GET 列表路径当字符串模板用，任何对 `THEMES.LIST` 的命名调整都会同时打断创建。
+`POST /api/themes`（新建主题）没有注册表条目，`AdminThemes` 用 `API.THEMES.LIST.replace('/list', '')` 拼出来；这是把一个 GET 列表路径当字符串模板用，任何对 `THEMES.LIST` 的命名调整都会同时打断创建。
 
 ### 站点内容：一个前缀，多种语义
 
@@ -334,7 +334,7 @@ flowchart LR
 | `/api/site-content/test-email` | POST | 诊断发信，前端**手动**提交 SMTP 参数 + `to`，响应 `{ message }` |
 | `/api/site-content/upload` | POST | 通用图片上传默认端点（multipart），响应 `{ url }`；`ImageUploader` 支持 `uploadEndpoint` 覆盖 |
 
-**运行时 manifest 已经收手。** 构建期 `vite-plugin-pwa` 按 `vite.config.js` 的 `manifest` 注入同源 `<link rel="manifest" href="/manifest.webmanifest">`；站点设置就绪后 `App` 只更新 `apple-touch-icon`、`apple-mobile-web-app-title`、`application-name`、`theme-color`、`msapplication-TileColor` 这些 meta，**不再把 manifest 的 `href` 改指 `/api/site-content/pwa-manifest`**。原因写在源码注释里：跨域部署下浏览器会以 API 域名解析动态 manifest 的 `start_url`/`scope`/`icons`，装出来的应用会指向 `fdt-api.xiedada.net`。后端的动态 manifest 端点仍然存在，但前端不使用它——排查「线上安装名/图标不对」时先看构建期 `vite.config.js` 的 `manifest` 字段与站点设置里的 PWA 字段，不要再期待动态 manifest 生效。构建侧细节见[构建、配置与部署](../operations/build-and-release.md)。
+**运行时 manifest 已经收手。** 构建期 `vite-plugin-pwa` 按 `vite.config.js` 的 `manifest` 注入同源 `<link rel="manifest" href="/manifest.webmanifest">`；站点设置就绪后 `App` 只更新 `apple-touch-icon`、`apple-mobile-web-app-title`、`application-name`、`theme-color`、`msapplication-TileColor` 这些 meta，**不再把 manifest 的 `href` 改指 `/api/site-content/pwa-manifest`**。原因写在源码注释里：跨域部署下浏览器会以 API 域名解析动态 manifest 的 `start_url`/`scope`/`icons`，装出来的应用会指向 `fdt-api.xiedada.net`。后端的动态 manifest 端点仍然存在，但前端不使用它：排查「线上安装名/图标不对」时先看构建期 `vite.config.js` 的 `manifest` 字段与站点设置里的 PWA 字段，不要再期待动态 manifest 生效。构建侧细节见[构建、配置与部署](../operations/build-and-release.md)。
 
 ### 后台管理与审核
 
@@ -409,7 +409,7 @@ flowchart LR
 
 ## 错误与分支语义
 
-前端对后端的错误约定是硬依赖，不只是提示文案：
+前端对后端的错误约定是硬依赖，直接驱动登出、刷新与全局提示：
 
 | 状态 / 条件 | 归属 | 前台效果 |
 | --- | --- | --- |
@@ -421,9 +421,9 @@ flowchart LR
 | `404` | 组件自处理 | 例如分享文件夹 `404` → "分享不存在" |
 | 其它 `4xx` | 组件走 `formatApiError(err, fallback)` | 统一出口在 `src/utils/errorMeta.js`：从 `err.response.data` 取 `message`/`error`/`ref`，剥离旧版内嵌的 ` [CODE·ref]` 后缀，再拼成 `USR0007: 该邮箱已注册 (000 123 456)` 形态。前端**不按错误码分支**（不做 `if (code === ...)`），但会把码原样展示给用户，作为报障时的定位锚点 |
 
-错误信封本身是契约的一部分：后端 4xx/5xx 响应体为 `{ message, error, ref, status }`，`error` 是 `XXXYYYY`（三字母前缀 + 四位数字）形式的错误码，`ref` 是 0–999999999 的整数参考号。三个字段各有独立缺失语义——`error` 不合法（正则不匹配）时只显示文案；`error` 合法而 `ref` 非法时显示 `CODE: 文案`（不带宽号段）；`message` 缺失时用调用方传入的 fallback 文案。前端展示层把 `ref` 补零到 9 位并按三位一组空格分隔，所以 `ref = 123456` 会显示成 `000 123 456`，与服务端日志里的裸数字需要手动对齐。旧的 `formatErrorId` 已删除，新增组件不要再自己拼错误串。
+错误信封本身是契约的一部分：后端 4xx/5xx 响应体为 `{ message, error, ref, status }`，`error` 是 `XXXYYYY`（三字母前缀 + 四位数字）形式的错误码，`ref` 是 0–999999999 的整数参考号。三个字段各有独立缺失语义：`error` 不合法（正则不匹配）时只显示文案；`error` 合法而 `ref` 非法时显示 `CODE: 文案`（不带宽号段）；`message` 缺失时用调用方传入的 fallback 文案。前端展示层把 `ref` 补零到 9 位并按三位一组空格分隔，所以 `ref = 123456` 会显示成 `000 123 456`，与服务端日志里的裸数字需要手动对齐。旧的 `formatErrorId` 已删除，新增组件不要再自己拼错误串。
 
-请求侧的约定同样属于契约（后端必须接受）：认证只走 httpOnly cookie；所有非 GET 请求需要 `X-XSRF-TOKEN`（值来自 `GET /api/csrf-token`，或任一响应体里出现的 `csrfToken` —— 拦截器会自动替换内存值）；每个请求带 `X-Requested-With: XMLHttpRequest`；上传为 `multipart/form-data`。
+请求侧的约定同样属于契约（后端必须接受）：认证只走 httpOnly cookie；所有非 GET 请求需要 `X-XSRF-TOKEN`（值来自 `GET /api/csrf-token`，或任一响应体里出现的 `csrfToken`；拦截器会自动替换内存值）；每个请求带 `X-Requested-With: XMLHttpRequest`；上传为 `multipart/form-data`。
 
 登录是唯一"用响应体分支驱动 UI"的端点，标志位必须齐全：
 
@@ -445,9 +445,9 @@ flowchart LR
 1. **注册表与代码互相矛盾**：`ADMIN.BACKUP_*` 指 `/api/admin/backup/*`，代码打 `/api/backup/*`；`NOTIFICATIONS.LIST` 是 `/api/notifications`，实际请求是 `${LIST}/list`；`ADMIN.SITE_CONTENT(key)` 与公开读取路径完全相同（同一个 URL 既当后台写入口又当公开读取，权限只能靠方法区分）。改任一侧前先用后端路由确认真实路径。
 2. **注册表整组空转**：`API.ADMIN.*` 没有任何组件引用，后台 20+ 页全部用内联字面量；`THEMES.UPLOAD_WALLPAPER`、`THEMES.SET_DEFAULT`、`AUTH.CSRF_TOKEN`、`SERIES`、`FAVORITES`、`FOLLOWS`、`HISTORIES`、`TRANSLATE_BATCH`、`HEALTH` 等同样空转（`ICONS` 分组与 `THEMES.UPLOAD_ICON`、`ADMIN.LOGIN` 已随图标引擎移除与后台登录改版删除）。删条目不会破坏功能，但"改注册表 = 改接口"的假设不成立。
 3. **关键端点未注册**：`/api/auth/refresh`（会话续命）、`/api/auth/sse-ticket`（实时通知）、`/api/translate`（运行时翻译）、`/api/notifications/clear-read`、`/api/announcements/*`、`/api/categories`、`/api/banners`、`/api/review/*`、`/api/version(s)/*`、`/api/episode-trash/*`、`/api/saved-folders`、`/api/activity/*`、`/api/stats/calendar|activity-heatmap|episode-lifecycle`、`/api/auto-status/*`、`/api/backup/*`、`/api/rss/api-usage`、`/api/admin/creators|register|role|user-admin-access|verify-password`。
-4. **字符串模板被当路径工厂**：`API.STATS.RECOMMENDATIONS('personalized')` 把"id 参数"当魔法值用，首页用一个不存在的剧集 id 走同一条路径。（`API.THEMES.LIST.replace('/list', '')` 那处漂移已随 Refine 迁移消除——主题的增删改现在走 `refineDataProvider` 的 `themes` 资源，`create: '/api/themes'` 是显式声明的。）
-5. **路径前缀与缓存耦合（已反转）**：`vite.config.js` 的 workbox `runtimeCaching` 已被刻意清空——出于隐私考虑（API 响应含个人追番/历史/通知与站点配置，登出后 Cache Storage 不自动清理）不再缓存任何 `/api/` 或 `/uploads/` 响应，另用 `navigateFallbackDenylist` 排除这两个前缀；离线读取完全依赖应用层缓存（`site_settings_cache`、`translation_cache_v2`、`offline_queue`）。若未来要恢复运行时缓存，必须同时评估登出清理（`clearClientData` 会删除全部 Cache Storage）。
-6. **URL 字面量会长期存活**：`offline_queue` 存 `{ method, url, data }`；`index.html` 静态写死 `/api/rss`；`ThemeEditorModal` 用 `/^(\/uploads\/|https?:\/\/)/` 校验壁纸地址，只接受 `/uploads/...` 或绝对 http(s) 地址——后端若把上传目录改名或返回相对无前缀路径，主题壁纸会静默失效。
+4. **字符串模板被当路径工厂**：`API.STATS.RECOMMENDATIONS('personalized')` 把"id 参数"当魔法值用，首页用一个不存在的剧集 id 走同一条路径。（`API.THEMES.LIST.replace('/list', '')` 那处漂移已随 Refine 迁移消除：主题的增删改现在走 `refineDataProvider` 的 `themes` 资源，`create: '/api/themes'` 是显式声明的。）
+5. **路径前缀与缓存耦合（已反转）**：`vite.config.js` 的 workbox `runtimeCaching` 已被刻意清空：出于隐私考虑（API 响应含个人追番/历史/通知与站点配置，登出后 Cache Storage 不自动清理）不再缓存任何 `/api/` 或 `/uploads/` 响应，另用 `navigateFallbackDenylist` 排除这两个前缀；离线读取完全依赖应用层缓存（`site_settings_cache`、`translation_cache_v2`、`offline_queue`）。若未来要恢复运行时缓存，必须同时评估登出清理（`clearClientData` 会删除全部 Cache Storage）。
+6. **URL 字面量会长期存活**：`offline_queue` 存 `{ method, url, data }`；`index.html` 静态写死 `/api/rss`；`ThemeEditorModal` 用 `/^(\/uploads\/|https?:\/\/)/` 校验壁纸地址，只接受 `/uploads/...` 或绝对 http(s) 地址；后端若把上传目录改名或返回相对无前缀路径，主题壁纸会静默失效。
 7. **站点内容键与子路径同命名空间**：新增一个名为 `email`、`settings`、`upload`、`test-email`、`pwa-manifest` 的内容键会与专用子路径冲突；新增专用子路径也可能遮蔽同名键。
 8. **同一源站常量写了两处**：`DEFAULT_API_BASE_URL` 同时存在于 `src/utils/apiBase.js` 与 `vite.config.js`（后者供 `index.html` 的 `__API_BASE_URL__` 注入），改源站只能两处同改；漏改一处会让 CSP `connect-src`、RSS 订阅链接与 axios 的 `baseURL` 指向不同域名，表现为「页面能开、接口全挂」或「接口通、图片 404」。同理，任何新增的直连通道（不走 axios）必须用 `apiUrl()`/`assetUrl()` 补全，否则在跨域默认部署下会打到前端域名。
 

@@ -70,7 +70,7 @@ verified:
 
 # 架构总览：浏览器侧分层与后端边界
 
-这是一个纯浏览器侧 SPA：没有服务端渲染、没有路由级数据加载器、没有 BFF，仓库里除 `index.html`、`vite.config.js` 与静态资源外没有一行服务端代码。后端 [Furry-Drama-Tracker/backend](https://github.com/Furry-Drama-Tracker/backend)（Go + Gin，`README.md` 说明它是原 Express 后端的 drop-in 重写）是独立仓库，前端对它的全部认知收束为一条 HTTP 契约。因此任何一次改动要么落在浏览器侧的某一层内，要么就是在改这条契约——两者都不是「随手加个文件」。
+这是一个纯浏览器侧 SPA：没有服务端渲染、没有路由级数据加载器、没有 BFF，仓库里除 `index.html`、`vite.config.js` 与静态资源外没有一行服务端代码。后端 [Furry-Drama-Tracker/backend](https://github.com/Furry-Drama-Tracker/backend)（Go + Gin，`README.md` 说明它是原 Express 后端的 drop-in 重写）是独立仓库，前端对它的全部认知收束为一条 HTTP 契约。因此任何一次改动要么落在浏览器侧的某一层内，要么就是在改这条契约，两者都不是「随手加个文件」。
 
 阅读这份代码库时**不要按 `src/` 目录镜像理解**：`src/components` 下 92 个文件全部平铺（其中 28 个以 `Admin` 开头），它们在分层图上分属「通用 UI」「领域页面」「后台页面」三种职务；`src/utils` 里既有传输层（`axiosConfig.js`）也有端点注册表（`apiEndpoints.js`）与浏览器持久化（`offlineQueue.js`、`translationCache.js`）。按职责分层才是它们真正的组织方式。
 
@@ -146,11 +146,11 @@ flowchart TD
 这两层是「React 挂载之前」的世界，细节集中在[启动链与全局 Provider 树](./boot-and-providers.md)，这里只保留与分层相关的判断：
 
 - **为什么存在**：早期语言检测必须在浏览器做首次语言判定之前完成；`axiosConfig` 必须在任何 Provider 的 effect 发请求之前注册拦截器；`altcha` 的 Web Component 必须早于懒加载路由注册。
-- **不变量**：`src/main.jsx` 里 `import './utils/axiosConfig'` 是裸副作用导入，删掉或挪进懒加载 chunk 会同时失去 CSRF 注入、自动刷新与 401 跳转；`import 'altcha/themes/cupcake.css'` 也是入口级副作用——该样式表按 `[data-altcha-theme]` 容器选择器生效，所以 `CaptchaWidget` 用 `<div data-altcha-theme="cupcake">` 包裹 `<altcha-widget>` 而不是传 `theme` 属性（altcha v3 启动时会清空组件自身属性），把它挪进懒加载 chunk 会让登录页的人机校验瞬间失去主题配色；`index.html` 的 CSP meta 是前端唯一的运行期安全策略（`default-src 'self'` 兜底、逐项白名单、`base-uri 'self'` 与 `form-action 'self'` 收尾，并配套 `referrer=no-referrer` 与 `permissions-policy` meta），新增第三方脚本、接口或播放器域名必须同步改对应指令，图片已由 `img-src` 的 `https:` 通配放开。
+- **不变量**：`src/main.jsx` 里 `import './utils/axiosConfig'` 是裸副作用导入，删掉或挪进懒加载 chunk 会同时失去 CSRF 注入、自动刷新与 401 跳转；`import 'altcha/themes/cupcake.css'` 也是入口级副作用：该样式表按 `[data-altcha-theme]` 容器选择器生效，所以 `CaptchaWidget` 用 `<div data-altcha-theme="cupcake">` 包裹 `<altcha-widget>`，主题选择器落在容器上（altcha v3 启动时会清空组件自身属性），把它挪进懒加载 chunk 会让登录页的人机校验瞬间失去主题配色；`index.html` 的 CSP meta 是前端唯一的运行期安全策略（`default-src 'self'` 兜底、逐项白名单、`base-uri 'self'` 与 `form-action 'self'` 收尾，并配套 `referrer=no-referrer` 与 `permissions-policy` meta），新增第三方脚本、接口或播放器域名必须同步改对应指令，图片已由 `img-src` 的 `https:` 通配放开。
 
 ## L2：全局状态只有四个 Context 加一组 window 事件
 
-前台没有任何全局状态库：`package.json` 的运行时依赖除 `react`、`react-dom`、`react-router-dom`、`axios`、`altcha`、`qrcode` 与图标库（`@fortawesome/*`、`@icons-pack/react-simple-icons`、`simple-icons`）外，新增了 `@refinedev/core`（MIT，headless 用法）与其依赖 `@tanstack/react-query`——**它们只服务于后台数据层**：`<Refine>` 在 `AdminLayout` 内挂载，dataProvider/authProvider 复用全局 axios（`src/utils/refineDataProvider.js`、`src/utils/refineAuthProvider.js`），前台公共页面完全不接触 Refine。全局状态仍由 `App.jsx` 里嵌套的四个 Provider 承担：
+前台没有任何全局状态库：`package.json` 的运行时依赖除 `react`、`react-dom`、`react-router-dom`、`axios`、`altcha`、`qrcode` 与图标库（`@fortawesome/*`、`@icons-pack/react-simple-icons`、`simple-icons`）外，新增了 `@refinedev/core`（MIT，headless 用法）与其依赖 `@tanstack/react-query`，**它们只服务于后台数据层**：`<Refine>` 在 `AdminLayout` 内挂载，dataProvider/authProvider 复用全局 axios（`src/utils/refineDataProvider.js`、`src/utils/refineAuthProvider.js`），前台公共页面完全不接触 Refine。全局状态仍由 `App.jsx` 里嵌套的四个 Provider 承担：
 
 | Context | 提供 | 数据来源与持久化 |
 | --- | --- | --- |
@@ -161,7 +161,7 @@ flowchart TD
 
 UI 图标不再是运行时资源：原 `IconContext`/`IconProvider` 图标引擎（`/api/icons/*`、`sanitizeSvg`、主题图标槽）已整体删除，组件直接导入 Font Awesome 图标常量（`@fortawesome/free-solid-svg-icons` 等）与 Simple Icons 品牌组件（GitHub、Bilibili、YouTube、Niconico、X、微信、QQ、微博）在编译期绑定。
 
-**跨层同步不走状态库，走 `window` 自定义事件。** 传输层（L5）无法 import React 状态，于是派发事件、由 Context 或 `AppContent` 订阅：`auth:session-expired`、`auth:token-refreshed`、`auth:force-email-change`、`api-error` 四个由拦截器派发，`pwa-install-available` 由业务侧派发（应用/取消主题后刷新图标的 `theme-selection-changed` 已随图标引擎删除）。`api-error` 的 `detail` 是 `{message, code, ref}`（或本地文案用的 `messageKey`），`AppContent` 收到后交给 `errorMeta` 拼成统一串，并以 10 秒自动消失、可一键复制的浮层呈现——事件的字段形状就是后端错误信封的形状，两者不能各改一半。这套事件的语义与消费方见[状态管理与浏览器持久化契约](./state-and-persistence.md)与 [HTTP 层、CSRF 与双 Token 刷新](./http-and-session.md)。
+**跨层同步不走状态库，走 `window` 自定义事件。** 传输层（L5）无法 import React 状态，于是派发事件、由 Context 或 `AppContent` 订阅：`auth:session-expired`、`auth:token-refreshed`、`auth:force-email-change`、`api-error` 四个由拦截器派发，`pwa-install-available` 由业务侧派发（应用/取消主题后刷新图标的 `theme-selection-changed` 已随图标引擎删除）。`api-error` 的 `detail` 是 `{message, code, ref}`（或本地文案用的 `messageKey`），`AppContent` 收到后交给 `errorMeta` 拼成统一串，并以 10 秒自动消失、可一键复制的浮层呈现：事件的字段形状就是后端错误信封的形状，两者不能各改一半。这套事件的语义与消费方见[状态管理与浏览器持久化契约](./state-and-persistence.md)与 [HTTP 层、CSRF 与双 Token 刷新](./http-and-session.md)。
 
 **服务端状态不属于这一层。** 列表、详情、通知这类数据由 L4 的组件与 hooks 自己持有（见下文），因此「全局状态」与「服务端数据」是两套互不相通的缓存，别在 Context 里塞业务列表。
 
@@ -172,17 +172,17 @@ UI 图标不再是运行时资源：原 `IconContext`/`IconProvider` 图标引�
 - **公共分区**：`skip-link`、`AnnouncementBanner`、`NavBar`（包在 `NavBarErrorBoundary` 里）、`div.container#main-content` 内的路由树，以及 `FooterBeian`、`FeedbackModal`、`ThemeColorPicker`、`OfflineIndicator`、`InstallPrompt`、`AnnouncementPopup`、强制改邮箱浮层与 `api-error` 提示条。
 - **后台分区**：只有 `<Routes>`（`/admin` 入口组件 + `AdminLayout` 下的 `Outlet` 子路由）；不渲染 `NavBar`，也不渲染 `FooterBeian` 与前台浮层，外壳由 `AdminLayout` 自己提供（Arco `Layout` 顶栏、角色化侧栏、登出、心跳），样式来自它按需导入的 Arco 组件 CSS 与项目自有 `src/styles/admin.css`（基于 Arco token），并在挂载时给 `body` 加 `admin-light` 类锁定后台为固定浅色画布。后台登出与前台 `AuthContext.logout` 都统一调用新工具 `src/utils/clearClientData.js`：清除 `localStorage` 的 `user`/`offline_queue` 并删除全部 Cache Storage 条目，防止上一用户的追番、历史、通知与站点配置残留在共享设备上。
 
-这带来三个直接后果，改路由时必须一并考虑：后台页面拿不到 `NavBar` 提供的任何上下文 UI；所有后台子路由都被 `AdminGuard` 逐条包裹（再叠加 `AdminLayout` 自身的 `/api/admin/verify`），即同一个校验会触发两次；两套树共享同一个全局 `ErrorBoundary`，没有后台专属边界——`src/components/AdminErrorBoundary.jsx` 虽然存在且被 `App.jsx` 同步导入，但从未挂载到任何路由上，属于未接线的遗留代码。
+这带来三个直接后果，改路由时必须一并考虑：后台页面拿不到 `NavBar` 提供的任何上下文 UI；所有后台子路由都被 `AdminGuard` 逐条包裹（再叠加 `AdminLayout` 自身的 `/api/admin/verify`），即同一个校验会触发两次；两套树共享同一个全局 `ErrorBoundary`，没有后台专属边界：`src/components/AdminErrorBoundary.jsx` 虽然存在且被 `App.jsx` 同步导入，但从未挂载到任何路由上，属于未接线的遗留代码。
 
 **懒加载边界是这一层的第二职责。** 同步导入的只有外壳与首屏：`NavBar`、`Modal`、`Home`、`EpisodeDetail`、`Login`、`Register`、`NotFound`、`BrowserCompat`、`AnnouncementBanner`、`AnnouncementPopup`、`OfflineIndicator`、`InstallPrompt`、`ForceEmailChange`、`Force2FASetup` 与未被使用的 `AdminErrorBoundary`（`FooterBeian`、`AdminGuard`、两个错误边界等则定义在 `App.jsx` 内部）；其余 48 个路由页面、弹窗与编辑器用 `React.lazy` + 单个 `<Suspense fallback={<LoadingFallback />}>` 切成独立 chunk（`App.jsx` 里 48 处 `lazy(() =>` 是这条边界的唯一清单），后台页面整体在首屏 bundle 之外。
 
-**公共路由树里有一条与登录态无关的 OAuth 回落路径。** `/auth/qq/callback` 指向懒加载的 `QQCallback`，是 QQ 互联授权完成后浏览器整页跳回的落点（`?code=…&state=…`，用户取消时带 `error`）。它不套 `user ? … : <Navigate>`，因为此刻还没有会话：页面先校验 `sessionStorage.qq_oauth_state` 与回跳 `state` 是否一致（防 CSRF），再 `POST /api/auth/qq/callback` 换会话并 `login(data)`。这就是「新增路由要同时改 `getRoutePageTitleKey`」之外的第二个同步项——部署侧还必须把该地址登记为后端 `QQ_APPID` 配置里的 `redirect_uri`。
+**公共路由树里有一条与登录态无关的 OAuth 回落路径。** `/auth/qq/callback` 指向懒加载的 `QQCallback`，是 QQ 互联授权完成后浏览器整页跳回的落点（`?code=…&state=…`，用户取消时带 `error`）。它不套 `user ? … : <Navigate>`，因为此刻还没有会话：页面先校验 `sessionStorage.qq_oauth_state` 与回跳 `state` 是否一致（防 CSRF），再 `POST /api/auth/qq/callback` 换会话并 `login(data)`。这就是「新增路由要同时改 `getRoutePageTitleKey`」之外的第二个同步项：部署侧还必须把该地址登记为后端 `QQ_APPID` 配置里的 `redirect_uri`。
 
 **页面标题依赖一张硬编码的路径映射。** `getRoutePageTitleKey(pathname)` 用前缀匹配把路径映射成 i18n key，再由 `AppContent` 的 effect 拼成 `${pageTitle} - ${siteName}` 写入 `document.title`。新增路由若不同步这个函数，标题会静默退化成站点名。分区、守卫与标题映射的完整规则见[路由分区与访问守卫](./routing-and-guards.md)。
 
 ## L4：领域组件平铺，取数逻辑在 hooks 里
 
-`src/components` 是平铺的单文件组件目录（无 folder-per-component），命名前缀是唯一的分组手段：`Admin*` 一律是后台页面或后台外壳，其余按领域命名（`Home`、`EpisodeDetail`、`Profile`、`UpdateCalendar`、`CreatorPage`、`ThemeWorkshop`…），少数是跨领域原语（`Modal`、`ConfirmModal`、`CustomSelect`、`Skeleton`、`SearchInput`、`ImageUploader`、`PasswordToggle`，以及后来的 `EmptyState`、`AdminSearchInput`、`ScrollProgress`、`AdminResponsiveTable`、`QQLoginButton`）。后台专属样式在 `src/styles/admin.css`（基于 Arco token 的项目自有样式）；旧的 `src/admin-kit/`（「源力」专有 token）已整体删除，新后台 UI 一律用 Arco 组件实现——因此任何仍写着「后台样式来自 `admin-kit`」的旧描述都已失效。
+`src/components` 是平铺的单文件组件目录（无 folder-per-component），命名前缀是唯一的分组手段：`Admin*` 一律是后台页面或后台外壳，其余按领域命名（`Home`、`EpisodeDetail`、`Profile`、`UpdateCalendar`、`CreatorPage`、`ThemeWorkshop`…），少数是跨领域原语（`Modal`、`ConfirmModal`、`CustomSelect`、`Skeleton`、`SearchInput`、`ImageUploader`、`PasswordToggle`，以及后来的 `EmptyState`、`AdminSearchInput`、`ScrollProgress`、`AdminResponsiveTable`、`QQLoginButton`）。后台专属样式在 `src/styles/admin.css`（基于 Arco token 的项目自有样式）；旧的 `src/admin-kit/`（「源力」专有 token）已整体删除，新后台 UI 一律用 Arco 组件实现，因此任何仍写着「后台样式来自 `admin-kit`」的旧描述都已失效。
 
 **后台列表有第四种形态：桌面表格 / 移动卡片。** `AdminResponsiveTable` 用 `useMediaQuery('(max-width: 768px)')` 在 768px 处切换：宽屏直接透传给 Arco `Table`（`columns`/`data`/`rowKey`/`expandedRowRender` 等原样转发），窄屏则把每行渲染成 `.admin-mobile-card`，第一列作卡片标题、最后一列作操作行、其余列变成「标签 / 值」对，空值统一显示 `-`；列可以用 `mobile: 'title' | 'actions' | 'hidden'` 覆盖默认分派，加载态给 `.admin-mobile-loading` 的 `<Spin>`，空态优先用调用方传入的 `noDataElement`。目前 7 个后台页（`AdminEpisodes`、`AdminUsers`、`AdminCategories`、`AdminReview`、`AdminEpisodeTrash`、`AdminAuditLogs`、`AdminFriendLinks`）改用了它，样式在 `src/styles/admin.css` 的 `.admin-mobile-card*` 一组；其余后台页仍是裸 `Table`，所以后台的移动端体验目前并不统一。断点 768px 是 JS 常量与 CSS `@media` 的两处硬编码，改一处不会带动另一处。
 
@@ -193,9 +193,9 @@ UI 图标不再是运行时资源：原 `IconContext`/`IconProvider` 图标引�
 ## L5：一个 axios 单例、一张端点注册表、两层浏览器缓存
 
 - **唯一客户端**：`axiosConfig.js` 在模块顶层改写全局 axios 默认值（`baseURL = API_BASE_URL`（来自 `apiBase.js`：`VITE_API_BASE_URL` 或生产默认 `https://fdt-api.xiedada.net`）、`timeout = 15000`、`withCredentials = true`）并注册拦截器，全仓库没有 `axios.create()`。`adminApi.js` 只是对同一实例的转调，因此管理端与前台共享 CSRF 注入、401/419 刷新重试与 `api-error` 提示；给它单独建实例会立刻丢掉这一整套行为。
-- **端点注册表**：`apiEndpoints.js` 以分组对象列出认证、会话、剧集、主题、壁纸、通知、管理、统计、翻译等路径（含 `:id` 风格的函数式端点；`ICONS` 分组与 `THEMES.UPLOAD_ICON`、`ADMIN.LOGIN` 已随图标引擎移除而删除）。`AUTH` 分组这一轮新增 QQ 互联三端点 `QQ_STATUS` / `QQ_START` / `QQ_CALLBACK`（`/api/auth/qq/{status,start,callback}`，后端未配置 `QQ_APPID`/`QQ_APPKEY` 时后两者返回 501）。它是导航索引而非唯一真源——仍有调用点内联字符串（如 `useTranslation` 的 `/api/translate`、`useNotifications` 的 `/api/auth/sse-ticket`、`useImageUpload` 的 `/api/episodes/upload`，以及 `axiosConfig` 里三处 `/api/auth/refresh`——刷新端点至今没有注册表条目），改动路径时要全仓搜索。
-- **两层缓存**：(1) 应用层——`SiteSettingsContext` 的 30 分钟站点配置缓存、`translationCache` 的 `localStorage` 机器翻译缓存（上限 2000 条、24 小时 TTL）、`offlineQueue` 的离线写操作队列（24 小时、单动作最多重试 3 次）、`Home` 的 `sessionStorage` 滚动位置（`home_scroll_pos`）；(2) 浏览器层——`vite-plugin-pwa` 生成的 Service Worker，但 `workbox.runtimeCaching` 已被刻意清空：API 响应可能包含当前用户的追番、历史、通知状态甚至超管的站点配置，登出后 Cache Storage 不会被自动清理，会构成共享设备上的隐私泄露，因此不再缓存任何 `/api/` 或 `/uploads/` 响应，并以 `navigateFallbackDenylist` 排除这两个前缀；离线数据一律由应用层（localStorage/离线队列）承担，登出时由 `clearClientData` 兜底清空。
-- **绕过 axios 的通道**：`EventSource`（通知流）、Altcha 挑战地址与个别原生 `fetch`（导出个人数据）不经过拦截器，必须自行处理 CSRF 与会话失效。既有做法是 SSE 先 `GET /api/auth/sse-ticket` 换一次性 ticket，再用 `new EventSource(apiUrl(API.NOTIFICATIONS.STREAM) + '?ticket=…')` 连接（URL 经 `apiUrl()` 补全为后端源站），失败后指数退避最多重连 5 次，并以 60 秒轮询 `unread-count` 兜底；`Login`/`Register` 的 Altcha 挑战地址同样经 `apiUrl('/api/auth/captcha')` 显式指向后端源站。QQ 登录则是唯一一条**整页离开 SPA** 的通道：`QQLoginButton` 先用 axios `GET /api/auth/qq/start` 取回 `authUrl` 并把其中的 `state` 存进 `sessionStorage.qq_oauth_state`，再 `window.location.assign(authUrl)` 跳到 QQ 授权域——这段跳转不经 axios、不受 CSP `connect-src` 约束，回跳后由 `QQCallback` 用 axios 完成换取；`state` 是跨页面存活的唯一凭据，任何清理 `sessionStorage` 的逻辑都可能把它清掉而导致回调页报「state 不一致」。
+- **端点注册表**：`apiEndpoints.js` 以分组对象列出认证、会话、剧集、主题、壁纸、通知、管理、统计、翻译等路径（含 `:id` 风格的函数式端点；`ICONS` 分组与 `THEMES.UPLOAD_ICON`、`ADMIN.LOGIN` 已随图标引擎移除而删除）。`AUTH` 分组这一轮新增 QQ 互联三端点 `QQ_STATUS` / `QQ_START` / `QQ_CALLBACK`（`/api/auth/qq/{status,start,callback}`，后端未配置 `QQ_APPID`/`QQ_APPKEY` 时后两者返回 501）。它是导航索引而非唯一真源；仍有调用点内联字符串（如 `useTranslation` 的 `/api/translate`、`useNotifications` 的 `/api/auth/sse-ticket`、`useImageUpload` 的 `/api/episodes/upload`，以及 `axiosConfig` 里三处 `/api/auth/refresh`，刷新端点至今没有注册表条目），改动路径时要全仓搜索。
+- **两层缓存**：(1) 应用层：`SiteSettingsContext` 的 30 分钟站点配置缓存、`translationCache` 的 `localStorage` 机器翻译缓存（上限 2000 条、24 小时 TTL）、`offlineQueue` 的离线写操作队列（24 小时、单动作最多重试 3 次）、`Home` 的 `sessionStorage` 滚动位置（`home_scroll_pos`）；(2) 浏览器层：`vite-plugin-pwa` 生成的 Service Worker，但 `workbox.runtimeCaching` 已被刻意清空：API 响应可能包含当前用户的追番、历史、通知状态甚至超管的站点配置，登出后 Cache Storage 不会被自动清理，会构成共享设备上的隐私泄露，因此不再缓存任何 `/api/` 或 `/uploads/` 响应，并以 `navigateFallbackDenylist` 排除这两个前缀；离线数据一律由应用层（localStorage/离线队列）承担，登出时由 `clearClientData` 兜底清空。
+- **绕过 axios 的通道**：`EventSource`（通知流）、Altcha 挑战地址与个别原生 `fetch`（导出个人数据）不经过拦截器，必须自行处理 CSRF 与会话失效。既有做法是 SSE 先 `GET /api/auth/sse-ticket` 换一次性 ticket，再用 `new EventSource(apiUrl(API.NOTIFICATIONS.STREAM) + '?ticket=…')` 连接（URL 经 `apiUrl()` 补全为后端源站），失败后指数退避最多重连 5 次，并以 60 秒轮询 `unread-count` 兜底；`Login`/`Register` 的 Altcha 挑战地址同样经 `apiUrl('/api/auth/captcha')` 显式指向后端源站。QQ 登录则是唯一一条**整页离开 SPA** 的通道：`QQLoginButton` 先用 axios `GET /api/auth/qq/start` 取回 `authUrl` 并把其中的 `state` 存进 `sessionStorage.qq_oauth_state`，再 `window.location.assign(authUrl)` 跳到 QQ 授权域：这段跳转不经 axios、不受 CSP `connect-src` 约束，回跳后由 `QQCallback` 用 axios 完成换取；`state` 是跨页面存活的唯一凭据，任何清理 `sessionStorage` 的逻辑都可能把它清掉而导致回调页报「state 不一致」。
 
 ## 与 Furry-Drama-Tracker/backend 的契约边界
 
@@ -212,7 +212,7 @@ UI 图标不再是运行时资源：原 `IconContext`/`IconProvider` 图标引�
 | 第三方登录 | `QQLoginButton` 经 `GET /api/auth/qq/start` 取 `authUrl` 后整页跳转；`QQCallback` 用回跳的 `code`/`state` `POST /api/auth/qq/callback` 换会话 | 生成带 `state` 的授权地址、校验 `state`、发放与普通登录同构的 cookie 会话；未配置 `QQ_APPID`/`QQ_APPKEY` 时对 start/callback 返回 501 |
 | 错误语义 | 拦截器把 `401`/`403 + forceEmailChange`/`419`/`409`/`5xx` 翻译成登出、打标、刷新、事件提示；`api-error` 事件携带 `{message, error, ref}`，由 `errorMeta.formatErrorMessage` 统一拼成 `<错误码>: <文案> (<参考号>)` | 稳定使用这套状态码约定，并在 4xx/5xx 响应体里提供 `message` / `error`（`XXXYYYY`）/ `ref`（0–999999999 整数）三字段 |
 
-**跨域直连是默认部署形态（2026-11 起）。** `src/utils/apiBase.js` 的 `API_BASE_URL` 来自构建期环境变量 `VITE_API_BASE_URL`，生产未设置时默认直连后端源站 `https://fdt-api.xiedada.net`；`axiosConfig` 把它设为 `axios.defaults.baseURL`，`index.html` 里的 `__API_BASE_URL__` 占位符（CSP `connect-src`、RSS 订阅链接、启动遮罩备案号请求）由构建期 `htmlApiBasePlugin` 替换，后端返回的 `/uploads/...` 资源渲染前经 `assetUrl()` 补全源站，绕过 axios 的请求（SSE、Altcha 挑战、fetch 下载）经 `apiUrl()` 补全。设 `VITE_API_BASE_URL=''` 可退回同源相对路径（nginx 反代部署）。开发期由 `vite.config.js` 在 3000 端口把 `/api` 与 `/uploads` 代理到 `http://localhost:5000`。生产另有两条路径：同域 nginx（`try_files $uri $uri/ /index.html` 做 SPA 回退，`/api/` 与 `/uploads/` 反代后端，需配合空基址构建），或阿里云 ESA 纯静态托管——`esa.jsonc` 只声明构建与 SPA 回退，边缘函数反代（`edge/api-proxy.js`）已移除，API 由前端直连（细节见[构建、配置与部署](../operations/build-and-release.md)）。
+**跨域直连是默认部署形态（2026-11 起）。** `src/utils/apiBase.js` 的 `API_BASE_URL` 来自构建期环境变量 `VITE_API_BASE_URL`，生产未设置时默认直连后端源站 `https://fdt-api.xiedada.net`；`axiosConfig` 把它设为 `axios.defaults.baseURL`，`index.html` 里的 `__API_BASE_URL__` 占位符（CSP `connect-src`、RSS 订阅链接、启动遮罩备案号请求）由构建期 `htmlApiBasePlugin` 替换，后端返回的 `/uploads/...` 资源渲染前经 `assetUrl()` 补全源站，绕过 axios 的请求（SSE、Altcha 挑战、fetch 下载）经 `apiUrl()` 补全。设 `VITE_API_BASE_URL=''` 可退回同源相对路径（nginx 反代部署）。开发期由 `vite.config.js` 在 3000 端口把 `/api` 与 `/uploads` 代理到 `http://localhost:5000`。生产另有两条路径：同域 nginx（`try_files $uri $uri/ /index.html` 做 SPA 回退，`/api/` 与 `/uploads/` 反代后端，需配合空基址构建），或阿里云 ESA 纯静态托管：`esa.jsonc` 只声明构建与 SPA 回退，边缘函数反代（`edge/api-proxy.js`）已移除，API 由前端直连（细节见[构建、配置与部署](../operations/build-and-release.md)）。
 
 ```mermaid
 flowchart LR
@@ -242,11 +242,11 @@ flowchart LR
 
 ## 架构取舍
 
-**没有外部状态库，也没有服务端状态缓存——后台例外。** 前台的取舍仍是「零额外抽象 + 显式刷新」：四个 Context 覆盖真正全局的东西，其余数据留在组件与 hooks 里；跨层同步靠 `window` 自定义事件。后台自 2026-11 起通过 Refine（headless）引入 `@tanstack/react-query` 作为列表数据层，这是既定的跨层决策（`AGENTS.md` 的后台迁移方向）：新增后台列表页应使用 refine hooks，而不是再手写 fetch；前台公共页面保持「无缓存 + 显式刷新」，引入 Redux/Zustand 或把 TanStack Query 泛化到前台仍属跨层决策。
+**没有外部状态库，也没有服务端状态缓存，后台除外。** 前台的取舍仍是「零额外抽象 + 显式刷新」：四个 Context 覆盖真正全局的东西，其余数据留在组件与 hooks 里；跨层同步靠 `window` 自定义事件。后台自 2026-11 起通过 Refine（headless）引入 `@tanstack/react-query` 作为列表数据层，这是既定的跨层决策（`AGENTS.md` 的后台迁移方向）：新增后台列表页应使用 refine hooks 获取列表数据；前台公共页面保持「无缓存 + 显式刷新」，引入 Redux/Zustand 或把 TanStack Query 泛化到前台仍属跨层决策。
 
 **样式是纯 CSS 变量，没有 CSS-in-JS 也没有预处理器。** `src/index.css` 的 `:root` 声明间距、圆角、字号、阴影、动效曲线与 z-index 的设计 token；颜色 token 由 `ThemeContext` 的 effect 逐条 `setProperty` 到 `document.documentElement` 并附 `data-theme`，accent 色再由 `applyAccentColor` 派生十余个色调变量；壁纸额外写入 `--bg-image` / `--bg-opacity` / `--bg-blur` 与 `data-custom-bg`。因此切主题是「改自定义属性」，不重挂组件树、也没有主题加载态。代价是全局命名空间无隔离（token 名必须守规范）、`index.css` 是单文件大样式表，而组件内联 `style` 对象与 CSS 变量混用需要靠约定维持一致。
 
-**纯 JSX，无 TypeScript。** 全仓只有 `.js`/`.jsx`，约束靠 ESLint 9 flat config（`npm run lint` 带 `--max-warnings 0`）与人工评审；但 lint 的规则面已刻意放宽——react-hooks 插件的实验性规则、`no-unused-vars`、`no-empty`、`no-useless-escape`、`react-refresh/only-export-components` 等均被关闭（既有代码大量依赖空 catch 的静默失败语义），所以 lint 只拦截语法与基础规则问题，风格一致性完全靠人工评审。直接后果是前后端字段契约没有编译期校验，字段改名只能靠搜索与冒烟。
+**纯 JSX，无 TypeScript。** 全仓只有 `.js`/`.jsx`，约束靠 ESLint 9 flat config（`npm run lint` 带 `--max-warnings 0`）与人工评审；但 lint 的规则面已刻意放宽：react-hooks 插件的实验性规则、`no-unused-vars`、`no-empty`、`no-useless-escape`、`react-refresh/only-export-components` 等均被关闭（既有代码大量依赖空 catch 的静默失败语义），所以 lint 只拦截语法与基础规则问题，风格一致性完全靠人工评审。直接后果是前后端字段契约没有编译期校验，字段改名只能靠搜索与冒烟。
 
 **i18n 有两条独立路径。** UI 文案走 `src/locales/zh.js` / `en.js` 的静态字典与 `t('key.path')`（缺失时回退中文，再缺失就返回 key 本身，新文案必须两份都加）；数据库内容的多语言走另一条：`useTranslation` 先读 `field + Lang` 后缀字段，缺失时调 `/api/translate`（6 并发、15 秒超时）并写入 24 小时本地缓存，失败则展示原文。
 
@@ -267,9 +267,9 @@ flowchart LR
 
 ## 相关页面
 
-- [启动链与全局 Provider 树](./boot-and-providers.md)——L0–L2 的执行顺序、错误边界与不可改动的约束。
-- [HTTP 层、CSRF 与双 Token 刷新](./http-and-session.md)——L5 的拦截器链与会话语义。
-- [路由分区与访问守卫](./routing-and-guards.md)——L3 的完整规则与「守卫只是体验层」。
-- [状态管理与浏览器持久化契约](./state-and-persistence.md)——Context、localStorage 键与事件总线。
-- [后端契约地图](../integrations/backend-api-map.md)——端点分组与错误语义索引。
-- [构建、配置与部署](../operations/build-and-release.md)——代理、CSP、PWA 产物与发布流程。
+- [启动链与全局 Provider 树](./boot-and-providers.md)：L0–L2 的执行顺序、错误边界与不可改动的约束。
+- [HTTP 层、CSRF 与双 Token 刷新](./http-and-session.md)：L5 的拦截器链与会话语义。
+- [路由分区与访问守卫](./routing-and-guards.md)：L3 的完整规则与「守卫只是体验层」。
+- [状态管理与浏览器持久化契约](./state-and-persistence.md)：Context、localStorage 键与事件总线。
+- [后端契约地图](../integrations/backend-api-map.md)：端点分组与错误语义索引。
+- [构建、配置与部署](../operations/build-and-release.md)：代理、CSP、PWA 产物与发布流程。

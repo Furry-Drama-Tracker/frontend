@@ -1,7 +1,7 @@
 ---
 type: concept
 title: 领域模型与术语表
-description: 前端实际消费的领域实体与约定——剧集与单集字段、reviewStatus 审核态、收藏/文件夹/他人收藏夹、关注与观看历史、评分、创作者档案、通知类型、主题单壁纸槽模型、站点内容键，以及 user/creator/admin/superadmin 四种角色的权限含义。
+description: 前端实际消费的领域实体与约定：剧集与单集字段、reviewStatus 审核态、收藏/文件夹/他人收藏夹、关注与观看历史、评分、创作者档案、通知类型、主题单壁纸槽模型、站点内容键，以及 user/creator/admin/superadmin 四种角色的权限含义。
 tags: [domain-model, glossary, episodes, favorites, themes, roles, frontend]
 sources:
   - id: openwiki-source-1fe4306a261748bda5b78973
@@ -157,9 +157,9 @@ erDiagram
 
 **`isScheduled` 决定 `scheduledDate` 与 `releaseDate` 互斥**：提交时若 `isScheduled` 为真，`releaseDate` 一律置 `null`，`scheduledDate` 在勾选「不设预告日期」时也置 `null`；若为假，则 `scheduledDate` 置 `null`、`releaseDate` 取表单值（空则 `null`）。破坏这条互斥会让同一条单集同时带有「预告」与「已发布」两套时间语义。
 
-**单集写入现在要过人机校验，且创作者不得携带播放链接。** `AdminEpisodes` 的新增与修改请求体都带 `altcha: <payload>`（由页面里 `floating="auto"` 的 `CaptchaWidget` 提供），提交前没有 payload 就直接报 `adminEpisodes.captchaRequired` 而不发请求——对应后端的 `EPS0040`/`EPS0041`/`EPS0042`（写路由的 Altcha 门禁）。另一条与角色绑定的规则：`admin.role === 'creator'` 时前端在提交前 `delete submitData.platformLinks`（后端 `EPS0039`，播放链接由管理员审核设置，见后端 ADR-022）；由于单集更新走 `$set` 语义，省略该字段等于保持原值，编辑一条既有带链接的单集不会把旧链接清空。
+**单集写入现在要过人机校验，且创作者不得携带播放链接。** `AdminEpisodes` 的新增与修改请求体都带 `altcha: <payload>`（由页面里 `floating="auto"` 的 `CaptchaWidget` 提供），提交前没有 payload 就直接报 `adminEpisodes.captchaRequired` 而不发请求，对应后端的 `EPS0040`/`EPS0041`/`EPS0042`（写路由的 Altcha 门禁）。另一条与角色绑定的规则：`admin.role === 'creator'` 时前端在提交前 `delete submitData.platformLinks`（后端 `EPS0039`，播放链接由管理员审核设置，见后端 ADR-022）；由于单集更新走 `$set` 语义，省略该字段等于保持原值，编辑一条既有带链接的单集不会把旧链接清空。
 
-「一键转正预告集」是前端能观察到的最重要副作用：`SingleEpisodeManager` 的发布按钮把 `isScheduled` 置 `false`、`releaseDate` 置当前时间后调用 `PUT /api/episodes/single/:id`。该组件的注释记录了后端的连锁反应——`isUpcoming` 由 `true` 变 `false` 时把 `currentEpisodes` 加一，并向追番用户发通知；注意请求体本身并**不显式发送 `isUpcoming`**，转正判定是后端根据这次更新推断的。因此**单集操作会改动剧集级别的计数与通知**，不是纯子文档写入。
+「一键转正预告集」是前端能观察到的最重要副作用：`SingleEpisodeManager` 的发布按钮把 `isScheduled` 置 `false`、`releaseDate` 置当前时间后调用 `PUT /api/episodes/single/:id`。该组件的注释记录了后端的连锁反应：`isUpcoming` 由 `true` 变 `false` 时把 `currentEpisodes` 加一，并向追番用户发通知；注意请求体本身并**不显式发送 `isUpcoming`**，转正判定是后端根据这次更新推断的。因此**单集操作会改动剧集级别的计数与通知**，不是纯子文档写入。
 
 ## 审核态 reviewStatus
 
@@ -186,7 +186,7 @@ stateDiagram-v2
 - **「待审修改」是独立于 `reviewStatus` 的第二层状态**：已通过的剧集被再次编辑时，后端把改动放进 `pendingChanges` 并置 `hasPendingChanges`，原审核通过的字段继续对外展示；`changeSummary`（`pendingChangeSummary`）记录这轮改动说明，同时写入剧集版本历史。创作者再次编辑时，表单优先加载 `pendingChanges` 而不是正文，避免覆盖已上线内容。
 - **驳回重提**走 `POST /api/episodes/:id/resubmit`，把 `rejected` 拉回 `pending`。
 - **兜底不一致**：详情页的 noindex 判定写作 `episode.reviewStatus && episode.reviewStatus !== 'approved'`，即**缺失 `reviewStatus` 视为可收录**；而审核列表用 `ep.reviewStatus || 'pending'`、创作者档案列表用 `reviewStatus || 'approved'`。历史数据里没有 `reviewStatus` 的剧集因此在三处得到不同默认值。
-- 创作者（`role === 'creator'`）在后台只看到自己的剧集：列表走 `GET /api/creator/my-episodes`（fetchAll，`limit=200` 循环拉全量），而不是公开的 `/api/episodes`；其他后台角色走 `/api/episodes` 的 server 分页（`page/limit=20`，`sort=latest`），两者由 `refineDataProvider.js` 的 `my-episodes`/`episodes` 资源映射承载。
+- 创作者（`role === 'creator'`）在后台只看到自己的剧集：列表走 `GET /api/creator/my-episodes`（fetchAll，`limit=200` 循环拉全量）；其他后台角色走 `/api/episodes` 的 server 分页（`page/limit=20`，`sort=latest`），两者由 `refineDataProvider.js` 的 `my-episodes`/`episodes` 资源映射承载。
 
 审核操作面与字段级差异见[剧集发布与审核流程](../workflows/episode-publishing-and-review.md)。
 
@@ -225,7 +225,7 @@ stateDiagram-v2
 - **`watchedEpisodes` 存集号**，删除或重排单集会让历史记录指向不同的集，这是该模型固有的脆弱点。
 - **记录观看是显式动作**：只有用户点击平台跳转链接后才 `POST /api/histories/record`（`{ episodeId, episodeNumber }`），打开播放弹窗本身只做 `PUT /api/episodes/single/:id/view` 计数。记录成功后前端顺手 `PUT /api/notifications/read-episode/:episodeId`，把该剧集相关通知标记为已读。
 - **继续观看**由 `GET /api/histories/continue-watching` 提供，登录后首页拉取渲染「继续观看」栏。返回的元素就是历史记录本身：`episodeId` 已填充为剧集对象（取 `coverImage`、`title`、`totalEpisodes`），进度条宽度按 `watchedEpisodes.length / totalEpisodes` 计算，`totalEpisodes` 为 `null` 时进度固定为 0。删除单条历史用 `DELETE /api/histories/:episodeId`。
-- **一次请求拿到全部用户态**：`GET /api/episodes/:id/user-status` 返回 `isFollowing`、`followedAtEpisodes`、`watchedEpisodes`、`score`、`isFavorite`。新增用户侧状态时应扩展这个聚合端点，而不是各自打请求。
+- **一次请求拿到全部用户态**：`GET /api/episodes/:id/user-status` 返回 `isFollowing`、`followedAtEpisodes`、`watchedEpisodes`、`score`、`isFavorite`。新增用户侧状态时应扩展这个聚合端点，避免为每类用户态单独发请求。
 
 ## 评分 Rating
 
@@ -247,7 +247,7 @@ stateDiagram-v2
 
 - 创作者自己（`role` ∈ `{creator, admin, superadmin}`）在 `/admin/creator-profile` 编辑，走 `GET/PUT /api/creator-profile/my-profile`；`pending` 状态下表单整体禁用，避免重复提交。
 - 超管在 `/admin/creator-profiles` 审核：`PUT /api/admin/creator-profiles/:id/approve` 把 `pendingChanges` 落到正式字段并清空；`PUT .../reject` 保留 `pendingChanges` 供修改重提，请求体里的 `note` 由后端记录为 `reviewNote`，创作者侧在 `rejected` 状态下原样回显。
-- 公开页 `/creator/:id` 用 `GET /api/creator-profile/by-creator/:id`，响应是 `{ profile, episodes }` —— 档案与其剧集列表一次返回。
+- 公开页 `/creator/:id` 用 `GET /api/creator-profile/by-creator/:id`，响应是 `{ profile, episodes }`：档案与其剧集列表一次返回。
 
 ## 通知 Notification
 
@@ -313,7 +313,7 @@ stateDiagram-v2
 
 ## 站点内容键 SiteContent
 
-站点文案是「键 → 一条记录」的键值模型，`content` 字段是**JSON 字符串**（不是对象），前端各处 `JSON.parse` 后再取字段。
+站点文案是「键 → 一条记录」的键值模型，`content` 字段是**JSON 字符串**，前端各处 `JSON.parse` 后再取字段。
 
 | 键 | 消费方 | 内容形态 |
 | --- | --- | --- |
@@ -381,7 +381,7 @@ stateDiagram-v2
 ## 改动这几处时要连带检查什么
 
 - 改剧集字段：`AdminEpisodes` 表单、`EpisodeDetail` 展示、`EpisodeCard` 摘要、审核差异表 `PENDING_DIFF_FIELDS`、审核列表展示五处都要动；`EpisodeFormModal` 与 `useEpisodeForm` 目前是死代码。
-- 改剧集/单集写路由的入参：记得同时照顾 `altcha` payload（缺了前端会先自己挡下）与 `admin.role === 'creator'` 时被 `delete` 掉的 `platformLinks`——这两处不是通用表单逻辑，只写在 `AdminEpisodes` 的提交分支里。
+- 改剧集/单集写路由的入参：记得同时照顾 `altcha` payload（缺了前端会先自己挡下）与 `admin.role === 'creator'` 时被 `delete` 掉的 `platformLinks`。这两处不是通用表单逻辑，只写在 `AdminEpisodes` 的提交分支里。
 - 改审核取值：`ReviewStatusBadge` 的样式/标签映射、`AdminReview` 的 tab、`EpisodeDetail` 的 noindex 判定，以及上文提到的三处默认值分歧。
 - 改收藏/文件夹：`Profile`（增删改、移动、计数本地增减）与 `EpisodeDetail`（收藏按钮 + 文件夹选择器）是两条独立实现，容易只改一处。
 - 改站点内容结构：`AdminSiteContent` 的编辑器、`SitePage` 的宽松解析、`SiteSettingsContext` 的缓存 TTL 三者要一起评估，否则会出现「后台已保存、前台仍旧值」。

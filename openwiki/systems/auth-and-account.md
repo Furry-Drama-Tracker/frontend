@@ -60,7 +60,7 @@ verified:
 
 这一页覆盖用户侧账号的全部前端行为。先给出最重要的立场：**登录态的真相在 httpOnly cookie 与服务端，前端只持有一份可丢弃的快照**。所有「已登录」判断（`user` 非空）都是体验层的，真正的准入由后端按 cookie 会话判定；cookie、CSRF 与 401/419 刷新重试的机制在[HTTP 请求与会话生命周期](../architecture/http-and-session.md)，本页只讲账号流程如何消费它们。路由层的分区与守卫（谁能进入 `/profile`、`/admin`）见[路由分区与访问守卫](../architecture/routing-and-guards.md)。
 
-2026-11 用户系统重构后，本页的主线变化是：登录标识符改为 `identifier`（用户名或邮箱，含 `@` 按邮箱分流）；登录第一因素支持 **Passkey 单因素登录**（即使账号开启 2FA 也不再挑战第二因素）；新增 **QQ 互联登录**（取授权地址 → 整页跳转 → 回调页换会话）；2FA 第二因素来自登录响应的 `twoFactorMethods`（`totp`/`emailOtp`）并渲染成方法页签；原设备验证码链（`/verify-device`、`needDeviceVerify`）整体移除——新设备登录只发提醒邮件；`/two-factor` 页面扩展为 2FA 管理 + Passkey 凭据管理 + 备份码面板；管理员未开启 2FA 时被全局 `Force2FASetup` 模态拦截；`Profile` 展示 UID 并支持用户名改名。人机校验这一轮也扩了面：`CaptchaWidget` 统一承载 altcha 组件与 Cupcake 主题，除注册/登录/找回/重发外，反馈、举报与后台剧集写路由也都要过它。
+2026-11 用户系统重构后，本页的主线变化是：登录标识符改为 `identifier`（用户名或邮箱，含 `@` 按邮箱分流）；登录第一因素支持 **Passkey 单因素登录**（即使账号开启 2FA 也不再挑战第二因素）；新增 **QQ 互联登录**（取授权地址 → 整页跳转 → 回调页换会话）；2FA 第二因素来自登录响应的 `twoFactorMethods`（`totp`/`emailOtp`）并渲染成方法页签；原设备验证码链（`/verify-device`、`needDeviceVerify`）整体移除，新设备登录只发提醒邮件；`/two-factor` 页面扩展为 2FA 管理 + Passkey 凭据管理 + 备份码面板；管理员未开启 2FA 时被全局 `Force2FASetup` 模态拦截；`Profile` 展示 UID 并支持用户名改名。人机校验这一轮也扩了面：`CaptchaWidget` 统一承载 altcha 组件与 Cupcake 主题，除注册/登录/找回/重发外，反馈、举报与后台剧集写路由也都要过它。
 
 ## 页面地图
 
@@ -89,7 +89,7 @@ verified:
 
 沿用现有写法新增一个账号页，需要同时完成三件事，漏一项都是静默降级：
 
-1. **路由与登录态判空**：在 `App.jsx` 公共树里加一条扁平的 `<Route>`；需要登录的页面照抄内联判空 `user ? <Page user={user} /> : <Navigate to="/login" />`（仓库没有独立的 `RequireAuth` 组件），并补 `getRoutePageTitleKey` 的映射，否则标签页标题退化为站点名。
+1. **路由与登录态判空**：在 `App.jsx` 公共树里加一条扁平的 `<Route>`；仓库没有独立的 `RequireAuth` 组件，需要登录的页面照抄内联判空 `user ? <Page user={user} /> : <Navigate to="/login" />`，并补 `getRoutePageTitleKey` 的映射，否则标签页标题退化为站点名。
 2. **i18n 文案**：账号文案分布在 `auth.*`、`profile.*`、`devices.*`、`twoFactor.*` 四组键下，`src/locales/zh.js` 与 `src/locales/en.js` 必须同时补齐（zh 是回退语言，缺失键会显示原始 key）。
 3. **组件内再判一次空**：路由守卫只处理「跳走」，不保证组件内一定拿到 `user`。`UserDevices` 就额外在自己的 `useEffect` 里 `if (!user) navigate('/login')`，`AccountSecurity`/`DeleteAccount` 则直接依赖传入的 `user` 字段，因此它们只应被受保护路由渲染。
 
@@ -97,8 +97,8 @@ verified:
 
 `src/contexts/AuthContext.jsx` 暴露 `{ user, login, logout, initializing, getAuthHeaders, updateUser }`，但它不持有任何 token：
 
-- `getAuthHeaders()` **恒返回空对象**，保留它只是历史兼容——凭据由 `axios.defaults.withCredentials` 自动携带的 httpOnly cookie 承担。账号页组件普遍把它透传给 axios，看起来像在加鉴权头，实际不起作用。
-- `login(userData)` 只做两件事：`setUser`，以及把快照子集写进 `localStorage.user`（`_id`、`uid`、`accountId`、`username`、`isEmailVerified`、`role`、`avatar`）。注意**快照里没有 email**：`AccountSecurity` 显示的 `user.email` 来自 `/api/auth/me` 或登录响应，而不是本地快照。
+- `getAuthHeaders()` **恒返回空对象**，保留它只是历史兼容：凭据由 `axios.defaults.withCredentials` 自动携带的 httpOnly cookie 承担。账号页组件普遍把它透传给 axios，看起来像在加鉴权头，实际不起作用。
+- `login(userData)` 只做两件事：`setUser`，以及把快照子集写进 `localStorage.user`（`_id`、`uid`、`accountId`、`username`、`isEmailVerified`、`role`、`avatar`）。注意**快照里没有 email**：`AccountSecurity` 显示的 `user.email` 来自 `/api/auth/me` 或登录响应。
 - `updateUser(next)` 支持函数式更新，并在结果非空时重写快照。`TwoFactorPage`、`ForceEmailChange`、`Force2FASetup`、`Profile` 都靠它同步 `twoFactorEnabled`、`forceEmailChange`、`force2FASetup`、邮箱变更等字段。
 - `logout()` 先 `POST /api/auth/logout`，**无论成败**都清空 `user`，再 `await clearClientData()` 清掉 `localStorage` 的 `user`/`offline_queue` 与全部 Cache Storage（与后台登出共用同一工具），且不负责跳转；调用方（`NavBar` 的登出按钮、`ForceEmailChange` 成功页）自己决定去哪。
 
@@ -135,7 +135,7 @@ flowchart TD
 - **无快照也会请求 `/api/auth/me`**。这样只靠 cookie 的回访（换了标签页、清了 `localStorage`）也能恢复登录态；快照只是首屏避免闪烁的缓存。
 - **`params: { _t: Date.now() }`** 是为了绕开浏览器与中间层缓存；`skipRedirect: true` 让匿名访客收到 401 时既不跳转也不弹提示，直接落到「未登录」。
 - **会话创建的重试是 1 次、间隔 1 秒**，第二次失败只 `console.error`，不影响登录态。载荷是 `{ screenWidth, screenHeight, language }`（直接读 `window.screen` 与 `navigator.language`），与登录时的 `deviceInfo` 是两套字段来源。
-- **`user-sessions/create` 在每次应用启动（含刷新）都会随 `me` 成功再发一次**，因此「我的设备」的粒度是「每个通过 `me` 校验的浏览器启动」，不是「每次密码登录」。
+- **`user-sessions/create` 在每次应用启动（含刷新）都会随 `me` 成功再发一次**，因此「我的设备」的粒度是「每个通过 `me` 校验的浏览器启动」，仅凭 cookie 的回访启动同样会计入。
 
 ## 心跳与回前台同步
 
@@ -170,16 +170,16 @@ flowchart TD
 三个细节都是踩过坑之后定下来的：
 
 - **主题走容器选择器，不走 `theme` 属性**。altcha v3 启动时会清空组件自身的属性，`theme="cupcake"` 挂不住；`altcha/themes/cupcake.css` 是按 `[data-altcha-theme]` 容器选择器写的，所以外层 `div` 才是主题的落点。该 CSS 在 `src/main.jsx` 里全局导入（见[启动链与全局 Provider 树](../architecture/boot-and-providers.md)），组件本身不导入样式。
-- **`floating` 只在需要的地方开**。传 `"auto"` 时挑战以浮动气泡呈现（聚焦/提交时弹出），不再占表单内联空间——反馈弹窗、举报弹窗与 `AdminEpisodes` 的单集/剧集表单用这个；登录、注册、邮箱重发、友链申请保持内联。
+- **`floating` 只在需要的地方开**。传 `"auto"` 时挑战以浮动气泡呈现（聚焦/提交时弹出），不再占表单内联空间，反馈弹窗、举报弹窗与 `AdminEpisodes` 的单集/剧集表单用这个；登录、注册、邮箱重发、友链申请保持内联。
 - **挑战地址显式补源站**：`challenge={apiUrl('/api/auth/captcha')}`。跨域直连是默认部署形态，Web Component 不会自己相对前端域名解析这个路径；调用方可以传自己的 `challenge` 覆盖。
 
 payload 只能从 `statechange` 事件拿：监听器读 `ev.detail.payload` 存进组件 state，提交时作为 `altcha` 字段随请求发送。`Login` 用 callback ref 实现（元素切换时先解绑旧监听、清空 payload 再绑新的），因为同一组件会在「登录表单」和「忘记密码表单」两个分支里各渲染一次；其余调用方多用普通 `useRef` + 一次性 `useEffect`，弹窗类还会用 `key={captchaKey}` 强制重建以重置挑战。
 
-**缺 payload 现在是显式报错，不是静默吞掉。** `Login.handleSubmit`、`Register` 的提交、`FeedbackModal`、`ReportModal` 与 `AdminEpisodes` 都以 `if (!altchaPayload) { setError(t('…captchaRequired')); return; }` 开头——用户点提交会看到「请先完成人机校验」而不是毫无反应。只有 `VerifyEmail` 把 `!altchaPayload` 用在按钮 `disabled` 上，连点击都点不下去。
+**缺 payload 现在是显式报错，不是静默吞掉。** `Login.handleSubmit`、`Register` 的提交、`FeedbackModal`、`ReportModal` 与 `AdminEpisodes` 都以 `if (!altchaPayload) { setError(t('…captchaRequired')); return; }` 开头，用户点提交会看到「请先完成人机校验」。只有 `VerifyEmail` 把 `!altchaPayload` 用在按钮 `disabled` 上，连点击都点不下去。
 
 当前使用点共 7 处：`Login`、`Register`、`VerifyEmail`（按邮箱重发）、`FriendLinks`（申请友链）、`FeedbackModal`、`ReportModal`、`AdminEpisodes`（剧集与单集写路由）。后端对应错误码分别是 `FBK0014`（反馈）、`RPT0007`（举报）、`EPS0040`/`EPS0041`/`EPS0042`（剧集写路由）。
 
-仓库里**没有任何源码引用 `public/altcha.js`**（`index.html` 也没有 `<script>` 指向它）。它是随包发布的离线兜底/历史副本，与 `package.json` 的 `altcha` 依赖并列存在；改动验证码接入方式时不要误以为改那个文件就会生效。
+仓库里**没有任何源码引用 `public/altcha.js`**，`index.html` 也没有指向它的 `<script>`。它是随包发布的离线兜底/历史副本，与 `package.json` 的 `altcha` 依赖并列存在；改动验证码接入方式时不要误以为改那个文件就会生效。
 
 ## 注册流程
 
@@ -194,7 +194,7 @@ payload 只能从 `statechange` 事件拿：监听器读 `ev.detail.payload` 存
 
 提交体是 `{ ...formData, altcha, deviceInfo: getDeviceInfo() }`。失败时若响应带 `emailTaken`，页面不显示普通错误条，而是换成「该邮箱已注册过，直接登录即可」的引导条 + 跳转按钮，跳转时把已填邮箱带到 `/login?email=`（登录页对应地用 `?email=` 预填，且不覆盖用户已输入的值）。
 
-**注册成功不等于可用账号**：成功后组件切到 `registered` 状态，要求输入邮件里的 6 位验证码，调 `POST /api/auth/verify-email { code, email }`；验证成功后显示成功页并给出「去登录 / 回首页」。这一页没有重发入口——重发在 `/verify-email?email=` 的 `VerifyEmail` 组件里（内部再挂一个 altcha，调 `resend-verification-by-email`）。`Register` 里声明的 `codeResendLoading`/`codeResendMsg`/`codeResendSuccess` 三个 state 从未被使用，是这块 UI 演进后的残留。
+**注册成功不等于可用账号**：成功后组件切到 `registered` 状态，要求输入邮件里的 6 位验证码，调 `POST /api/auth/verify-email { code, email }`；验证成功后显示成功页并给出「去登录 / 回首页」。这一页没有重发入口。重发在 `/verify-email?email=` 的 `VerifyEmail` 组件里（内部再挂一个 altcha，调 `resend-verification-by-email`）。`Register` 里声明的 `codeResendLoading`/`codeResendMsg`/`codeResendSuccess` 三个 state 从未被使用，是这块 UI 演进后的残留。
 
 ## 登录分支：一个状态机
 
@@ -230,13 +230,13 @@ stateDiagram-v2
 两条硬性细节：
 
 - **每次提交先重置所有分支 state**，所以重复提交不会把上一次的视图叠在当前视图上。原 `needDeviceVerify`/`deviceLoginCode`/`fromDeviceVerify` 分支已随设备验证链移除。
-- **登录成功固定 `navigate('/')`**，不读 `location.state` 也不读 `from`。深链被守卫踢到 `/login` 后，登录完成只会回到首页——这是账号流程里最容易让人误期望落空的地方。
+- **登录成功固定 `navigate('/')`**，不读 `location.state` 也不读 `from`。深链被守卫踢到 `/login` 后，登录完成只会回到首页。这是账号流程里最容易让人误期望落空的地方。
 
 ### Passkey 单因素登录
 
 登录表单在浏览器支持 WebAuthn 且本机有平台验证器时（`browserSupportsWebAuthn()` + `platformAuthenticatorIsAvailable()`，来自 `@simplewebauthn/browser`）渲染「使用 Passkey 登录」按钮。点击后三步：
 
-1. `POST /api/auth/passkey/options`，体含 `identifier`（可空——空走可发现凭据/无用户名模式，非空限定用户）；
+1. `POST /api/auth/passkey/options`，体含 `identifier`（可空：空走可发现凭据/无用户名模式，非空限定用户）；
 2. 浏览器弹出的指纹/面容/PIN 仪式由 `startAuthentication({ optionsJSON: publicKey })` 发起；
 3. 把 attestation 响应 `POST /api/auth/passkey/verify?ceremonyKey=…` 交给后端，成功即 `login(verRes.data)` 并跳首页。
 
@@ -247,14 +247,14 @@ Passkey 是**单因素登录**：即使账号开启 2FA 也不再挑战第二因
 第三方登录是唯一会离开 SPA 的登录路径，分三段、跨两个页面：
 
 1. **发起**：登录表单底部固定渲染 `QQLoginButton`（QQ 品牌蓝 `#12B7F5` + Simple Icons 的 `SiQq` + "QQ登录"文案，尺寸继承 `.form-group button` 与密码登录、Passkey 按钮同高）。点击后 `GET /api/auth/qq/start` 拿 `authUrl`，把 URL 里的 `state` 存进 `sessionStorage.qq_oauth_state`（解析失败就不存），再 `window.location.assign(authUrl)` 跳到 QQ 授权页。
-2. **回跳**：QQ 把浏览器送回 `/auth/qq/callback?code=…&state=…`（用户取消时带 `error`），落点是懒加载的 `QQCallback`。它**故意不判 `user`**——此刻会话还不存在，套 `user ? … : <Navigate>` 只会把刚拿到的 `code` 丢掉。
+2. **回跳**：QQ 把浏览器送回 `/auth/qq/callback?code=…&state=…`（用户取消时带 `error`），落点是懒加载的 `QQCallback`。它**故意不判 `user`**：此刻会话还不存在，套 `user ? … : <Navigate>` 只会把刚拿到的 `code` 丢掉。
 3. **换取**：`QQCallback` 的 `useEffect` 按序判定：带 `error`/`error_description` → `auth.qqLoginCancelled`；缺 `code` → `auth.qqCallbackInvalid`；`sessionStorage` 里的 `state` 与回跳 `state` 都存在但不相等 → `auth.qqStateMismatch`（防 CSRF）；都过则 `POST /api/auth/qq/callback { code, state }`，成功后 `login(res.data)` 并 `navigate('/', { replace: true })`。`replace` 是为了把带 `code` 的历史条目换掉，避免回退/刷新时重放一个已被消费的授权码。
 
 几条实现约束：
 
 - 用 `exchangedRef` 顶住 StrictMode 的双跑，否则同一个 `code` 会被提交两次（第二次必然失败并把页面刷成错误态）。
 - 失败不自动跳转：只渲染 `formatApiError` 的结果（`<错误码>: <文案> (<参考号>)`）并给一个回 `/login` 的链接。
-- 后端未配置 `QQ_APPID`/`QQ_APPKEY` 时 `start`/`callback` 返回 **501**，`QQLoginButton` 把后端文案透出到登录页错误区——所以"QQ 登录按钮一直报错"通常先是后端配置问题，不是前端 bug。
+- 后端未配置 `QQ_APPID`/`QQ_APPKEY` 时 `start`/`callback` 返回 **501**，`QQLoginButton` 把后端文案透出到登录页错误区，所以"QQ 登录按钮一直报错"通常先查后端配置。
 - 部署侧必须把 `https://<前端域名>/auth/qq/callback` 登记成 QQ 互联后台的 `redirect_uri`。这条不在代码里，只能靠文档提醒。
 - 换取成功后走的是同一个 `login()`，因此 **QQ 用户与密码用户的快照形态完全一致**；后端若判定该 QQ 账号还需要补邮箱/开启 2FA，同样通过 `forceEmailChange`/`force2FASetup` 的既有链路表达。
 
@@ -263,13 +263,13 @@ Passkey 是**单因素登录**：即使账号开启 2FA 也不再挑战第二因
 `need2FA` 视图按 `twoFactorMethods` 渲染方法页签（`totp` 恒有；`emailOtp` 仅邮箱已验证时由后端下发）：
 
 - **TOTP 页签**：输入验证器 6 位码或备份码，`POST /api/auth/login-2fa { identifier, twoFactorToken, twoFactorChallenge, method: 'totp', deviceInfo }`。
-- **emailOtp 页签**：先「发送验证码」——`POST /api/auth/2fa/email-otp/send { twoFactorChallenge }`（`TWOFACTOR.EMAIL_OTP_SEND`），再输入邮件里的 6 位码，以 `method: 'emailOtp'` 提交同一端点。
+- **emailOtp 页签**：先「发送验证码」，`POST /api/auth/2fa/email-otp/send { twoFactorChallenge }`（`TWOFACTOR.EMAIL_OTP_SEND`），再输入邮件里的 6 位码，以 `method: 'emailOtp'` 提交同一端点。
 
 成功后与普通登录相同：`login(res.data)` 并 `navigate('/')`。
 
 ## 新设备登录：事后提醒而非拦截
 
-设备验证码链已移除：登录不再返回 `needDeviceVerify`，也没有 `/verify-device` 路由。「已知设备」由服务端判定——后端在每次登录成功时签发 `fdt-device` cookie（会话文档存其哈希），未识别设备只在登录成功后收到一封提醒邮件（受 `emailNotificationPrefs.newDeviceLogin` 控制），不再需要用户抄验证码或打开邮件链接。前端对这条链路零参与；`deviceInfo.js` 的 `getDeviceInfo()` 仍在注册/登录请求体里上报浏览器/系统/屏幕信息（含针对 Apple 版本号冻结的三处纠偏），仅作展示用途。
+设备验证码链已移除：登录不再返回 `needDeviceVerify`，也没有 `/verify-device` 路由。「已知设备」由服务端判定：后端在每次登录成功时签发 `fdt-device` cookie（会话文档存其哈希），未识别设备只在登录成功后收到一封提醒邮件（受 `emailNotificationPrefs.newDeviceLogin` 控制），不再需要用户抄验证码或打开邮件链接。前端对这条链路零参与；`deviceInfo.js` 的 `getDeviceInfo()` 仍在注册/登录请求体里上报浏览器/系统/屏幕信息（含针对 Apple 版本号冻结的三处纠偏），仅作展示用途。
 
 ## 二步验证与 Passkey 管理（TwoFactorPage）
 
@@ -282,13 +282,13 @@ Passkey 是**单因素登录**：即使账号开启 2FA 也不再挑战第二因
 
 `TwoFactorPage` 是一个四态向导（`disabled`/`setup`/`enabled`，外加一次性 `success` 展示）：
 
-1. `enable` 返回 `{ secret, otpauthUrl, backupCodes, secretBase32 }`，页面用 `qrcode` 库把 `otpauthUrl` 画成 data URL 的二维码（纯前端生成，不请求第三方），同时给出 `secretBase32`（RFC 4648 Base32，供验证器二维码/手动输入识别；内部存储格式是 base64，两个字段都会返回）和可展开的备份码。
+1. `enable` 返回 `{ secret, otpauthUrl, backupCodes, secretBase32 }`，页面用 `qrcode` 库把 `otpauthUrl` 画成 data URL 的二维码（纯前端生成），同时给出 `secretBase32`（RFC 4648 Base32，供验证器二维码/手动输入识别；内部存储格式是 base64，两个字段都会返回）和可展开的备份码。
 2. 输入 6 位动态码后 `verify-enable`，成功即 `setUser({ ...user, twoFactorEnabled: true })` 并切到 `enabled`。角色门控由后端执行：普通用户调 `enable` 得 403「普通用户不可开启两步验证」。
 3. `enabled` 视图反过来要求输入 6 位码才能 `disable`，成功后置 `twoFactorEnabled: false`；admin/superadmin 会被后端 403 拒绝（不可自行关闭，解锁走 `useradmin clear-2fa`）。
 
 **备份码展示统一走 `BackupCodesPanel`**（`TwoFactorPage` 与 `Force2FASetup` 共用）：2×5 对称网格大字排版，带「复制全部」（Clipboard API）与「导出 .txt」（Blob + 临时 `<a download>` 生成 `backup-codes-<accountId>-<时间戳>.txt`）两个操作。
 
-**Passkey 凭据管理**（同一页面内）：列出 `GET /api/passkeys`（名称、创建时间），注册新 Passkey 需先输当前密码做再认证 → `POST /api/passkeys/register/options?name=…`（带 `currentPassword`）→ 浏览器仪式（`@simplewebauthn/browser` 的 `startRegistration`）→ `POST /api/passkeys/register/verify?ceremonyKey=&name=`；`DELETE /api/passkeys/:id` 删除单条。页面会先探测 `browserSupportsWebAuthn()` 与 `platformAuthenticatorIsAvailable()` 决定是否展示注册区块。`components/TwoFactorAuth.jsx` 已删除——改 2FA 界面只改 `TwoFactorPage.jsx`。
+**Passkey 凭据管理**（同一页面内）：列出 `GET /api/passkeys`（名称、创建时间），注册新 Passkey 需先输当前密码做再认证 → `POST /api/passkeys/register/options?name=…`（带 `currentPassword`）→ 浏览器仪式（`@simplewebauthn/browser` 的 `startRegistration`）→ `POST /api/passkeys/register/verify?ceremonyKey=&name=`；`DELETE /api/passkeys/:id` 删除单条。页面会先探测 `browserSupportsWebAuthn()` 与 `platformAuthenticatorIsAvailable()` 决定是否展示注册区块。`components/TwoFactorAuth.jsx` 已删除，改 2FA 界面只改 `TwoFactorPage.jsx`。
 
 ## 强制设置 2FA（Force2FASetup）
 
@@ -298,7 +298,7 @@ Passkey 是**单因素登录**：即使账号开启 2FA 也不再挑战第二因
 2. 模态不可关闭，强制完成 TOTP 注册：`POST /api/2fa/enable`（展示 `secretBase32` 二维码）→ 输入动态码 `verify-enable` → 展示 `BackupCodesPanel`。
 3. 成功后 `onUpdate({ twoFactorEnabled: true, force2FASetup: false })` 解除拦截；后端的 force2FASetup 门禁同步拦截其余写操作（403 + `force2FASetup`），把管理员锁定在设置流程中。
 
-与 `ForceEmailChange` 一样，它只挂在公共分支——超管在 `/admin/*` 上被门禁拦截时弹窗不出现，要回前台才能看到。
+与 `ForceEmailChange` 一样，它只挂在公共分支。超管在 `/admin/*` 上被门禁拦截时弹窗不出现，要回前台才能看到。
 
 ## Profile：UID 与用户名改名
 
@@ -328,7 +328,7 @@ Passkey 是**单因素登录**：即使账号开启 2FA 也不再挑战第二因
 | 独立验证/重发 | `VerifyEmail` | `verify-email`、`resend-verification-by-email` | 依赖 `?email=`，重发需 altcha |
 | 变更邮箱 | `ChangeEmail` → `VerifyEmailChange` | `request-email-change` → `verify-email-change` | 双确认：旧密码发起，新邮箱收信确认 |
 
-`ChangeEmail` 只负责第一步：提交当前密码 + 新邮箱，`POST /api/auth/request-email-change` 成功后渲染「邮件已发送」，**页面上不显示新邮箱已生效**——真正的切换发生在 `VerifyEmailChange` 里，后者在 `/verify-email-change?token=…` 挂载时立刻 `POST /api/auth/verify-email-change`，用 `verifying`/`success`/`error` 三态展示结果并显示新邮箱，最后跳回 `/profile`。
+`ChangeEmail` 只负责第一步：提交当前密码 + 新邮箱，`POST /api/auth/request-email-change` 成功后渲染「邮件已发送」，**页面上不显示新邮箱已生效**，真正的切换发生在 `VerifyEmailChange` 里，后者在 `/verify-email-change?token=…` 挂载时立刻 `POST /api/auth/verify-email-change`，用 `verifying`/`success`/`error` 三态展示结果并显示新邮箱，最后跳回 `/profile`。
 
 ### 强制改邮箱拦截
 
@@ -338,11 +338,11 @@ Passkey 是**单因素登录**：即使账号开启 2FA 也不再挑战第二因
 2. `AuthContext` 监听该事件，给 `user` 打标。
 3. `AppContent` 在**公共分支**的返回值里按 `user?.forceEmailChange` 渲染 `ForceEmailChange`：一个 `closeOnOverlay={false}`、`closeOnEsc={false}`、`onClose` 为空函数的 `Modal`，提交 `PUT /api/auth/change-email { newEmail, password }`，成功后 `onUpdate({ email, isEmailVerified: false, forceEmailChange: false })` 解除拦截，并给出「登出」按钮。
 
-因为 `ForceEmailChange` 与 `Force2FASetup` 都只挂在公共分支，后台 `/admin/*` 上被拦截时弹窗不会出现，只有写操作失败——这与路由分区的不对称是同一件事，改动时需一并考虑。
+因为 `ForceEmailChange` 与 `Force2FASetup` 都只挂在公共分支，后台 `/admin/*` 上被拦截时弹窗不会出现，只有写操作失败。这与路由分区的不对称是同一件事，改动时需一并考虑。
 
 ## 设备与会话管理
 
-`/devices` 的 `UserDevices` 读 `GET /api/user-sessions/my`，把每条会话渲染成卡片：`deviceInfo.deviceType` 决定图标，`deviceName`（用户可改的别名，回退到浏览器名+版本）、`os`/`osVersion`、屏幕分辨率、`ip`、`loginAt`/`lastActiveAt`/`logoutAt`，并用三个徽标表达状态——`isActive`（在线/离线，离线卡片整体降透明度）、`isCurrent`（当前设备）、Apple 版本星标。
+`/devices` 的 `UserDevices` 读 `GET /api/user-sessions/my`，把每条会话渲染成卡片：`deviceInfo.deviceType` 决定图标，`deviceName`（用户可改的别名，回退到浏览器名+版本）、`os`/`osVersion`、屏幕分辨率、`ip`、`loginAt`/`lastActiveAt`/`logoutAt`，并用三个徽标表达状态：`isActive`（在线/离线，离线卡片整体降透明度）、`isCurrent`（当前设备）、Apple 版本星标。
 
 可执行的动作与约束：
 
@@ -352,7 +352,7 @@ Passkey 是**单因素登录**：即使账号开启 2FA 也不再挑战第二因
 | 登出其他设备 | `DELETE /api/user-sessions/my/all` | 按钮仅在 `activeCount > 1` 时出现；**调用后不重新拉取列表**，页面提示成功但卡片仍显示旧状态，需手动刷新或重进页面 |
 | 重命名设备 | `PUT /api/user-sessions/:id/name { deviceName }` | 行内编辑，Enter 保存、Esc 取消 |
 
-所有删除类操作都先弹 `ConfirmModal`（`danger`/`warning` 两种类型），成功后 3 秒自动清除提示条。注意这些组件里的路径都是**内联字面量**，而不是 `API.USER_SESSIONS.*` 常量（该常量只有 `AuthContext` 用到），重命名端点的风险因此是双份的。
+所有删除类操作都先弹 `ConfirmModal`（`danger`/`warning` 两种类型），成功后 3 秒自动清除提示条。注意这些组件里的路径都是**内联字面量**；`API.USER_SESSIONS.*` 常量只有 `AuthContext` 用到，重命名端点的风险因此是双份的。
 
 ## 账号安全入口与数据导出
 
@@ -393,6 +393,6 @@ Passkey 是**单因素登录**：即使账号开启 2FA 也不再挑战第二因
 
 - 静态：`npm run lint`、`npm run build`。
 - 冒烟主路径：注册（含错邮箱/重复邮箱）→ 邮箱验证码 → 登录（用户名与邮箱各一次，验证大小写折叠）→ Passkey 注册与登录 → 2FA（TOTP 与邮箱 OTP 两种方法）→ 管理员账号验证 force2FASetup 阻断 → 用户名改名（预检 + 冷却）→ 忘记密码 → 重置后重新登录。
-- 边界：未完成 altcha 直接点提交（应看到 `captchaRequired` 文案而不是无反应）、普通用户访问 `/two-factor` 点启用（应得 403 文案）、会话过期时点数据导出（应显示失败而不是白屏）、QQ 登录在未配置 `QQ_APPID` 的后端上点击（应透出 501 文案）、手工把 `sessionStorage.qq_oauth_state` 改成别的值再回跳（应报 state 不一致）。
+- 边界：未完成 altcha 直接点提交（应看到 `captchaRequired` 文案）、普通用户访问 `/two-factor` 点启用（应得 403 文案）、会话过期时点数据导出（应显示失败文案）、QQ 登录在未配置 `QQ_APPID` 的后端上点击（应透出 501 文案）、手工把 `sessionStorage.qq_oauth_state` 改成别的值再回跳（应报 state 不一致）。
 
 更完整的门禁清单见[验证与质量门禁](../testing/verification-and-quality-gates.md)；通知与邮件偏好（`/settings` 的 `email-notification-prefs`）见[通知与实时推送](notifications.md)。

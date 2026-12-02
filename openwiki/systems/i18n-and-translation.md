@@ -77,26 +77,26 @@ flowchart TD
 
 `I18nContext.jsx` 只认识两种语言：`translations = { zh, en }`，配 `SUPPORTED_LANGUAGES`（供语言选择器渲染）与 `LOCALE_MAP`（`zh → zh-CN`、`en → en-US`）。Provider 暴露 `{ lang, t, switchLang, supportedLanguages, locale }`。`locale` 是给 `Intl` 用的完整标签，后台表格里的 `new Date(x).toLocaleString(locale)` 全靠它，改动 `LOCALE_MAP` 会同时影响时间格式与 `<html lang>`。
 
-**硬约束**：新增 UI 文案必须同时写进 `src/locales/zh.js` 与 `src/locales/en.js`（`AGENTS.md:40` 的项目约定，另在后台页面约定处重复了一次）。这条**只靠约定**——没有构建期校验、没有测试期望、也没有 lint 规则；两份文件当前同为 2132 行、键序严格对应，是人工保持的结果而不是机制保证。真正兜底的只有下面的回退语义。
+**硬约束**：新增 UI 文案必须同时写进 `src/locales/zh.js` 与 `src/locales/en.js`（`AGENTS.md:40` 的项目约定，另在后台页面约定处重复了一次）。这条**只靠约定**：没有构建期校验、没有测试期望、也没有 lint 规则；两份文件当前同为 2132 行、键序严格对应，全靠人工维护。真正兜底的只有下面的回退语义。
 
 ### `t()` 的解析、插值与回退
 
 `t(key, params)` 的实现刻意很小：
 
 1. 用 `.` 拆分 key 后在当前语言字典里逐层下钻。
-2. 取到值后，若传了 `params` 且值是字符串，用 `/\{(\w+)\}/g` 替换占位符；**参数缺失时保留 `{name}` 字面量**而不是替换成空串（所以漏传参数在界面上是可见的）。
+2. 取到值后，若传了 `params` 且值是字符串，用 `/\{(\w+)\}/g` 替换占位符；**参数缺失时保留 `{name}` 字面量**（所以漏传参数在界面上是可见的）。
 3. 当前语言没有该键时，用同一路径在 `zh` 字典里再查一次。
 4. `zh` 也没有则**返回 key 字符串本身**。
 5. 非字符串值（对象、数组）原样返回，这使 `t()` 理论上可承载结构化文案，但现有 locale 文件里全部是字符串。
 
 由此得到两条排障事实：
 
-- **英文缺键的表现是「显示中文」，不是显示 key**——因为 zh 是回退语言。这类漏配静默无害，只能靠人工审 en 文案或对比两份文件发现。
+- **英文缺键的表现是「显示中文」，不是显示 key**，因为 zh 是回退语言。这类漏配静默无害，只能靠人工审 en 文案或对比两份文件发现。
 - **只有 zh 也缺时才看到裸 key**（例如页面上出现 `settings.someNewLabel`）。这是定位漏配最强的信号，看到就说明 `t()` 的 key 与两份字典都不匹配（常见于重命名 key 后忘了改调用点）。
 
 `zh.js` 与 `en.js` 是同一套命名空间（`common.*`、`nav.*`、`notification.*`、`browserCompat.*`、`sitePage.*`、`settings.*`、`pageTitle.*`、`adminXxx.*` 等）的平行结构，两份当前**同为 2132 行、同名键落在同一行号**，出现新命名空间时两份都要建。带插值的典型用法是通知文案：`t('notification.newEpisode', { title, ep })`、`t('notification.feedbackReply', { reply })`。近期新增的键包括：`notification.newEpisodeCustom` / `newEpisodePreviewCustom` / `previewVideoUpdateCustom` / `previewInfoUpdateCustom`（通知携带自定义集号 `metadata.episodeLabel` 时的变体模板）、`timeline.newEpisodeCustom`、以及 `singleEpisode.*` 与 `adminEpisodes.*` 下的 `episodeLabel` / `episodeLabelHint` / `episodeLabelPlaceholder`（「显示序号」表单三件套）与 `mobileReorderHint` / `moveUp` / `moveDown`（窄屏卡片排序按钮与提示，与桌面的 `reorderHint` 并列，两个键不能互相替代）；同时 `adminAnalytics.title`、`adminReports.title` 的 emoji 已从两份字典中移除（后台标题统一交给 PageHeader 骨架）。
 
-登录页那一波改动又加了七条：QQ 互联六个（`auth.qqLogin` / `qqSigningIn` / `qqLoginFailed` / `qqLoginCancelled` / `qqCallbackInvalid` / `qqStateMismatch`，`zh.js:233-238`）与 Altcha 的 `auth.captchaRequired`（`zh.js:240`）。**`captchaRequired` 暴露了这份字典的一条隐性规律：同一个语义按命名空间各存一份，没有共享 key**——`auth`、`feedback`、`report`、`adminEpisodes` 四处都有同名的 `captchaRequired`（`zh.js:240` / `573` / `638` / `1186`），文案一致但键互相独立，改提示语要四处一起改。另有一个易混项：`friendLink.captchaRequired`（`zh.js:666`，文案是「请输入验证码」）属于旧的图形验证码表单，语义与 Altcha 那四处不同，不要顺手合并。
+登录页那一波改动又加了七条：QQ 互联六个（`auth.qqLogin` / `qqSigningIn` / `qqLoginFailed` / `qqLoginCancelled` / `qqCallbackInvalid` / `qqStateMismatch`，`zh.js:233-238`）与 Altcha 的 `auth.captchaRequired`（`zh.js:240`）。**`captchaRequired` 暴露了这份字典的一条隐性规律：同一个语义按命名空间各存一份，没有共享 key**。`auth`、`feedback`、`report`、`adminEpisodes` 四处都有同名的 `captchaRequired`（`zh.js:240` / `573` / `638` / `1186`），文案一致但键互相独立，改提示语要四处一起改。另有一个易混项：`friendLink.captchaRequired`（`zh.js:666`，文案是「请输入验证码」）属于旧的图形验证码表单，语义与 Altcha 那四处不同，不要顺手合并。
 
 ### 初始语言判定
 
@@ -108,11 +108,11 @@ Provider 的 `useState` 初始化器按序判定：`localStorage.lang` 是受支
 
 `switchLang(newLang)` 先校验目标语言在 `translations` 里、且不同于当前语言，然后 **写 `localStorage.lang` 并 `window.location.reload()`**，不做状态更新。
 
-原因写在代码注释里且值得记住：head 内联脚本必须在**文档解析期**就把 `<html lang>` 与 `content-language` / `language` meta 写对，浏览器翻译、拼写检查、无障碍服务才会在初始加载时正确识别语言；如果只在 React 挂载后改 DOM，可能已经错过浏览器的首次语言判定。代价是切换语言会丢失当前页面状态与滚动位置，这是刻意的取舍。因此 Provider 里 `lang` 状态在运行期实际上不会变化，`switchLang` 之外没有别的写入口。
+原因写在代码注释里：head 内联脚本必须在**文档解析期**就把 `<html lang>` 与 `content-language` / `language` meta 写对，浏览器翻译、拼写检查、无障碍服务才会在初始加载时正确识别语言；如果只在 React 挂载后改 DOM，可能已经错过浏览器的首次语言判定。代价是切换语言会丢失当前页面状态与滚动位置，这是刻意的取舍。因此 Provider 里 `lang` 状态在运行期实际上不会变化，`switchLang` 之外没有别的写入口。
 
 ### 语言元数据的同步
 
-`lang` 变化（实际是挂载）时，一个 effect 会写 `localStorage.lang`，并把下列位置统一设成**完整 locale**：`document.documentElement.lang`、`meta[property="og:locale"]`（不存在则创建）、`meta[http-equiv="content-language"]`、`meta[name="language"]`（不存在则创建）。`index.html` 里静态写死的是 `zh-CN`，`<noscript>` 刻意做成中英双语，避免浏览器通过纯中文内容误判语言——这几点与启动链里的说明是同一件事的两端。
+`lang` 变化（实际是挂载）时，一个 effect 会写 `localStorage.lang`，并把下列位置统一设成**完整 locale**：`document.documentElement.lang`、`meta[property="og:locale"]`（不存在则创建）、`meta[http-equiv="content-language"]`、`meta[name="language"]`（不存在则创建）。`index.html` 里静态写死的是 `zh-CN`，`<noscript>` 刻意做成中英双语，避免浏览器通过纯中文内容误判语言。这几点与启动链里的说明是同一件事的两端。
 
 ### HMR 安全的 context 对象
 
@@ -124,8 +124,8 @@ Provider 的 `useState` 初始化器按序判定：`localStorage.lang` 是受支
 
 UI 文案并非 100% 收敛在 `src/locales/`，还有两处必须单独维护：
 
-- **`index.html` 的旧浏览器遮罩**：body 末段 ES5 脚本内置自己的 `I18N.zh` / `I18N.en`（标题、原因、下载入口、`langToggle` 等），必须早于任何模块下载就能渲染，所以不可能引用 `src/locales/`。它的字段与 `zh.js` 的 `browserCompat.*` 高度重合但**不是同一份**，改文案要改两处。
-- **`src/main.jsx` 的原生表单校验文案**：`VALIDATION_MSG_MAP` 中英两套，语言取自 `document.documentElement.lang` 前缀（而不是 React i18n），因为在文档级 `invalid` 监听里没有 React 上下文。
+- **`index.html` 的旧浏览器遮罩**：body 末段 ES5 脚本内置自己的 `I18N.zh` / `I18N.en`（标题、原因、下载入口、`langToggle` 等），必须早于任何模块下载就能渲染，所以不可能引用 `src/locales/`。它的字段与 `zh.js` 的 `browserCompat.*` 高度重合，但两份各自独立维护，改文案要改两处。
+- **`src/main.jsx` 的原生表单校验文案**：`VALIDATION_MSG_MAP` 中英两套，语言取自 `document.documentElement.lang` 前缀，因为在文档级 `invalid` 监听里没有 React 上下文、拿不到 React i18n 的当前语言。
 
 ## 路径二：后端内容的按需机器翻译
 
@@ -134,7 +134,7 @@ UI 文案并非 100% 收敛在 `src/locales/`，还有两处必须单独维护�
 `useTranslation()` 基于 `useI18n().lang`，对外给出 `getLocalizedField` 与 `getLocalizedTitle` / `getLocalizedDescription` / `getLocalizedName` / `getLocalizedSubtitle` / `getLocalizedContent`。`getLocalizedField(item, field)` 的优先级：
 
 1. `lang === 'zh'` → 直接返回 `item[field]`（中文是源语言，永不翻译）。
-2. 否则把语言码首字母大写拼成后缀（`en` → `En`），若 `item.titleEn` 有值就直接用——**服务端预置译文优先，不发任何请求**。
+2. 否则把语言码首字母大写拼成后缀（`en` → `En`），若 `item.titleEn` 有值就直接用，**服务端预置译文优先，不发任何请求**。
 3. 否则取 `item[field]` 原文；原文为空返回空串。
 4. 原文非空时依次检查：内存/持久缓存命中 → 返回译文；`failedRef` 已登记 → 返回原文；`pendingRef` 已登记 → 返回原文；都没有才 `requestTranslation` 并入队，**本次仍然返回原文**，等请求回来再触发重渲染。
 
@@ -149,17 +149,17 @@ UI 文案并非 100% 收敛在 `src/locales/`，还有两处必须单独维护�
 | 机制 | 实现 | 效果 |
 | --- | --- | --- |
 | 并发上限 | `MAX_CONCURRENT = 6` + `activeRequests` 计数 | 单条翻译最多 6 个在飞 |
-| 排队 | `requestQueue` 数组，FIFO，`processQueue()` 在每次完成/失败后递归续批 | 超出的请求挂起而不是被丢弃 |
+| 排队 | `requestQueue` 数组，FIFO，`processQueue()` 在每次完成/失败后递归续批 | 超出的请求挂起排队等待 |
 | 超时 | `REQUEST_TIMEOUT = 15000`（显式传 `timeout`，覆盖 axios 全局 15s） | 慢请求按失败处理 |
-| 请求体 | `POST /api/translate`，`{ key: text, targetLang }` | 注意字段名是 `key`，值是**原文全文**而非 i18n 键 |
+| 请求体 | `POST /api/translate`，`{ key: text, targetLang }` | 注意字段名是 `key`，值是**待翻译的原文全文** |
 | 成功 | `res.data.translation` → `setCache` → `resolve(译文)` | 天然进入跨会话缓存 |
 | 失败 | `catch` → `resolve(null)`，不写缓存 | 上层决定展示原文并标记 |
 
-所有翻译请求都带 `skipRedirect: true`，这是与 `axiosConfig.js` 401 拦截器的配合：翻译失败绝不会把用户弹去登录页。但要注意拦截器的其余部分仍会执行——清 `localStorage.user` 并派发 `auth:session-expired`——只是省掉了 `window.location.href = '/login'` 这一步跳转。
+所有翻译请求都带 `skipRedirect: true`，这是与 `axiosConfig.js` 401 拦截器的配合：翻译失败绝不会把用户弹去登录页。但要注意拦截器的其余部分仍会执行：清 `localStorage.user` 并派发 `auth:session-expired`，只省掉了 `window.location.href = '/login'` 这一步跳转。
 
 ### 去重：三层，键是「语言 + 原文」
 
-`requestTranslation(text, lang)` 的缓存键是 `` `${lang}:${text}` ``——**基于原文内容而不是字段名或实体 id**。因此两个实体只要中文原文完全相同（例如同名分类、重复的「暂无简介」占位），就只会有一次请求、一条缓存。
+`requestTranslation(text, lang)` 的缓存键是 `` `${lang}:${text}` ``，即**按原文内容取键**。因此两个实体只要中文原文完全相同（例如同名分类、重复的「暂无简介」占位），就只会有一次请求、一条缓存。
 
 去重分三层，依次生效：内存/持久缓存命中（同步返回 resolved Promise）→ `inFlightRequests` Map（在飞请求复用同一 Promise）→ `requestQueue.find`（尚在排队、还没被 `processQueue` 取走的同键请求复用同一 Promise）。三层都空了才会真正入队。这也是 `SitePage` 能把 `getLocalizedContent(...)` 的结果再喂给 `TranslatableText` 而不产生双倍请求的原因。
 
@@ -198,7 +198,7 @@ sequenceDiagram
 - `failedRef`（Set，按 cacheKey 打标）在 resolve 为 `null` 时登记，此后该实例对该字符串**永远返回原文**，不再发请求；
 - 成功时 `failedRef.delete(cacheKey)` 并 `scheduleTick()`。
 
-`tick` 是唯一的强制重渲染开关：`scheduleTick` 用 100ms `setTimeout` 防抖（同一批返回的多个译文只触发一次渲染），`mountedRef` 守卫避免卸载后 setState。`getLocalized*` 的回调依赖里包含 `tick`，因此 tick 变化会换掉函数身份，让消费组件的 memo 失效并重渲染——这也是为什么在渲染期读一个可变对象（`translationCache`）是安全的：读取本身不会触发渲染，tick 才是触发器。
+`tick` 是唯一的强制重渲染开关：`scheduleTick` 用 100ms `setTimeout` 防抖（同一批返回的多个译文只触发一次渲染），`mountedRef` 守卫避免卸载后 setState。`getLocalized*` 的回调依赖里包含 `tick`，因此 tick 变化会换掉函数身份，让消费组件的 memo 失效并重渲染。这也是为什么在渲染期读一个可变对象（`translationCache`）是安全的：读取本身不会触发渲染，tick 才是触发器。
 
 两个必须知道的作用域限制：
 
@@ -237,7 +237,7 @@ sequenceDiagram
 
 真实的调用点经常把两者叠在一起，形成「服务端文案 → UI 兜底」的回退链：
 
-- `Home`：`getLocalizedContent(siteSettingsData, 'welcomeTitle') || t('home.welcomeTitle')` —— 后台没填欢迎语就用 locales 里的默认文案。
+- `Home`：`getLocalizedContent(siteSettingsData, 'welcomeTitle') || t('home.welcomeTitle')`，后台没填欢迎语就用 locales 里的默认文案。
 - `NavBar`：`getLocalizedContent(siteSettingsData, 'siteName') || t('site.defaultName')`。
 - `SitePage`：先用 `resolveContent` 处理 `{ zh, en }` 与 `content`/`contentEn`/`contentZh` 几种历史数据形状，再把结果交给 `TranslatableBlock`；`content` 字段解析失败时整体回落为原文。
 - `FooterBeian`：`getLocalizedContent(aboutData, 'copyright') || aboutData.copyright || ''`。
@@ -252,7 +252,7 @@ sequenceDiagram
 
 ## 改动检查清单
 
-- **新增/重命名 UI 文案**：同时改 `src/locales/zh.js` 与 `src/locales/en.js`；`browserCompat.*` 还要同步 `index.html` 的内联字典。页面上出现裸 key 就是漏配，显示中文说明只漏了英文。**改「验证码」一类跨页面文案时先 `grep` 同名键**——`captchaRequired` 这类通用语义在四个命名空间里各有一份，只改当前页会出现同一句提示在不同表单里措辞不一致。
+- **新增/重命名 UI 文案**：同时改 `src/locales/zh.js` 与 `src/locales/en.js`；`browserCompat.*` 还要同步 `index.html` 的内联字典。页面上出现裸 key 就是漏配，显示中文说明只漏了英文。**改「验证码」一类跨页面文案时先 `grep` 同名键**：`captchaRequired` 这类通用语义在四个命名空间里各有一份，只改当前页会出现同一句提示在不同表单里措辞不一致。
 - **新增后端多语言字段**：后端需要产出 `fieldEn` 之类的成对字段；前端用 `getLocalizedField(item, 'field')` 或加一个 `getLocalizedXxx` 别名即可自动获得「预置译文优先、缺失才机器翻译」的行为。命名要避开 `content`/`title` 之外的自造后缀。
 - **新增语言**：`translations`（两份字典）、`SUPPORTED_LANGUAGES`、`LOCALE_MAP`、`index.html` 内联脚本的判定与 `I18N` 字典、以及后缀大写拼接逻辑（只支持单段语言码）全部要动。
 - **调整缓存/限流**：`MAX_CONCURRENT`、`REQUEST_TIMEOUT`、`MAX_CACHE_ENTRIES`、`CACHE_TTL` 都是模块常量，改动会同时影响 `useTranslation` 与 `TranslatableText` 的观感（翻译出现延迟 vs 请求数量）。

@@ -40,7 +40,7 @@ verified:
 
 # 通知投递：SSE、轮询与 Web Push
 
-通知是这个前端里唯一一条长连接，也是唯一一处"鉴权不靠请求头、页面状态要靠轮询兜底"的数据流。整条链路的宿主只有一个组件：[`NavBar`](../../src/components/NavBar.jsx)——它调用 `useNotifications` 建立事件流并持有未读数，调用 `usePushNotifications` 管理浏览器推送订阅，并在通知面板里把后端下发的通知翻译成文案。后端端点清单本身在[后端 API 契约地图](../integrations/backend-api-map.md)，本页讲前端如何消费它、在什么条件下会静默降级、以及改动时哪些地方必须同步。
+通知是这个前端里唯一一条长连接，也是唯一一处"鉴权不靠请求头、页面状态要靠轮询兜底"的数据流。整条链路的宿主只有一个组件：[`NavBar`](../../src/components/NavBar.jsx)。它调用 `useNotifications` 建立事件流并持有未读数，调用 `usePushNotifications` 管理浏览器推送订阅，并在通知面板里把后端下发的通知翻译成文案。后端端点清单本身在[后端 API 契约地图](../integrations/backend-api-map.md)，本页讲前端如何消费它、在什么条件下会静默降级、以及改动时哪些地方必须同步。
 
 **核心不变量：未读数的权威值在后端。** SSE 事件与 60 秒轮询都是"把后端算好的数写进本地 state"，前端**不因为收到新通知而本地 +1**；只有显式的已读/删除操作才会做一次本地递减，且下一次轮询会校正。
 
@@ -57,13 +57,13 @@ verified:
 
 ## 状态归属：NavBar 是唯一宿主
 
-`useNotifications` 与 `usePushNotifications` 都没有 Provider、也不进任何 Context，状态完全活在 NavBar 这一棵子树里。`AppContent` 在普通路由分支渲染 `<NavBar />`，而 `/admin` 走的是另一条分支、只渲染 `AdminLayout`——因此**后台页面里没有 SSE 连接、没有徽标、也不会更新 PWA 角标**。这是"通知是前台用户侧功能"的具体体现，也意味着一进后台就等于断开实时通道（`user` 不变，重连逻辑不会自发起作用）。
+`useNotifications` 与 `usePushNotifications` 都没有 Provider、也不进任何 Context，状态完全活在 NavBar 这一棵子树里。`AppContent` 在普通路由分支渲染 `<NavBar />`，而 `/admin` 走的是另一条分支、只渲染 `AdminLayout`，因此**后台页面里没有 SSE 连接、没有徽标、也不会更新 PWA 角标**。这是"通知是前台用户侧功能"的具体体现，也意味着一进后台就等于断开实时通道（`user` 不变，重连逻辑不会自发起作用）。
 
-`useNotifications` 暴露的 shape 是 `{ notifications, unreadCount, loading, markAllRead, markRead, clearRead, deleteNotification, deleteAllRead, refreshNotifications }`，内部另有三类 ref：连接 `sseRef`、重连定时器 `reconnectTimerRef`、尝试计数 `reconnectAttemptsRef`，以及一个用于卸载后抑制 setState 的 `mountedRef`。NavBar 实际只解构了 `notifications`、`unreadCount`、`loading`、`markAllRead`、`clearRead`、`deleteAllRead`、`refreshNotifications`——**单条 `markRead` 与 `deleteNotification` 有实现但没有调用点**，这是下面"点击不置读"的原因。
+`useNotifications` 暴露的 shape 是 `{ notifications, unreadCount, loading, markAllRead, markRead, clearRead, deleteNotification, deleteAllRead, refreshNotifications }`，内部另有三类 ref：连接 `sseRef`、重连定时器 `reconnectTimerRef`、尝试计数 `reconnectAttemptsRef`，以及一个用于卸载后抑制 setState 的 `mountedRef`。NavBar 实际只解构了 `notifications`、`unreadCount`、`loading`、`markAllRead`、`clearRead`、`deleteAllRead`、`refreshNotifications`。**单条 `markRead` 与 `deleteNotification` 有实现但没有调用点**，这是下面"点击不置读"的原因。
 
 ## 建链：ticket → SSE
 
-`EventSource` 无法设置自定义请求头，而本项目的会话凭据是 httpOnly cookie + CSRF 头，因此后端提供了一个"用 cookie 换一次性票据"的入口：先走普通 axios `GET /api/auth/sse-ticket`（自动携带 cookie、受拦截器管辖），拿到 `ticket` 后拼接成 `new EventSource(`${API.NOTIFICATIONS.STREAM}?ticket=...`)`。ticket 是查询参数里唯一的鉴权载体，所以**每次重连都必须重新换票**，这也是重连入口被写成可复用的 `connectSSE` 而不是只捕获 `EventSource` 实例的原因。
+`EventSource` 无法设置自定义请求头，而本项目的会话凭据是 httpOnly cookie + CSRF 头，因此后端提供了一个"用 cookie 换一次性票据"的入口：先走普通 axios `GET /api/auth/sse-ticket`（自动携带 cookie、受拦截器管辖），拿到 `ticket` 后拼接成 `new EventSource(`${API.NOTIFICATIONS.STREAM}?ticket=...`)`。ticket 是查询参数里唯一的鉴权载体，所以**每次重连都必须重新换票**，这也是重连入口被写成可复用的 `connectSSE` 的原因。
 
 注意 `'/api/auth/sse-ticket'` 是**内联字面量**，不在 `apiEndpoints.js` 的 `NOTIFICATIONS` 分组里（那里只有 `STREAM`、`LIST`、`UNREAD_COUNT`、`MARK_READ(id)`、`MARK_ALL_READ`、`DELETE(id)`）。改动这些路径时不能只信注册表，必须全仓搜索；`/api/notifications/list`、`/api/notifications/clear-read` 同样是拼出来或内联的。
 
@@ -97,7 +97,7 @@ sequenceDiagram
 
 ## 未读数：后端是唯一权威
 
-`notification` 监听器只做一件事——若载荷里带 `unreadCount` 就 `setUnreadCount(data.unreadCount)`。源码里有一段必须保留的注释，说明为什么不能按 `type === 'new'` 再 `+1`：后端的 `unreadCount` 来自实时 `countDocuments`，前端再自增会让徽标虚增 1，并且要等到下一次 60 秒轮询才被修正。**新增任何通知类型时都要遵守这条规则：只渲染、不计数。**
+`notification` 监听器只做一件事：若载荷里带 `unreadCount` 就 `setUnreadCount(data.unreadCount)`。源码里有一段必须保留的注释，说明为什么不能按 `type === 'new'` 再 `+1`：后端的 `unreadCount` 来自实时 `countDocuments`，前端再自增会让徽标虚增 1，并且要等到下一次 60 秒轮询才被修正。**新增任何通知类型时都要遵守这条规则：只渲染、不计数。**
 
 与之对照的是三个显式的本地写入点，它们都发生在用户主动操作后：
 
@@ -108,7 +108,7 @@ sequenceDiagram
 | `deleteNotification(id)` | `DELETE /api/notifications/:id` | 仅当被删项未读时本地递减 |
 | `clearRead` / `deleteAllRead` | `DELETE /api/notifications/clear-read` | 不动未读数，只从列表剔除已读项 |
 
-未读数唯一的对外出口是 PWA 角标：`unreadCount > 0` 时 `navigator.setAppBadge(unreadCount)`，否则 `clearAppBadge`，两者都用能力探测并在失败时静默吞掉 Promise。这意味着角标与徽标永远同源——角标不准确时应该去查未读数来源，而不是查角标代码。
+未读数唯一的对外出口是 PWA 角标：`unreadCount > 0` 时 `navigator.setAppBadge(unreadCount)`，否则 `clearAppBadge`，两者都用能力探测并在失败时静默吞掉 Promise。这意味着角标与徽标永远同源，角标不准确时应该去查未读数来源。
 
 ## 断线与重连语义
 
@@ -122,7 +122,7 @@ sequenceDiagram
 
 ## 列表：查看即刷新，点击不置读
 
-`notifications` 不会随 SSE 增长（事件只带未读数），唯一刷新途径是 NavBar 里依赖 `[showNotifPanel, user]` 的 effect：**只要面板从关变开就调一次 `refreshNotifications()`**。这就是"查看即刷新"——面板内容的新鲜度绑定在"打开"这个动作上，而不是绑定在时间上。
+`notifications` 不会随 SSE 增长（事件只带未读数），唯一刷新途径是 NavBar 里依赖 `[showNotifPanel, user]` 的 effect：**只要面板从关变开就调一次 `refreshNotifications()`**。这就是"查看即刷新"：面板内容的新鲜度绑定在"打开"这个动作上。
 
 `refreshNotifications` 是个刻意的间接层：它以空依赖 `useCallback` 保持引用稳定，实际实现写在每次渲染都重新赋值的 `onRefreshRef.current` 上，因此既能让 NavBar 的 effect 依赖最小化，又能读到最新的 `user`。改动时不要把它"优化"成依赖 `user` 的普通 `useCallback`，那会让 effect 每次渲染都重新拉列表。
 
@@ -135,7 +135,7 @@ sequenceDiagram
 - 未读项右侧的圆点只是视觉标记，不触发任何请求；
 - **跨模块写入**：`EpisodeDetail` 记录观看进度后顺带 `PUT /api/notifications/read-episode/:episodeId`，把所有与该剧集相关的通知置读；`UpdateCalendar` 的"订阅提醒"调 `POST /api/notifications/subscribe-reminder`（体 `{ episodeId }`，内联未注册），成功后会收到类型为 `reminder` 的通知。
 
-也就是说，通知的读态是"进剧集页看"和"手动点全部已读"两条路驱动的，而不是"点开面板里那条"。
+也就是说，通知的读态由"进剧集页看"和"手动点全部已读"两条路驱动，点击面板里的单条通知不做置读。
 
 ## 类型 → 文案映射
 
@@ -154,7 +154,7 @@ sequenceDiagram
 
 两条回退路径保证"后端先上新类型、前端未更新"不会白屏：
 
-- `switch` 未命中任何分支时 `getNotificationMessage` 返回 `null`，`renderNotificationMessage` 改用 `<TranslatableText text={n.message} />` 渲染后端原文——中文环境直接用原文，其它语言走运行时机器翻译。`status_change` 缺 `metadata.status` 时也走这条回退。
+- `switch` 未命中任何分支时 `getNotificationMessage` 返回 `null`，`renderNotificationMessage` 改用 `<TranslatableText text={n.message} />` 渲染后端原文：中文环境直接用原文，其它语言走运行时机器翻译。`status_change` 缺 `metadata.status` 时也走这条回退。
 - `new_episode` 带 `metadata.episodeLabel` 时优先用 `*Custom` 文案模板（自定义序号替换「第 N 集」，配合 `notification.*Custom` 词条）；缺 `metadata.episodeNumber` 时用 `n.message.match(/第(\d+)集/)` 抽集数。这个正则只认中文，若后端文案改成英文，集数会在文案里留空。
 
 **新增通知类型的完整清单**（漏一步就是静默降级）：
@@ -165,14 +165,14 @@ sequenceDiagram
 
 ## Web Push：订阅管理在前端，展示不在
 
-`usePushNotifications` 是一个纯"订阅簿记"hook，四个状态：`supported`（**双重判定**：`'serviceWorker' in navigator && 'PushManager' in window` 之外，还必须在挂载时请求 `GET /api/notifications/vapid-public-key` 且响应带非空 `publicKey`——无钥或请求失败都置 `false`，服务端未配置 VAPID 时整条推送链路视为不可用）、`permission`（判定支持后读 `Notification.permission`）、`subscribed`（同样仅在判定支持后读 `localStorage['push-notifications-enabled'] === 'true'`）、`loading`。
+`usePushNotifications` 是一个纯"订阅簿记"hook，四个状态：`supported`（**双重判定**：`'serviceWorker' in navigator && 'PushManager' in window` 之外，还必须在挂载时请求 `GET /api/notifications/vapid-public-key` 且响应带非空 `publicKey`；无钥或请求失败都置 `false`，服务端未配置 VAPID 时整条推送链路视为不可用）、`permission`（判定支持后读 `Notification.permission`）、`subscribed`（同样仅在判定支持后读 `localStorage['push-notifications-enabled'] === 'true'`）、`loading`。
 
 订阅流程：`Notification.requestPermission()`（非 `granted` 直接返回 `false`）→ `navigator.serviceWorker.ready` → `GET /api/notifications/vapid-public-key` 拿 `publicKey`（**此次会再校验一次：为空则直接返回 `false`，不发起订阅**）→ `pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) })` → `POST /api/notifications/push/subscribe`（体 `{ subscription: subscription.toJSON() }`）→ 本地写 `'true'`。退订流程反向：取当前 `subscription` → `POST /api/notifications/push/unsubscribe`（体 `{ endpoint }`）→ `subscription.unsubscribe()` → 本地写 `'false'`。`urlBase64ToUint8Array` 负责把 URL-safe base64 的公钥补齐 padding、还原 `+`/`/` 再转 `Uint8Array`；这是 `applicationServerKey` 唯一接受的格式。
 
 三处已知的弱点是改这块时必须先知道的：
 
 - **`subscribed` 只是 localStorage 镜像，从不向 `pushManager.getSubscription()` 复核。** 用户在浏览器设置里撤销权限、清站点数据、或在另一台设备退订后，本机 UI 仍会显示"已开启"；`permission` 是实时读的，`subscribed` 不是。
-- **设置页的开关与 hook 状态并不同步。** `Settings` 的 `notification` 项初值来自 `Notification.permission === 'granted'`，且在 `push.supported` 为 `false`（浏览器不支持或后端未配 VAPID）时整体禁用；关闭时 `handleToggleNotification` 只 `setNotificationEnabled(false)`、**根本没有调用 `unsubscribe()`**（浏览器订阅仍然存在、后端记录仍在）；开启时先 `await push.toggle()` 再 `setNotificationEnabled(push.subscribed)`——读的是本次渲染前的旧值，因此即使订阅成功，UI 也可能显示为关闭。真正可靠的判断是 `localStorage['push-notifications-enabled']` 与后端订阅记录。
+- **设置页的开关与 hook 状态并不同步。** `Settings` 的 `notification` 项初值来自 `Notification.permission === 'granted'`，且在 `push.supported` 为 `false`（浏览器不支持或后端未配 VAPID）时整体禁用；关闭时 `handleToggleNotification` 只 `setNotificationEnabled(false)`、**根本没有调用 `unsubscribe()`**（浏览器订阅仍然存在、后端记录仍在）；开启时先 `await push.toggle()` 再 `setNotificationEnabled(push.subscribed)`，读的是本次渲染前的旧值，因此即使订阅成功，UI 也可能显示为关闭。真正可靠的判断是 `localStorage['push-notifications-enabled']` 与后端订阅记录。
 - **订阅链路的失败是完全静默的。** `subscribe` 里 `catch (e) { setLoading(false); return false; }` 既不 `console.warn` 也不碰 `formatApiError`，三种典型原因（权限被拒、`pushManager.subscribe` 抛错、`POST /push/subscribe` 返回错误码）在 UI 上都是同一个「开关弹回去」。排障时只能靠 DevTools 的 Network/Application 面板，别指望控制台有线索。
 
 另一个结构性事实：仓库里没有自定义 Service Worker 源文件，SW 由 `vite-plugin-pwa` 生成（`registerType: 'autoUpdate'`，workbox 的 `runtimeCaching` 已清空、只剩预缓存与 `navigateFallbackDenylist`，无 `push`/`notificationclick` 处理器），入口只在 `src/main.jsx` 里注册 `virtual:pwa-register`。所以**推送的展示样式与点击后的落地页不由本仓库代码决定**；前端的责任止于"把有效的 `PushSubscription` 交给后端"。
@@ -196,6 +196,6 @@ sequenceDiagram
 2. **新增通知上的行内动作**（标记已读、删除单条）：hook 已导出 `markRead`/`deleteNotification`，但没有任何组件在用；接入时要接受它们"本地递减 + 靠轮询校正"的语义。
 3. **改端点路径**：`sse-ticket`、`notifications/list`、`notifications/clear-read`、`push/*`、`vapid-public-key` 都不在注册表里，必须全仓搜索字面量。
 4. **改重连策略**：留意"成功建连即清零计数"这一顺序约束，改动它等同于把 5 次上限从"换票失败"扩展到"流错误"。
-5. **验证方式**：仓库没有自动化测试（`package.json` 只有 playwright 依赖、无测试目录），通知链路的验证靠手测——断网/杀后端看退避节奏、退出登录看徽标归零、切换语言看文案、撤销浏览器通知权限看设置页开关是否说谎。`npm run lint` 是唯一的静态门禁。
+5. **验证方式**：仓库没有自动化测试（`package.json` 只有 playwright 依赖、无测试目录），通知链路的验证靠手测：断网/杀后端看退避节奏、退出登录看徽标归零、切换语言看文案、撤销浏览器通知权限看设置页开关是否说谎。`npm run lint` 是唯一的静态门禁。
 
 相关页面：[HTTP 请求与会话生命周期](../architecture/http-and-session.md)（cookie、CSRF 与 401 刷新、长连接为何不参与）、[认证与账号体系](auth-and-account.md)（`user` 与 `logout` 如何拆掉整条链路）、[后端 API 契约地图](../integrations/backend-api-map.md)（端点与载荷全表）、[内容目录与剧集详情](content-catalog.md)（`read-episode` 置读的触发方）、[PWA 离线与浏览器兼容](pwa-offline-and-compat.md)（SW 注册、角标与离线提示）。

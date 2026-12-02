@@ -42,9 +42,9 @@ verified:
 
 # 快速上手与任务路由
 
-这是**兽剧聚合追踪平台**的前端：一个纯浏览器侧的 React 单页应用，负责剧集发现与追踪、评分与收藏、更新日历、账号体系、实时通知，以及一整套带角色分层的管理后台。它本身不含任何服务端代码——入口 HTML、构建配置、图标生成脚本之外全是浏览器侧代码——所有数据都来自独立仓库的后端 [Furry-Drama-Tracker/backend](https://github.com/Furry-Drama-Tracker/backend)（Go + Gin，原 Express 后端的 drop-in 重写）。技术栈为 React 19 + Vite 8 + react-router-dom v7 + axios，样式是纯 CSS 变量，没有 TypeScript、没有外部状态库、没有测试运行器。
+这是**兽剧聚合追踪平台**的前端：一个纯浏览器侧的 React 单页应用，负责剧集发现与追踪、评分与收藏、更新日历、账号体系、实时通知，以及一整套带角色分层的管理后台。它本身不含任何服务端代码，除入口 HTML、构建配置、图标生成脚本之外全是浏览器侧代码；所有数据都来自独立仓库的后端 [Furry-Drama-Tracker/backend](https://github.com/Furry-Drama-Tracker/backend)（Go + Gin，原 Express 后端的 drop-in 重写）。技术栈为 React 19 + Vite 8 + react-router-dom v7 + axios，样式是纯 CSS 变量，没有 TypeScript、没有外部状态库、没有测试运行器。
 
-因此本仓库的每一次改动都落在两件事之一上：浏览器侧某一层的行为，或者与后端之间的那条 HTTP 契约。这份页面只做两件事——**把本地跑起来**，以及**告诉你下一步该读哪一页**。
+因此本仓库的每一次改动都落在两件事之一上：浏览器侧某一层的行为，或者与后端之间的那条 HTTP 契约。这份页面只做两件事：**把本地跑起来**，以及**告诉你下一步该读哪一页**。
 
 ## 起跑前提：先起后端
 
@@ -61,7 +61,7 @@ server: {
 }
 ```
 
-**关键前提：没有独立运行的后端时，所有 API 调用都会失败或挂起。** 这不是"少部分功能不可用"，而是应用根本起不来：入口副作用一加载就 `GET /api/csrf-token` 预热 CSRF，`SiteSettingsProvider` 拉 `/api/site-content/settings`，`AuthProvider` 拉 `/api/auth/me`（`skipRedirect`），`AppContent` 再拉 `/api/themes/active`，页脚 `FooterBeian` 又拉 `/api/site-content/about`。后端缺席时这些请求超时或静默失败（`console.error` 级别的 `Failed to fetch`），界面表现为长期 loading 空壳或功能静默缺省，而不是一个显式报错页。**做全栈调试必须先把后端起在 5000 端口**。遇到"页面空白/一直在转/点了没反应"先确认后端进程还活着，再去读前端代码。（生产形态不同：构建后前端以 `API_BASE_URL` 直连后端源站，不再有代理；同域反代部署需以 `VITE_API_BASE_URL=''` 构建。）
+**关键前提：没有独立运行的后端时，所有 API 调用都会失败或挂起。** 后果是整个应用起不来：入口副作用一加载就 `GET /api/csrf-token` 预热 CSRF，`SiteSettingsProvider` 拉 `/api/site-content/settings`，`AuthProvider` 拉 `/api/auth/me`（`skipRedirect`），`AppContent` 再拉 `/api/themes/active`，页脚 `FooterBeian` 又拉 `/api/site-content/about`。后端缺席时这些请求超时或静默失败（`console.error` 级别的 `Failed to fetch`），界面表现为长期 loading 空壳或功能静默缺省，不会出现显式报错页。**做全栈调试必须先把后端起在 5000 端口**。遇到"页面空白/一直在转/点了没反应"先确认后端进程还活着，再去读前端代码。（生产形态不同：构建后前端以 `API_BASE_URL` 直连后端源站，不再有代理；同域反代部署需以 `VITE_API_BASE_URL=''` 构建。）
 
 > 历史提示：早先文档提到的仓库根 `mock/server.mjs` 同契约 mock **已不存在**（目录与文件都已删除）。现在只有"起真后端"一条路，别再按旧文档去 `node mock/server.mjs`。
 
@@ -75,11 +75,11 @@ server: {
 | `npm run build` | `vite build` → `dist/`，`build.target: es2019`，生产环境 `oxc.drop` 去掉 `console`/`debugger` | 发布前、需要真实 Service Worker 行为时 |
 | `npm run preview` | `vite preview`，本地预览 `dist/` 产物 | 冒烟生产构建 |
 | `npm run lint` | `eslint . --ext js,jsx --max-warnings 0` | 提交前唯一自动化门禁（规则面已放宽，见下） |
-| `npm run generate-icons` | `node generate-icons.mjs`：用 `sharp` 从 `public/icon.svg` 生成 `icon-192x192.png`、`icon-512x512.png`、`apple-touch-icon.png`（PWA 应用图标栅格化，与 UI 图标引擎无关——UI 图标已是 Font Awesome/Simple Icons 编译期组件） | 改了应用图标之后 |
+| `npm run generate-icons` | `node generate-icons.mjs`：用 `sharp` 从 `public/icon.svg` 生成 `icon-192x192.png`、`icon-512x512.png`、`apple-touch-icon.png`（PWA 应用图标栅格化，与 UI 图标引擎无关：UI 图标已是 Font Awesome/Simple Icons 编译期组件） | 改了应用图标之后 |
 
 环境要求 Node.js >= 20.19（`README.md:48` 与 `package.json` 的 `engines.node` 已对齐，Vite 8 要求，ESA 构建优先读取）。**没有 `npm test`**：`package.json` 不存在 test 脚本，`AGENTS.md` 明确写了 "No test runner is configured"；`playwright` 虽然躺在 `devDependencies` 里，但没有任何脚本或源码引用它。验证策略见[验证与质量门禁](testing/verification-and-quality-gates.md)。
 
-`npm run lint` 使用 ESLint 9 flat config（`eslint.config.js`，忽略 `dist`、`dev-dist`、`node_modules`、`public`），并且带 `--max-warnings 0`——任何 warning 都会以非零码退出。但规则面已刻意放宽：`no-unused-vars`、`react-hooks` 的实验性诊断（`set-state-in-effect` 等）、`exhaustive-deps`、`no-empty`、`no-useless-escape`、`react-refresh/only-export-components` 全部关闭，lint 只拦截语法、`no-undef` 与 react 基础正确性（如 `jsx-key`）问题——风格一致性靠人工评审，完整语义见[验证与质量门禁](testing/verification-and-quality-gates.md)。
+`npm run lint` 使用 ESLint 9 flat config（`eslint.config.js`，忽略 `dist`、`dev-dist`、`node_modules`、`public`），并且带 `--max-warnings 0`，任何 warning 都会以非零码退出。但规则面已刻意放宽：`no-unused-vars`、`react-hooks` 的实验性诊断（`set-state-in-effect` 等）、`exhaustive-deps`、`no-empty`、`no-useless-escape`、`react-refresh/only-export-components` 全部关闭，lint 只拦截语法、`no-undef` 与 react 基础正确性（如 `jsx-key`）问题；风格一致性靠人工评审，完整语义见[验证与质量门禁](testing/verification-and-quality-gates.md)。
 
 ## 五分钟心内模型
 
@@ -102,7 +102,7 @@ src/App.jsx
 
 1. **`import './utils/axiosConfig'` 是纯副作用导入**，它在模块加载时安装全局拦截器并预热 CSRF token。删掉它，所有非 GET 请求都不会带 `X-XSRF-TOKEN`，后端会直接拒；用 `fetch` 绕过 axios 时，CSRF 也必须自己处理。
 2. **`/admin` 前缀是一次硬分流**，不是在同一个布局里换皮肤：公共分区是 `NavBar` + `container` 包裹的 Routes，后台分区是 `/admin` 登录页加 `AdminLayout` 嵌套的 23 条子路由，每条子路由再包一层 `AdminGuard`（每次路径变化重新 `GET /api/admin/verify`，非 200 就 `Navigate to="/login"`）。
-3. **全局状态没有状态库**：`Auth`、`Theme`、`I18n`、`SiteSettings` 四个 Context 承担全部全局状态（原第五个 `Icon` 图标引擎已随 ac3e6c8 删除，UI 图标改为 Font Awesome/Simple Icons 编译期组件），跨组件的状态同步靠 `window` 自定义事件（`auth:session-expired`、`auth:token-refreshed`、`api-error`、`pwa-install-available` 等）。加一个"全局变量"意味着加一层 Context 或一个事件，而不是 `import` 一个模块级对象。
+3. **全局状态没有状态库**：`Auth`、`Theme`、`I18n`、`SiteSettings` 四个 Context 承担全部全局状态（原第五个 `Icon` 图标引擎已随 ac3e6c8 删除，UI 图标改为 Font Awesome/Simple Icons 编译期组件），跨组件的状态同步靠 `window` 自定义事件（`auth:session-expired`、`auth:token-refreshed`、`api-error`、`pwa-install-available` 等）。加一个"全局变量"意味着加一层 Context 或一个事件；`import` 一个模块级对象承担不了这个角色。
 
 两条曾经的"文档与实现漂移"已在 2026-11 修复，现在的现实是：
 
@@ -118,7 +118,7 @@ src/App.jsx
 | 变化 | 表现 | 深入 |
 | --- | --- | --- |
 | **QQ 互联登录** | 登录页出现「QQ登录」按钮，走 `GET /api/auth/qq/start` → 整页跳转到腾讯授权页 → 回到 `/auth/qq/callback` 再 `POST /api/auth/qq/callback` 换会话。这是全站唯一一条「OAuth 回落路由」，也是唯一一次整页跳转换来的登录 | [认证与账号体系](systems/auth-and-account.md)、[路由分区与访问守卫](architecture/routing-and-guards.md) |
-| **ALTCHA 浮动气泡 + Cupcake 主题** | 人机校验从内联方块变成浮动气泡（`floating="auto"`，聚焦/提交时弹出），主题靠 `<div data-altcha-theme="cupcake">` 容器承载——altcha v3 启动时会清空组件自身属性，`theme` 挂不住 | [认证与账号体系](systems/auth-and-account.md) |
+| **ALTCHA 浮动气泡 + Cupcake 主题** | 人机校验从内联方块变成浮动气泡（`floating="auto"`，聚焦/提交时弹出），主题靠 `<div data-altcha-theme="cupcake">` 容器承载：altcha v3 启动时会清空组件自身属性，`theme` 挂不住 | [认证与账号体系](systems/auth-and-account.md) |
 | **ALTCHA 挑战改 Argon2id** | widget 主构建不含 Argon2id，`main.jsx` 需在渲染前 `$altcha.algorithms.set('Argon2id', …)` 注册 hash-wasm worker；它是独立 chunk、不依赖 `crypto.subtle`，所以非 HTTPS 与老设备也能求解。与后端 ADR-026 配套，**先发前端后发后端** | [启动链](architecture/boot-and-providers.md)、[PWA 与兼容](systems/pwa-offline-and-compat.md) |
 | **错误展示统一信封** | 所有 4xx/5xx 提示变成 `码: 文案 (参考号)`（如 `FBK0014: 提交过于频繁 (000012345)`），`api-error` 浮层停留 10 秒且可一键复制。看到裸文案说明该调用点还没接 `formatApiError` | [HTTP 层、CSRF 与双 Token 刷新](architecture/http-and-session.md) |
 | **后台窄屏改卡片表格** | 后台列表在 ≤768px 宽时从表格切成卡片（首列作标题、末列作操作），桌面仍是 Arco `Table`。新增列要标 `mobile: 'title' \| 'actions' \| 'hidden'` | [管理后台](systems/admin-console.md) |

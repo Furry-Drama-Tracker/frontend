@@ -79,7 +79,7 @@ flowchart TD
 
 | 前端状态键 | URL 参数 | 请求参数 | 说明 |
 | --- | --- | --- | --- |
-| `category` | `category` | `category` | 传分类**名称**而不是 `_id`，与 `EpisodeFilters` 的胶囊标识一致 |
+| `category` | `category` | `category` | 传分类**名称**，与 `EpisodeFilters` 的胶囊标识一致 |
 | `sort` | `sort` | `sort` | `latest` / `views` / `premiere` / `rating` |
 | `sortOrder` | `order` | `order` | 默认 `desc`；再次点击当前排序项才翻转 |
 | `status` | `status` | `status` | `ongoing` / `completed` / `upcoming` |
@@ -88,17 +88,17 @@ flowchart TD
 | `year` | `year` | `year` | 选项为当前年份回退到 2016，另有 `earlier` |
 | — | `search` | `search` | 由搜索框导航写入，`Home` 只读不写 |
 
-两个刻意的约定：空值不是"传空字符串"而是**删除该参数**，因此未筛选状态的 URL 是干净的 `/`；`search` 由 `SearchInput` 通过 `navigate('/?search=…')` 写入，`Home` 自身不提供清空搜索的控件，只能靠搜索框重搜覆盖。
+两个刻意的约定：空值处理为**删除该参数**，因此未筛选状态的 URL 是干净的 `/`；`search` 由 `SearchInput` 通过 `navigate('/?search=…')` 写入，`Home` 自身不提供清空搜索的控件，只能靠搜索框重搜覆盖。
 
-**单一真源的边界**：`filters` / `sortOrder` 只在挂载时从 URL 初始化，没有"URL 变化 → 状态"的反向 effect。因此在同一次挂载内状态是权威的（浏览器后退若只改 URL 而不卸载组件，筛选器 UI 不会跟着变）；而 `Home` 会因为跳到详情页而卸载，返回时重新挂载、重新读参，于是筛选条件与顺序可复原——这正是本页要求"返回列表时要保持可复原"的实现方式。
+**单一真源的边界**：`filters` / `sortOrder` 只在挂载时从 URL 初始化，没有"URL 变化 → 状态"的反向 effect。因此在同一次挂载内状态是权威的（浏览器后退若只改 URL 而不卸载组件，筛选器 UI 不会跟着变）；而 `Home` 会因为跳到详情页而卸载，返回时重新挂载、重新读参，于是筛选条件与顺序可复原，这正是本页要求"返回列表时要保持可复原"的实现方式。
 
 ### 分页、无限滚动与滚动位置恢复
 
-列表请求固定 `page=1&limit=24`。首屏把响应当作 `{ episodes, total }` 或裸数组两种形态都兼容，`hasMore` 用 `episodes.length < total` 判定；`loadMore` 则改用"本页是否取满 24 条"判定 `hasMore`——两套判定并存，服务端若忽略 `total` 只回数组，首屏会走裸数组分支并直接置 `hasMore=false`。
+列表请求固定 `page=1&limit=24`。首屏把响应当作 `{ episodes, total }` 或裸数组两种形态都兼容，`hasMore` 用 `episodes.length < total` 判定；`loadMore` 则改用"本页是否取满 24 条"判定 `hasMore`。两套判定并存，服务端若忽略 `total` 只回数组，首屏会走裸数组分支并直接置 `hasMore=false`。
 
 自动加载由 `IntersectionObserver` 承担：哨兵是列表底部 1px 高的 `div`，`rootMargin: 200px`，仅在 `hasMore && !loadingMore` 时调用 `loadMore`；同一位置还有一个显式的"加载更多"按钮作为兜底（并在 `loadingMore` 时置灰）。已加载页数只在追加成功后通过 `setPage` 提交，失败时只把 `hasMore` 置 false，不再重试。
 
-滚动恢复使用 `sessionStorage` 的 `home_scroll_pos` 键：滚动事件以 100ms 节流写入当前 `window.scrollY`；读取只发生一次——首次 `loading` 变 false 后通过 `requestAnimationFrame` 滚回。`scrollRestoredRef` 保证每次挂载最多恢复一次，所以后续 `loadMore` 不会再次校正位置，深度滚动的位置在只加载首批 24 条时可能被浏览器夹取到文档底部。
+滚动恢复使用 `sessionStorage` 的 `home_scroll_pos` 键：滚动事件以 100ms 节流写入当前 `window.scrollY`；读取只发生一次：首次 `loading` 变 false 后通过 `requestAnimationFrame` 滚回。`scrollRestoredRef` 保证每次挂载最多恢复一次，所以后续 `loadMore` 不会再次校正位置，深度滚动的位置在只加载首批 24 条时可能被浏览器夹取到文档底部。
 
 列表请求本身**没有** `AbortController` 或请求序号：连续快速点选多个筛选条件时，属于前一组参数的响应理论上可以后到并覆盖列表。对比详情页的取消策略，这是 `Home` 已知的竞态缺口。
 
@@ -106,7 +106,7 @@ flowchart TD
 
 `user` 为真时才并发两个请求：`GET /api/stats/recommendations/personalized` 与 `GET /api/histories/continue-watching`；`user` 变为假时清空两块数据并提前返回。未登录时代替推荐区渲染一条点击跳 `/login` 的引导条。
 
-- **继续观看**：横滑卡片，数据形如 `{ episodeId, watchedEpisodes, lastWatchedEpisodeNumber }`；进度条宽度为 `watchedEpisodes.length / episode.totalEpisodes`，而 `totalEpisodes === null`（总量未知）时改用"已看 n 集"文案而不是比例。`episodeId` 为空（剧集被删/不可见）的条目直接跳过渲染。
+- **继续观看**：横滑卡片，数据形如 `{ episodeId, watchedEpisodes, lastWatchedEpisodeNumber }`；进度条宽度为 `watchedEpisodes.length / episode.totalEpisodes`，而 `totalEpisodes === null`（总量未知）时改用"已看 n 集"文案。`episodeId` 为空（剧集被删/不可见）的条目直接跳过渲染。
 - **猜你喜欢**：推荐对象携带 `reason` 字段，按三种取值映射文案：`becauseYouFollow`（带 `reasonName`）、`popularInCategory`、其余归为"相似用户也喜欢"。`averageRating > 0` 时叠加角标。
 
 推荐的原因标签是后端驱动的枚举，新增一种 `reason` 必须同时补 `home.*` 文案与这里的映射，否则会静默落到最后一个分支。
@@ -123,7 +123,7 @@ flowchart TD
 
 `EpisodeDetail` 顶部固定挂载 `ScrollProgress`：一个 2px 的顶部细线，用 `requestAnimationFrame` 节流读取 `documentElement.scrollTop / (scrollHeight - clientHeight)`，以 `scaleX` 反映阅读进度，`pointer-events: none`，不参与交互。单集列表项在鼠标悬停时还会通过 `createPortal` 在 `document.body` 上渲染 `.ep-preview` 卡片（封面、序号/标题、时长、日期、播放量、平台数），并且**跟随鼠标移动**：`onMouseMove` 持续调用 `positionEpPreview`，基于光标 `clientX/clientY` 与 264×200 的预览窗尺寸做左右/上下翻转，对观看按钮做矩形避让（重叠时移到按钮左侧，放不下再回右侧），最后夹取在 8px 视口边距内；`matchMedia('(hover: none)')` 的触屏设备直接不显示预览。
 
-`EpisodeDetail` 是全站写操作最密集的页面。它接收 `user` prop（来自路由），同时从 `AuthContext` 取 `getAuthHeaders()`——后者当前返回空对象，认证完全依赖 httpOnly cookie（见 [HTTP 层、CSRF 与双 Token 刷新](../architecture/http-and-session.md)），因此组件里对 `localStorage.getItem('user')` 的检查只是"要不要发这个请求"的开关，不是凭证。
+`EpisodeDetail` 是全站写操作最密集的页面。它接收 `user` prop（来自路由），同时从 `AuthContext` 取 `getAuthHeaders()`。后者当前返回空对象，认证完全依赖 httpOnly cookie（见 [HTTP 层、CSRF 与双 Token 刷新](../architecture/http-and-session.md)），因此组件里对 `localStorage.getItem('user')` 的检查只是"要不要发这个请求"的开关，凭证始终由 httpOnly cookie 承担。
 
 ### 三个请求 effect 与取消策略
 
@@ -150,13 +150,13 @@ sequenceDiagram
 
 三个 effect 各持一个 `AbortController`，`episodeId` 变化时清理函数执行 `abort()`，`catch` 里对 `axios.isCancel` / `status === 'CanceledError'`（或 `ERR_CANCELED`）直接 return，避免卸载后 `setState`。这解决了"同一路由内切换 id"和 StrictMode 双挂载两种竞态。
 
-- **详情 + 播放量**：`GET /api/episodes/:id` 成功后立刻 `PUT /api/episodes/:id/view`，并用同一个 signal——view 上报是详情请求的**后续步骤**，详情失败就不计数。
+- **详情 + 播放量**：`GET /api/episodes/:id` 成功后立刻 `PUT /api/episodes/:id/view`，并用同一个 signal。view 上报是详情请求的**后续步骤**，详情失败就不计数。
 - **推荐**：`GET /api/stats/recommendations/:id`，空数组时不渲染区块。
 - **登录态聚合**：仅当 `user` 存在且 `localStorage` 有 `user` 才发 `GET /api/episodes/:id/user-status`，一次拿回五个字段（`isFollowing`、`followedAtEpisodes`、`watchedEpisodes`、`score`、`isFavorite`），避免为每个按钮单独建请求。
 
 ### 单集徽章的两套数据源
 
-单集列表默认只显示 5 条，可升/降序切换，超出时可"展开全部"。每条单集的序号徽章按 `episodeLabel || episodeNumber` 渲染——设置了自定义显示序号（如「1（上）」「番外」）时用它替换默认的「第 N 集」；在此之上最多再叠加四类徽章，其中三类依赖登录态：
+单集列表默认只显示 5 条，可升/降序切换，超出时可"展开全部"。每条单集的序号徽章按 `episodeLabel || episodeNumber` 渲染。设置了自定义显示序号（如「1（上）」「番外」）时用它替换默认的「第 N 集」；在此之上最多再叠加四类徽章，其中三类依赖登录态：
 
 | 徽章 | 判定 | 数据来源 |
 | --- | --- | --- |
@@ -178,16 +178,16 @@ sequenceDiagram
 | 单集播放量 | `PUT /api/episodes/single/:id/view` | 点击"观看"打开弹窗时触发 |
 | 通知已读 | `PUT /api/notifications/read-episode/:id` | 跟随历史记录成功后发出，失败静默 |
 
-几个边界值得注意：
+几个边界：
 
 - **收藏的文件夹选择**：未收藏时先 `GET /api/folders?type=favorite` 打开一个 `createPortal` 到 `body` 的浮层（按按钮 `getBoundingClientRect` 定位），列出"默认文件夹"与各收藏夹；拉取失败则回退为直接收藏到默认文件夹，保证主流程不被文件夹服务拖垮。
 - **离线评分**：`POST /api/ratings` 抛错且 `navigator.onLine === false` 时，把请求塞进 `offlineQueue`（去重、24 小时过期、最多 3 次重试，见 [PWA、离线缓存与浏览器兼容](pwa-offline-and-compat.md)），网络恢复后统一重放。
-- **历史与通知的耦合**：历史记录成功后紧接着把该剧集相关通知标为已读——即"看了就说明这条更新通知已经被消费"。通知侧的未读数权威值仍由后端下发，见 [通知投递：SSE、轮询与 Web Push](notifications.md)。
+- **历史与通知的耦合**：历史记录成功后紧接着把该剧集相关通知标为已读，即"看了就说明这条更新通知已经被消费"。通知侧的未读数权威值仍由后端下发，见 [通知投递：SSE、轮询与 Web Push](notifications.md)。
 - **播放弹窗**：标题按 `watchModal.episodeLabel || 第N集` 渲染；只对 `platformLinks` 的**第一个**链接尝试生成内嵌地址（bilibili 的 `BV`/`av`、YouTube 的 `v=`/`youtu.be`、niconico 的 `sm` 号）；命中则在 `iframeReady`（300ms 延时，等 Modal 动画）后挂 `sandbox` iframe，移动端对 bilibili 播放器直接显示"不支持内嵌"提示；未命中则提示"选择平台跳转"，链接列表始终完整保留。关闭弹窗先播退出动画再清空 `watchModal`，避免内容提前消失。
 
 ### 可见性、标题与 noindex
 
-详情页对 `episode.status`（连载/完结/待播）做中文展示，但**不渲染审核状态**：`ReviewStatusBadge` 只被管理页引用（`AdminEpisodes`、`AdminReview`、`AdminCreatorProfiles` 等）。用户侧看到哪些剧集由接口决定——即"用户可见集 = 后端按 `reviewStatus` 与角色过滤后的结果"，前端不做二次裁剪。前端只做一件事兜底：当 `episode.reviewStatus` 存在且不等于 `approved` 时，动态插入 `<meta name="robots" content="noindex, nofollow">` 并在卸载时移除，对应后端对同一情形的 `X-Robots-Tag` 响应头。
+详情页对 `episode.status`（连载/完结/待播）做中文展示，但**不渲染审核状态**：`ReviewStatusBadge` 只被管理页引用（`AdminEpisodes`、`AdminReview`、`AdminCreatorProfiles` 等）。用户侧看到哪些剧集由接口决定，即"用户可见集 = 后端按 `reviewStatus` 与角色过滤后的结果"，前端不做二次裁剪。前端只做一件事兜底：当 `episode.reviewStatus` 存在且不等于 `approved` 时，动态插入 `<meta name="robots" content="noindex, nofollow">` 并在卸载时移除，对应后端对同一情形的 `X-Robots-Tag` 响应头。
 
 同一页面还负责把 `document.title` 改写为"剧集名 - 站点名"，站点名优先取 `browserTitle{Lang}`，回退到 `browserTitle` 与默认名；标题的复位由 `App` 的路由副作用处理，详情页自身不重置。多语言标题/描述的取值链见 [界面国际化与运行时内容翻译](i18n-and-translation.md)。
 
@@ -200,7 +200,7 @@ sequenceDiagram
 两个 tab，登录用户默认"我的时间线"、匿名用户只有"发现"，且 `user` 变空时会把当前 tab 强制回落：
 
 - **我的时间线**：`GET /api/activity?page=&limit=20`，带上一页/下一页分页器（`page / totalPages`）。
-- **发现（公开）**：`GET /api/activity/public`，**不带**分页参数，也不渲染分页器——`totalPages` 仍会被写入，但只在 `my` tab 使用。
+- **发现（公开）**：`GET /api/activity/public`，**不带**分页参数，也不渲染分页器。`totalPages` 仍会被写入，但只在 `my` tab 使用。
 
 活动类型固定为 `new_episode`、`status_change`、`new_rating`，各自有图标与 `timeline.*` 文案模板；`new_episode` 活动带 `metadata.episodeLabel` 时改用 `timeline.newEpisodeCustom` 模板（自定义序号替换「第 N 集」）。渲染时会优先用 `episodeTitle` / `metadata` 重建文案，标题缺失才回退到后端存下来的 `description` / `descriptionEn`。因此新增活动类型必须同时补图标映射与文案，否则落进 `default` 分支直接显示原始描述。时间用相对格式（刚刚 / n 分钟 / n 小时 / n 天），点击任意条目跳详情页。
 
@@ -208,19 +208,19 @@ sequenceDiagram
 
 数据源是 `GET /api/stats/calendar`：年视图只传 `year`，月视图传 `year` + `month`；响应形如 `{ year, month, calendar: { 'YYYY-MM-DD': { released, scheduled, premieres } } }`。组件按日期键聚合出三种条目类型：已更新（绿）、预告（黄）、开播（蓝），并把"我的关注"作为第四种视觉标记；条目的集号文本统一按 `item.episodeLabel || 第 N 集` 渲染（年视图预览、月视图网格、当日明细与移动端列表四处一致）。
 
-- **两种可达视图**：年视图（12 个月卡片，含每月统计与最多 3 条预览）与月视图（日历网格 + 当月明细列表）。点击年份标题与月份标题在两者间切换，`goToday` 返回当前年月。源码里还存在 `renderWeekView` 与 `showYearPicker` / `getYearList` 等成员，但没有任何调用点——周视图与年份选择器是**未接线的死代码**，改动日历时不应误以为它们生效。
+- **两种可达视图**：年视图（12 个月卡片，含每月统计与最多 3 条预览）与月视图（日历网格 + 当月明细列表）。点击年份标题与月份标题在两者间切换，`goToday` 返回当前年月。源码里还存在 `renderWeekView` 与 `showYearPicker` / `getYearList` 等成员，但没有任何调用点，周视图与年份选择器是**未接线的死代码**，改动日历时不应误以为它们生效。
 - **关注高亮与提醒**：挂载时若 `localStorage` 有 `user` 则 `GET /api/follows/list`，把剧集 id 收进 `followingIds`；命中的条目加主色描边。对"已关注 + 预告"的条目额外给出 🔔 提醒按钮，点击 `POST /api/notifications/subscribe-reminder`（失败静默，无乐观提示）。
 - **移动端**：`window.innerWidth < 768` 时判定为移动端，网格改为横向可滚动并提示滑动。
 
 ### 创作者主页 CreatorPage
 
-单个请求 `GET /api/creator-profile/by-creator/:id` 同时拿回 `{ profile, episodes }`——主页资料与作品列表一次装配，没有分页、没有二次请求，失败只 `console.error` 并落到 `creator.notFound` 空态。`socialLinks` 兼容对象与 `Map` 两种形态（后端可能返回 `Map` 序列化结果）。作品卡只展示当前集数/总集数（`totalEpisodes === null` 时显示"更新至 n 集"）、状态与封面，不展示审核状态。
+单个请求 `GET /api/creator-profile/by-creator/:id` 同时拿回 `{ profile, episodes }`，主页资料与作品列表一次装配，没有分页、没有二次请求，失败只 `console.error` 并落到 `creator.notFound` 空态。`socialLinks` 兼容对象与 `Map` 两种形态（后端可能返回 `Map` 序列化结果）。作品卡只展示当前集数/总集数（`totalEpisodes === null` 时显示"更新至 n 集"）、状态与封面，不展示审核状态。
 
 ### 搜索与标签
 
 `SearchInput` 是唯一的搜索入口（`EpisodeFilters` 在筛选区顶部直接渲染它）：组件**不接收任何 props**，300ms 防抖后请求 `GET /api/episodes/search?q=…&limit=10` 并每次请求前 abort 上一个；方向键上下选择、回车跳详情；没有选中项时回车 `navigate('/?search=…')`，即把查询交给 `Home` 的 URL 参数。`AdminEpisodes` / `AdminUsers` 传入的 `data`、`searchKey`、`onSearch` 等 props 会被忽略。
 
-`EpisodeSearch.jsx` 是另一套更完整的搜索组件（`/api/episodes/search-suggestions`、标题与标签分组的建议、`localStorage` 的 `search_history` 最多 10 条、可跳 `/?tag=`），但当前没有任何页面引用它——新增搜索入口时应先确认复用它还是复用 `SearchInput`。
+`EpisodeSearch.jsx` 是另一套更完整的搜索组件（`/api/episodes/search-suggestions`、标题与标签分组的建议、`localStorage` 的 `search_history` 最多 10 条、可跳 `/?tag=`），但当前没有任何页面引用它。新增搜索入口时应先确认复用它还是复用 `SearchInput`。
 
 ## 个人内容库：Profile
 
@@ -235,7 +235,7 @@ sequenceDiagram
 | `GET /api/favorites/counts` | 总收藏数与各夹计数 |
 | `GET /api/saved-folders` | 从别人分享链接保存下来的收藏夹 |
 
-三个 tab 的角标分别取 `followedEpisodes.length`、`totalFavoriteCount`（不是当前夹的条数）、`historyEpisodes.length`；三个面板都用 `display: none` 隐藏而不是卸载，切换 tab 不触发重新请求。
+三个 tab 的角标分别取 `followedEpisodes.length`、收藏总数 `totalFavoriteCount`、`historyEpisodes.length`；三个面板都以 `display: none` 保持挂载地隐藏，切换 tab 不触发重新请求。
 
 ### 收藏夹模型与操作
 
@@ -250,7 +250,7 @@ sequenceDiagram
 | 移出 | `DELETE /api/folders/:id/items/:episodeId` | `folderId` 置 null，计数归还 `unclassified` |
 | 取消收藏 | `POST /api/favorites/remove` | 从列表剔除并同步递减总数与当前夹计数 |
 
-各类计数都是**本地增量更新**而非重新拉取，因此与后端的真实计数只在这六类操作的成功路径上保持一致；任何绕过 UI 的改动（如另一台设备）都要刷新页面才会对齐。
+各类计数都在前端**本地增量更新**，因此与后端的真实计数只在这六类操作的成功路径上保持一致；任何绕过 UI 的改动（如另一台设备）都要刷新页面才会对齐。
 
 ### 分享收藏夹
 
@@ -264,15 +264,15 @@ sequenceDiagram
 
 ### 关注与历史管理
 
-- **关注**：卡片上的取消关注直接 `POST /api/follows/remove` 并本地过滤；历史卡片若该剧集未被关注，提供"关注"按钮补 `POST /api/follows/add`，并把响应里的 `followedAtEpisodes` 写进本地条目——与详情页共用同一水位线语义。
-- **历史**：`DELETE /api/histories/:episodeId` 删除整部剧的观看记录（不是单集），随后从列表移除，因此"已看 n 集"与进度条会随之后端重算。
-- **未看提示**：关注卡片同时算出 `unwatchedNewEps`（大于水位线）与 `unwatchedAllEps`，前者优先显示为红色"有更新 +n 集"，后者降级为黄色"n 集未看"——与详情页单集徽章的两套判定同源。
+- **关注**：卡片上的取消关注直接 `POST /api/follows/remove` 并本地过滤；历史卡片若该剧集未被关注，提供"关注"按钮补 `POST /api/follows/add`，并把响应里的 `followedAtEpisodes` 写进本地条目，与详情页共用同一水位线语义。
+- **历史**：`DELETE /api/histories/:episodeId` 删除整部剧的全部观看记录，随后从列表移除，因此"已看 n 集"与进度条会随之后端重算。
+- **未看提示**：关注卡片同时算出 `unwatchedNewEps`（大于水位线）与 `unwatchedAllEps`，前者优先显示为红色"有更新 +n 集"，后者降级为黄色"n 集未看"，与详情页单集徽章的两套判定同源。
 
 ## 与 useEpisodes 的边界
 
-`src/hooks/useEpisodes.js` **不是**用户侧列表的 hook：它基于 `adminApi`（依赖管理端 cookie）实现剧集与单集的增删改查，分页参数为 `page` / `limit`（默认 20），并用 `paginationRef` 保存当前分页以避免 `addEpisode` 等回调把 `pagination` 拉进依赖数组；`fetchPage` 在跳页时复用当前 `limit`。
+`src/hooks/useEpisodes.js` 是**管理端专用**的列表/CRUD hook：它基于 `adminApi`（依赖管理端 cookie）实现剧集与单集的增删改查，分页参数为 `page` / `limit`（默认 20），并用 `paginationRef` 保存当前分页以避免 `addEpisode` 等回调把 `pagination` 拉进依赖数组；`fetchPage` 在跳页时复用当前 `limit`。
 
-但这条链路目前**整条都是死代码**：`useEpisodes` 唯一的消费者是 `src/components/SingleEpisodeManager.jsx`，而 `SingleEpisodeManager` 没有被任何组件 import——线上真正的单集管理是 `AdminEpisodes` 内展开的行内编辑器（它直接用 `runCustomMutation` 打 `/api/episodes/single/*`，不经过这个 hook）。改单集逻辑时请改 `AdminEpisodes`；只有当你要复活 `SingleEpisodeManager` 时才有必要碰 `useEpisodes`。
+但这条链路目前**整条都是死代码**：`useEpisodes` 唯一的消费者是 `src/components/SingleEpisodeManager.jsx`，而 `SingleEpisodeManager` 没有被任何组件 import，线上真正的单集管理是 `AdminEpisodes` 内展开的行内编辑器（它直接用 `runCustomMutation` 打 `/api/episodes/single/*`，不经过这个 hook）。改单集逻辑时请改 `AdminEpisodes`；只有当你要复活 `SingleEpisodeManager` 时才有必要碰 `useEpisodes`。
 
 用户侧因此存在两套完全独立的列表访问方式：`Home` 直接 `axios.get('/api/episodes')` + 查询参数 + 无限滚动；管理端（`AdminEpisodes`）走 Refine 的 `episodes`/`my-episodes` 资源。给剧集列表加筛选条件时应只改用户侧那一套，改动 `useEpisodes` 不会影响前台，也不会影响后台。
 

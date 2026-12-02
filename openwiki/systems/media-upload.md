@@ -66,7 +66,7 @@ verified:
 
 # 图片上传与裁剪管线
 
-这个仓库里的「上传图片」并不是一条统一管线，而是**一个共享交互组件（`ImageUploader`）+ 若干页内自建上传**的组合：管理员侧几乎所有位图都用 `ImageUploader`（可选裁剪），用户侧头像与主题工作室的壁纸/图标则各自写 `FormData` 直发对应的用户级端点。三者唯一的共同底座是 axios——`adminApi` 只是 `axios` 的薄包装，而 `src/utils/axiosConfig.js` 在 `main.jsx` 里以副作用方式装载了全局拦截器，因此**只有走 axios 的上传才会带上 CSRF 头、`withCredentials` cookie 与 401 自动续期**。
+这个仓库里的「上传图片」由**一个共享交互组件（`ImageUploader`）+ 若干页内自建上传**组合而成：管理员侧几乎所有位图都用 `ImageUploader`（可选裁剪），用户侧头像与主题工作室的壁纸/图标则各自写 `FormData` 直发对应的用户级端点。三者唯一的共同底座是 axios。`adminApi` 只是 `axios` 的薄包装，`src/utils/axiosConfig.js` 在 `main.jsx` 里以副作用方式装载了全局拦截器，因此**只有走 axios 的上传才会带上 CSRF 头、`withCredentials` cookie 与 401 自动续期**。
 
 相关阅读：[后台管理控制台](admin-console.md)（各管理页在后台中的位置）、[主题与图标体系](theming-and-icons.md)（主题壁纸/图标的运行时覆盖）、[剧集创作、审核与版本流转](../workflows/episode-publishing-and-review.md)（封面在发布流程中的角色）、[后端契约地图](../integrations/backend-api-map.md) 与 [HTTP 与会话](../architecture/http-and-session.md)（cookie、CSRF 与 401 处理细节）。
 
@@ -105,7 +105,7 @@ sequenceDiagram
   end
 ```
 
-图注：一次「本地上传 + 裁剪确认」实际会发两次 POST——先存原图，再存裁剪结果。
+图注：一次「本地上传 + 裁剪确认」实际会发两次 POST：先存原图，再存裁剪结果。
 
 ## ImageUploader：双模式与受控值
 
@@ -169,7 +169,7 @@ flowchart TD
 
 - **create**：每次 `mousemove` 都以「起点 → 当前点」重新调用 `constrainAspectRatio`。
 - **move**：位移量加到快照矩形的四个角上，再对四条边做 `0–1` 夹取，从而保持宽高不变、贴边不越界。
-- 覆盖层的四个白色小方块只是**装饰**，没有绑定 resize 处理器——想改尺寸只能在矩形外重新起拖。
+- 覆盖层的四个白色小方块只是**装饰**，没有绑定 resize 处理器，想改尺寸只能在矩形外重新起拖。
 
 ### 宽高比约束
 
@@ -195,7 +195,7 @@ flowchart TD
 
 ### `uploadCroppedImage` 的双重回退
 
-`canvas.toBlob(..., 'image/jpeg', 0.9)` 回调里构造 `FormData`，字段名固定 `image`，文件名固定 `cropped.jpg`，端点取 `uploadEndpoint || '/api/site-content/upload'`，成功时 resolve `res.data.url`。**若 POST 抛错，它会 `canvas.toDataURL('image/jpeg', 0.9)` 并 resolve 这个 base64 字符串**——即上传失败时 `value` 仍会被写入一个 `data:` URL。这层回退只在 `toDataURL` 也抛错（典型是跨域图片污染 canvas）时才转成 `imageUploader.cropSaveFailed`。注意 base64 值不满足 `ThemeEditorModal` 里 `/^(\/uploads\/|https?:\/\/)/` 的 URL 校验，落库体积也很大，新增消费方时不要假设「写进 `value` 的一定是服务器 URL」。
+`canvas.toBlob(..., 'image/jpeg', 0.9)` 回调里构造 `FormData`，字段名固定 `image`，文件名固定 `cropped.jpg`，端点取 `uploadEndpoint || '/api/site-content/upload'`，成功时 resolve `res.data.url`。**若 POST 抛错，它会 `canvas.toDataURL('image/jpeg', 0.9)` 并 resolve 这个 base64 字符串**，即上传失败时 `value` 仍会被写入一个 `data:` URL。这层回退只在 `toDataURL` 也抛错（典型是跨域图片污染 canvas）时才转成 `imageUploader.cropSaveFailed`。注意 base64 值不满足 `ThemeEditorModal` 里 `/^(\/uploads\/|https?:\/\/)/` 的 URL 校验，落库体积也很大，新增消费方时不要假设「写进 `value` 的一定是服务器 URL」。
 
 跨域图片还有一种失败面：`img.crossOrigin` 需要对方返回 CORS 头，否则 `toBlob`/`toDataURL` 抛 SecurityError，错误区展示的是浏览器的原始 message（`err.message || t('imageUploader.cropCrossOriginError')` 只在 message 为空时回退到 i18n 文案）。
 
@@ -217,9 +217,9 @@ flowchart TD
 | 同上（关于页） | 默认 | `image` | `1` → `200×200` | `aboutData.logo` |
 | `AdminCreatorProfile` / `AdminCreatorProfiles` | 默认 | `image` | `1` → `200×200` | 创作者 `avatar` |
 
-四条值得记住的例外：
+四条例外：
 
-- `AdminBanners` 的轮播图走的是 `/api/episodes/upload` 而不是站点内容端点。它不是笔误就是历史遗留，但复制它到新页面会继承同样的语义错配；新素材应优先用 `/api/site-content/upload`。
+- `AdminBanners` 的轮播图走的是剧集端点 `/api/episodes/upload`，本身就是一种语义错配。这要么是笔误要么是历史遗留，但复制它到新页面会继承同样的错配；新素材应优先用 `/api/site-content/upload`。
 - 创作者头像同样落到站点内容端点（默认值），与「用户头像」完全是两套路径（见下）。
 - **`AdminEpisodes` 已经改回 `ImageUploader`**：早先页内那套自建 `handleFileUpload`（带 5MB/白名单校验）已被删除，现在封面就是一行 `<ImageUploader ... uploadEndpoint="/api/episodes/upload" />`。因此「剧集封面在哪儿传、怎么校验」的答案已与其它素材一致，页内不再有第二份校验实现。
 - **`EpisodeFormModal` 没有任何 import**（`grep -rn EpisodeFormModal src/` 只剩它自己的定义与默认导出），与 `SingleEpisodeManager` 属于同一类死代码；看见它别当成第二套线上实现去改。
@@ -228,7 +228,7 @@ flowchart TD
 
 ## 不使用 `ImageUploader` 的上传路径
 
-1. **用户头像**（`Profile`）：自建隐藏 `<input type="file" accept="image/*">`，先校验 `file.size > 2 * 1024 * 1024`（`profile.avatarSizeLimit`：「图片大小不能超过2MB」）与 `file.type.startsWith('image/')`（`profile.selectImageFile`），再 `axios.post(API.USERS.AVATAR, FormData{ avatar })`，成功后写回 `user.avatar`。源码里留着一行注释解释了为什么不复用组件：「TODO: 替换为支持裁剪的 ImageUploader（需适配用户认证）」——`ImageUploader` 依赖管理员的 `adminApi` 会话假设。
+1. **用户头像**（`Profile`）：自建隐藏 `<input type="file" accept="image/*">`，先校验 `file.size > 2 * 1024 * 1024`（`profile.avatarSizeLimit`：「图片大小不能超过2MB」）与 `file.type.startsWith('image/')`（`profile.selectImageFile`），再 `axios.post(API.USERS.AVATAR, FormData{ avatar })`，成功后写回 `user.avatar`。源码里留着一行注释解释了为什么不复用组件：「TODO: 替换为支持裁剪的 ImageUploader（需适配用户认证）」。原因是 `ImageUploader` 依赖管理员的 `adminApi` 会话假设。
 2. **系统壁纸库**（`SystemWallpaperManager`）：`FormData` 追加 `image` 与 `name`（取原文件名去扩展名），POST `/api/wallpapers/system`，**无客户端大小/类型校验**、无裁剪，失败 `alert(formatApiError(e, t('adminContent.wallpaperUploadFail')))`。
 3. **主题工作室**（`ThemeEditorModal`）：壁纸 `FormData{ image }` → `API.WALLPAPERS.PERSONAL`（`/api/wallpapers/personal`，上传即存入「我的壁纸」），用 `URL_RE = /^(\/uploads\/|https?:\/\/)/` 校验响应里的 `url`，不匹配即 `setError(formatApiError(err, t('themeEditor.uploadFailed')))`。注意这里的 `URL_RE` 与 `uploadCroppedImage` 的 base64 回退互斥：`data:` 值能通过 `ImageUploader` 写进表单，却过不了主题壁纸的这道校验。主题图标上传通道（`THEMES.UPLOAD_ICON` 与图标选择器）已随自研图标引擎（ac3e6c8）整体删除。
 4. **未被使用的注册项**：`apiEndpoints.js` 里仍登记了 `THEMES.UPLOAD_WALLPAPER`（`/api/themes/upload-wallpaper`），前端没有任何调用点；实际的主题壁纸上传走 `WALLPAPERS.PERSONAL`。原 `ICONS` 分组（`ICONS.UPLOAD` 等）与 `THEMES.UPLOAD_ICON` 已从注册表删除。照抄注册表容易选错端点。
@@ -245,15 +245,15 @@ flowchart TD
 | `SystemWallpaperManager` | 无 | 仅 `accept="image/*"` | `alert(formatApiError(...))`，无大小提示 |
 | `ThemeEditorModal` | 无 | 无 | 行内 `setError(formatApiError(...))` |
 
-曾经存在第二份 5MB + 白名单实现（`AdminEpisodes.handleFileUpload`），已随该页改用 `ImageUploader` 一起删除。也就是说**线上没有任何路径用 5MB 阈值拦文件**——那份校验现在只活在一个没人调用的 hook 里。
+曾经存在第二份 5MB + 白名单实现（`AdminEpisodes.handleFileUpload`），已随该页改用 `ImageUploader` 一起删除。也就是说**线上没有任何路径用 5MB 阈值拦文件**，那份校验现在只活在一个没人调用的 hook 里。
 
-`useImageUpload` 的校验逻辑值得注意，但它目前**没有调用点**：它 POST 到 `/api/episodes/upload` 却把字段名写成 `coverImage`，而同一端点的实际调用方（`ImageUploader`、`AdminEpisodes` 的封面字段）都用 `image`。若将来接入这个 hook，字段名必须先核对后端，否则会得到 400/`MulterError`；反之若后端只认 `coverImage`，则现有调用点都会坏——这正是「同端点必须只有一种字段名」的价值所在。
+`useImageUpload` 目前**没有调用点**，其校验逻辑处于闲置状态：它 POST 到 `/api/episodes/upload` 却把字段名写成 `coverImage`，而同一端点的实际调用方（`ImageUploader`、`AdminEpisodes` 的封面字段）都用 `image`。若将来接入这个 hook，字段名必须先核对后端，否则会得到 400/`MulterError`；反之若后端只认 `coverImage`，则现有调用点都会坏。这正是「同端点必须只有一种字段名」的价值所在。
 
-三处非 `ImageUploader` 的失败反馈现在都走 `formatApiError(err, fallback)`（`src/utils/errorMeta`），因此 `alert` 里出现的已经是「码: 文案 (参考号)」的统一格式，而不再是裸的兜底文案；只有后端没带错误信封时才回落到 `t()` 兜底串。这也是判断「这个上传点是否已跟进错误信封改造」的最快办法：`grep` 该文件有没有 `formatApiError`。
+三处非 `ImageUploader` 的失败反馈现在都走 `formatApiError(err, fallback)`（`src/utils/errorMeta`），因此 `alert` 里出现的已经是「码: 文案 (参考号)」的统一格式，只有后端没带错误信封时才回落到 `t()` 兜底串。这也是判断「这个上传点是否已跟进错误信封改造」的最快办法：`grep` 该文件有没有 `formatApiError`。
 
 本仓库**不含后端代码**：开发态由 Vite 把 `/api` 与 `/uploads` 代理到 `http://localhost:5000`，生产态由 nginx/Caddy 同域转发。因此体积上限、MIME/魔数校验、存储路径、写入权限与文件清理全部由外部后端决定；前端的 `accept`、`file.size`、`file.type` 判断都可被绕过，只能用于减少无效请求。
 
-Service Worker 侧**不再对 `/uploads/` 做任何缓存**：`workbox.runtimeCaching` 已清空（原先对 `/uploads/` 的 CacheFirst 已移除），并以 `navigateFallbackDenylist` 排除该前缀——上传预览与已传图片一律走网络；登出时 `clearClientData` 还会删除全部 Cache Storage 条目，已上传素材的浏览器缓存不跨账号残留。
+Service Worker 侧**不再对 `/uploads/` 做任何缓存**：`workbox.runtimeCaching` 已清空（原先对 `/uploads/` 的 CacheFirst 已移除），并以 `navigateFallbackDenylist` 排除该前缀，上传预览与已传图片一律走网络；登出时 `clearClientData` 还会删除全部 Cache Storage 条目，已上传素材的浏览器缓存不跨账号残留。
 
 ## 上传结果 URL 的消费位置
 
@@ -276,15 +276,15 @@ Service Worker 侧**不再对 `/uploads/` 做任何缓存**：`workbox.runtimeCa
 1. **端点**：管理端站点素材用 `/api/site-content/upload`；剧集封面用 `/api/episodes/upload`；主题壁纸用 `/api/wallpapers/personal`（主题图标上传端点已随图标引擎删除）。不要复制 `AdminBanners` 的跨域用法，也不要使用注册表里没有调用点的 `UPLOAD_WALLPAPER`。
 2. **字段名**：`ImageUploader` 与壁纸上传是 `image`，用户头像是 `avatar`，`useImageUpload` 是 `coverImage`。这个不一致是目前最容易踩的坑。
 3. **是否裁剪**：需要固定版式就传 `aspectRatio` 与 `outputWidth`/`outputHeight`（两者数值上应互相吻合），并接受「先上传原图、再上传裁剪图」的两次请求；不需要裁剪就不传 `aspectRatio`，`onChange` 会立即拿到上传 URL。
-4. **校验**：`ImageUploader` 与所有壁纸上传**都没有**客户端大小/类型校验，5MB + 白名单只存在于没人调用的 `useImageUpload` 里。若要真的拦大文件，别直接启用那个 hook（字段名还不一致），而是在 `ImageUploader` 里加前置判断并沿用 `adminEpisodes.imageSizeExceeded` / `imageFormatUnsupported` 两个既有文案键——这样所有调用点一起生效。
+4. **校验**：`ImageUploader` 与所有壁纸上传**都没有**客户端大小/类型校验，5MB + 白名单只存在于没人调用的 `useImageUpload` 里。若要真的拦大文件，在 `ImageUploader` 里加前置判断（`useImageUpload` 字段名还不一致，别直接启用那个 hook）并沿用 `adminEpisodes.imageSizeExceeded` / `imageFormatUnsupported` 两个既有文案键，这样所有调用点一起生效。
 5. **失败与文案**：失败提示统一走 `alert(formatApiError(err, t('...')))`；新增用户可见文案必须同时加到 `src/locales/zh.js` 与 `src/locales/en.js`（`imageUploader.*`、`themeEditor.*` 是既有命名空间）。
-6. **清理预期**：前端不负责删除已上传文件；若业务要求「换图即删旧图」，需要在保存接口里做，而不是在上传组件里做。
+6. **清理预期**：前端不负责删除已上传文件；若业务要求「换图即删旧图」，删除逻辑应实现在保存接口里。
 
 ## 验证方式
 
 本仓库没有配置测试运行器（`AGENTS.md` 明确写明 "No test runner is configured"，`package.json` 只有 dev/build/lint/preview/generate-icons 脚本），因此这条管线靠手工核对：
 
-- `npm run dev` 需要后端在 `http://localhost:5000` 运行，否则上传只会看到 `alert` 或静默失败——代理未接通时不要误判为前端回归。
+- `npm run dev` 需要后端在 `http://localhost:5000` 运行，否则上传只会看到 `alert` 或静默失败，代理未接通时不要误判为前端回归。
 - 逐项覆盖：URL 模式（含空串清空、非法 URL 的 `imageLoadError`）、本地上传（裁剪与非裁剪）、`aspectRatio` 下的拖拽新建、拖动移动、贴边不越界、确认后输出尺寸等于 `outputWidth×outputHeight`、极小选区退让为原图、取消后 `value` 不变。
 - 触摸路径必须在移动端或 DevTools 触摸仿真下验证：`touchAction: 'none'` 与 `window` 级 `touchmove` 的 `passive: false` 共同决定「拖拽不滚动页面」。
 - `npm run lint` 至少保证改动不引入未使用变量（如 `coverImageMode` 这类历史遗留状态）。

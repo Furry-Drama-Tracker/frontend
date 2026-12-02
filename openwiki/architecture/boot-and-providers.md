@@ -46,7 +46,7 @@ generated: { by: "workbuddy", at: "2026-12-02T06:01:58.390Z" }
 
 # 启动链与全局 Provider 树
 
-前端没有服务端渲染，也没有路由级数据加载器：一次页面加载的可见行为几乎全部由「三段启动代码」决定——`index.html` 里的两段内联脚本、`src/main.jsx` 的模块级副作用、`src/App.jsx` 的 Provider 嵌套。理解这条链是安全修改任何全局行为（语言、CSRF、主题、错误兜底、PWA）的前提；其余全局状态机制见[架构总览](./overview.md)与[状态与持久化](./state-and-persistence.md)。
+前端没有服务端渲染，也没有路由级数据加载器：一次页面加载的可见行为几乎全部由「三段启动代码」决定：`index.html` 里的两段内联脚本、`src/main.jsx` 的模块级副作用、`src/App.jsx` 的 Provider 嵌套。理解这条链是安全修改任何全局行为（语言、CSRF、主题、错误兜底、PWA）的前提；其余全局状态机制见[架构总览](./overview.md)与[状态与持久化](./state-and-persistence.md)。
 
 ## 启动顺序总览
 
@@ -67,7 +67,7 @@ flowchart TD
 
 `index.html` 承担了三件 React 无法承担的事，因为它们必须在任何打包产物下载之前完成。
 
-**早期语言检测。** 文档静态声明为 `lang="zh-CN"`，但 head 里一段同步内联脚本会在解析期读取 `localStorage.lang`（只接受 `zh` / `en`），否则按 `navigator.language` 是否以 `en` 开头决定，回退 `zh`；随后把 `document.documentElement.lang` 与 `meta[http-equiv="content-language"]`、`meta[name="language"]` 统一写成完整 locale（`zh-CN` / `en-US`）。目的是让浏览器翻译、拼写检查、无障碍服务在初始加载时就能正确识别页面语言，而不是等 React 挂载后再改（那时浏览器已做完首次语言判定）。这也是为什么切换语言走的是「写 localStorage 后整页 reload」而不是纯状态更新，详见[国际化与翻译](../systems/i18n-and-translation.md)。脚本整体包在 `try/catch` 里，隐私模式下 localStorage 抛错也不会阻断启动。`<noscript>` 刻意写成中英双语，避免浏览器通过纯中文内容误判语言。
+**早期语言检测。** 文档静态声明为 `lang="zh-CN"`，但 head 里一段同步内联脚本会在解析期读取 `localStorage.lang`（只接受 `zh` / `en`），否则按 `navigator.language` 是否以 `en` 开头决定，回退 `zh`；随后把 `document.documentElement.lang` 与 `meta[http-equiv="content-language"]`、`meta[name="language"]` 统一写成完整 locale（`zh-CN` / `en-US`）。目的是让浏览器翻译、拼写检查、无障碍服务在初始加载时就能正确识别页面语言；等 React 挂载后再改就迟了，那时浏览器已做完首次语言判定。这也是为什么切换语言走「写 localStorage 后整页 reload」，详见[国际化与翻译](../systems/i18n-and-translation.md)。脚本整体包在 `try/catch` 里，隐私模式下 localStorage 抛错也不会阻断启动。`<noscript>` 刻意写成中英双语，避免浏览器通过纯中文内容误判语言。
 
 **旧浏览器兜底遮罩。** body 末尾第二段内联脚本刻意只用 ES5：先给缺 `JSON` 的环境补一个 `parse`/`stringify`，再用 UA 判定 `MSIE|Trident`（IE）与 `Edge/\d+` 且非 `Edg/`（EdgeHTML 旧 Edge）；命中就构造一个 `z-index: 2147483647` 的全屏遮罩，内置中英双语字典、语言切换按钮（写回 `localStorage.lang` 并重绘）与浏览器下载入口，并通过 XHR（IE 下回退 `ActiveXObject`）请求 `__API_BASE_URL__/api/site-content/about` 取 ICP 备案号（占位符由构建期 htmlApiBasePlugin 替换，跨域部署下 IE 遮罩也直连后端源站），写入 `localStorage._icp` 供后续复用。`localStorage._icp` 回显与 API 返回值回填这两处 `innerHTML` 拼接，都先经过脚本局部定义的 `escapeHtml()`（`&<>"'` 全量转义）再插入，防止站点配置里的 ICP 字符串破坏遮罩结构。注意它并不能真正「中止」启动：对 IE 起作用只是因为 IE 不执行 `type="module"`；旧 Edge 可能会照样加载并挂载 React，只是被遮罩盖住。真正的第二道闸门是 React 层里的 `BrowserCompat`。
 
@@ -88,8 +88,8 @@ React / ReactDOM → App → './utils/polyfills' → './index.css'
 
 1. **polyfills**：`src/utils/polyfills.js` 只补 ES2019–ES2020 缺口（`Object.fromEntries`、`Promise.allSettled`、`Array.prototype.flat/flatMap`、`String.prototype.matchAll`、`globalThis`）。构建目标是 `es2019`（`vite.config.js`），即语法会被降级、但 API 不会被打补丁，所以缺失的运行时 API 必须手工补齐；它排在 axios 之前执行是必要的，axios 与后续 SDK 都依赖 `Promise`。
 2. **axiosConfig 是副作用导入，不可移除**：`import './utils/axiosConfig'` 没有任何具名导入，模块顶层即设置 `axios.defaults.baseURL = API_BASE_URL`（来自 `apiBase.js`，跨域直连后端源站；未配置时保持相对路径）、`axios.defaults.timeout = 15000`、`withCredentials = true`，立刻调用 `initCsrf()` 发起 `GET /api/csrf-token`，并注册请求/响应拦截器：非 GET 请求等待 `csrfReady` 并带 `X-XSRF-TOKEN`、419 与 401 触发双 token 刷新并排队重试、403 + `forceEmailChange` 打标、5xx 派发自定义事件 `api-error`。删掉或挪进懒加载 chunk 会同时失去 CSRF 注入、自动刷新、401 跳登录，以及 `AppContent` 里那条红色错误提示。请求细节见[状态与持久化](./state-and-persistence.md)。
-3. **`import 'altcha'` 注册 Web Component**：`altcha` 只在被导入时注册 `<altcha-widget>` 自定义元素，而使用它的表单（`Login`、`Register`、`VerifyEmail`、`FriendLinks`，以及 `FeedbackModal`、`ReportModal`、剧集编辑）全部位于懒加载路由里，因此必须在这里提前注册，不能等路由 chunk。紧随其后的两行 `altcha/i18n/*` 注册内置中英文案包，`altcha/themes/cupcake.css` 引入内置 Cupcake 主题样式——样式本身按 `[data-altcha-theme]` 容器选择器生效，所以 `CaptchaWidget` 把 widget 包在 `<div data-altcha-theme="cupcake">` 里，而不是给 widget 传 `theme` 属性（altcha v3 启动时会清空组件自身属性，挂在元素上的主题选择器不稳定）。
-   **紧接着的一行是 Argon2id 求解 worker，属于必需项而非优化**：widget 主构建只内置 SHA/PBKDF2，遇到后端下发的 `algorithm: "Argon2id"` 挑战会抛 `Unsupported algorithm`；`main.jsx` 先用 `altcha/workers/argon2id?worker` 拿到 worker 构造函数（hash-wasm WASM 实现），再 `globalThis.$altcha.algorithms.set('Argon2id', () => new Argon2idWorker())` 注册。三条硬约束：键名必须与后端挑战里的 `algorithm` 字符串**完全一致**（`algorithms.get` 是精确匹配，没有大小写或别名归一）；必须在任何 widget 初始化之前执行，所以写在模块顶层而不是组件里；它走 WASM、不依赖 `crypto.subtle`，因此在非 HTTPS 上下文与老设备上仍能求解——这正是后端把 PoW 从 SHA-256 换成 Argon2id 的前提（ADR-026，见[后端接口地图](../integrations/backend-api-map.md)）。
+3. **`import 'altcha'` 注册 Web Component**：`altcha` 只在被导入时注册 `<altcha-widget>` 自定义元素，而使用它的表单（`Login`、`Register`、`VerifyEmail`、`FriendLinks`，以及 `FeedbackModal`、`ReportModal`、剧集编辑）全部位于懒加载路由里，因此必须在这里提前注册，不能等路由 chunk。紧随其后的两行 `altcha/i18n/*` 注册内置中英文案包，`altcha/themes/cupcake.css` 引入内置 Cupcake 主题样式：样式本身按 `[data-altcha-theme]` 容器选择器生效，所以 `CaptchaWidget` 把 widget 包在 `<div data-altcha-theme="cupcake">` 里，让主题选择器落在容器上；altcha v3 启动时会清空组件自身属性，挂在 widget 元素上的主题标记不稳定。
+   **紧接着的一行是 Argon2id 求解 worker，属于必需项而非优化**：widget 主构建只内置 SHA/PBKDF2，遇到后端下发的 `algorithm: "Argon2id"` 挑战会抛 `Unsupported algorithm`；`main.jsx` 先用 `altcha/workers/argon2id?worker` 拿到 worker 构造函数（hash-wasm WASM 实现），再 `globalThis.$altcha.algorithms.set('Argon2id', () => new Argon2idWorker())` 注册。三条硬约束：键名必须与后端挑战里的 `algorithm` 字符串**完全一致**（`algorithms.get` 是精确匹配，没有大小写或别名归一）；必须在任何 widget 初始化之前执行，所以写在模块顶层而不是组件里；它走 WASM、不依赖 `crypto.subtle`，因此在非 HTTPS 上下文与老设备上仍能求解，这正是后端把 PoW 从 SHA-256 换成 Argon2id 的前提（ADR-026，见[后端接口地图](../integrations/backend-api-map.md)）。
 4. **Service Worker 注册**：仅在 `'serviceWorker' in navigator` 时动态 `import('virtual:pwa-register')` 再 `registerSW({ onOfflineReady })`。动态导入把注册逻辑隔离在独立 chunk；`vite.config.js` 用 `registerType: 'autoUpdate'`，因此没有「有新版本，请点击更新」的 UI，新 SW 在下次加载时接管，`onOfflineReady` 只打一条 console 日志；`devOptions.enabled: false` 意味着开发环境根本没有 SW。缓存策略与离线队列见[PWA、离线与兼容性](../systems/pwa-offline-and-compat.md)。
 5. **`beforeinstallprompt` 提前捕获**：React 挂载前该事件就可能触发，一旦错过就无法再次唤起安装提示。这里全局 `preventDefault()` 后把事件存到 `window.__pwaDeferredPrompt`，并派发 `pwa-install-available` 自定义事件；`InstallPrompt` 挂载时先读全局变量、再订阅事件，两路兜底，安装成功后会把全局变量清空。
 6. **原生表单校验提示拦截**：文档级 `invalid` 监听（capture 阶段）`preventDefault()` 掉浏览器的原生气泡，改从内置的 `VALIDATION_MSG_MAP`（`valueMissing` / `typeMismatch`(email/url/default) / `tooShort` / `patternMismatch`，中英两份）取文案，语言取自 `document.documentElement.lang` 前缀而非 React i18n；随后 `setCustomValidity(msg)` 让元素保持 `:invalid` 样式，并在元素后面插入 `<span class="validation-msg">`（样式见 `index.css` 的 `.validation-msg`）。`input` 监听用 `requestAnimationFrame` 合并高频输入，清 `customValidity` 并移除提示。两个隐含耦合：提示依赖 `nextElementSibling` 的 DOM 结构，且这套文案表是独立于 `src/locales/` 的第二套字典，新增约束类型需要两处同时补。
@@ -153,10 +153,10 @@ sequenceDiagram
 
 两个边界都是 class 组件，`getDerivedStateFromError` 只置 `hasError`，兜底 UI 都在 `render` 里内联写死：
 
-- **`ErrorBoundary`**（包住 `BrowserCompat` 与 `AppContent`）兜底是一块居中文案：标题取 `t('common.pageLoadError')`，正文在生产构建里是同一句通用文案、在开发环境才显示 `error.message`，按钮先 `setState({ hasError: false, error: null })` 再 `window.location.reload()`。它能接住子树在渲染与生命周期里抛出的同步错误；**接不住**事件处理器、Promise 异步失败，也接不住它上层的 `ThemeProvider` / `I18nProvider` / `SiteSettingsProvider` / `AuthProvider` 渲染时抛出的错误——那些错误没有边界，表现为白屏。
+- **`ErrorBoundary`**（包住 `BrowserCompat` 与 `AppContent`）兜底是一块居中文案：标题取 `t('common.pageLoadError')`，正文在生产构建里是同一句通用文案、在开发环境才显示 `error.message`，按钮先 `setState({ hasError: false, error: null })` 再 `window.location.reload()`。它能接住子树在渲染与生命周期里抛出的同步错误；**接不住**事件处理器、Promise 异步失败，也接不住它上层的 `ThemeProvider` / `I18nProvider` / `SiteSettingsProvider` / `AuthProvider` 渲染时抛出的错误。那些错误没有边界，表现为白屏。
 - **`NavBarErrorBoundary`**（只包 `NavBar`）兜底是一个极简 header：品牌 `<Link to="/">`（文案复用 `admin.brand`）加刷新按钮。它存在的意义是隔离导航栏这块依赖最多的组件（`useAuth` + `useI18n` + `useSiteSettings` + 翻译 + 通知 + 推送 hook），使导航栏崩溃时页面主体、路由与页脚仍可正常渲染与导航。
 
-**遗留模式（勿改）：** 两者都用 `static contextType = I18nContext` 读取翻译，而不是 hooks——这是仓库里唯一保留的 class 组件读取 context 的方式，`AGENTS.md` 也明确要求不要转换成 hooks。相关约束：它们必须留在 `I18nProvider` 内部；`I18nContext` 必须以具名导出形式存在（不提供 default export，以兼容 Fast Refresh）；并且 `I18nContext.jsx` 会通过 `import.meta.hot.data` 在热更新间复用同一个 context 对象，正是为了避免「旧 Provider / 新 Consumer 不匹配导致 `this.context` 为 `undefined`」的崩溃——class 的 `contextType` 在类定义时就绑定了 context 引用，这类崩溃只能靠稳定 context 身份来消除。
+**遗留模式（勿改）：** 两者都用 `static contextType = I18nContext` 读取翻译；这是仓库里唯一保留的 class 组件读取 context 的方式，`AGENTS.md` 也明确要求不要转换成 hooks。相关约束：它们必须留在 `I18nProvider` 内部；`I18nContext` 必须以具名导出形式存在（不提供 default export，以兼容 Fast Refresh）；并且 `I18nContext.jsx` 会通过 `import.meta.hot.data` 在热更新间复用同一个 context 对象，正是为了避免「旧 Provider / 新 Consumer 不匹配导致 `this.context` 为 `undefined`」的崩溃：class 的 `contextType` 在类定义时就绑定了 context 引用，这类崩溃只能靠稳定 context 身份来消除。
 
 `App.jsx` 模块作用域还会注册一个 `unhandledrejection` 监听，仅把原因打进 console；它不改变任何 UI 状态，因此异步失败最终仍由各组件自己的错误提示或 `api-error` 事件呈现。
 
@@ -168,7 +168,7 @@ sequenceDiagram
 2. 特性判定：缺 `Promise`、`fetch`、`IntersectionObserver`、`ResizeObserver`、`Object.assign`、`Array.from`；
 3. CSS 变量判定：用元素 `style.setProperty('--test-var', '0')` 读回，刻意不用 `CSS.supports('--a','0')`（Safari 对自定义属性有 bug 会误判）。
 
-判定不兼容且用户未选择「继续访问」时，`BrowserCompat` **不渲染 children**，而是渲染全屏 `IncompatibleOverlay`——此时 `AppContent` 根本没挂载，任何鉴权、站点配置、壁纸请求都不会发出。遮罩里的语言切换走 `switchLang`（写 localStorage 后整页 reload），ICP 备案号同样从 `/api/site-content/about` 拉取并回填 `localStorage._icp`。点「继续访问」后子树正常渲染，60 秒后弹出反馈对话框；选「正常」会把 `browserCompat_bypass_<UA 哈希>` 写成 `ok`，下次启动在检测之前就直接视为兼容。
+判定不兼容且用户未选择「继续访问」时，`BrowserCompat` **不渲染 children**，改为渲染全屏 `IncompatibleOverlay`，此时 `AppContent` 根本没挂载，任何鉴权、站点配置、壁纸请求都不会发出。遮罩里的语言切换走 `switchLang`（写 localStorage 后整页 reload），ICP 备案号同样从 `/api/site-content/about` 拉取并回填 `localStorage._icp`。点「继续访问」后子树正常渲染，60 秒后弹出反馈对话框；选「正常」会把 `browserCompat_bypass_<UA 哈希>` 写成 `ok`，下次启动在检测之前就直接视为兼容。
 
 ## 不变量与安全修改清单
 
@@ -182,4 +182,4 @@ sequenceDiagram
 
 ## 验证
 
-仓库没有测试运行器（`package.json` 只有 `dev` / `build` / `lint` / `preview` / `generate-icons`，`AGENTS.md` 亦注明 "No test runner is configured"），启动链的回归靠三件事：`npm run lint`（ESLint 9 flat config，`--max-warnings 0`）、`npm run build` 与 `npm run preview`，以及手工冒烟——硬刷新观察首帧加载文案、隐私窗口确认语言与 CSP 行为、DevTools 断网验证 SW 与离线提示、用伪造 UA 的旧版浏览器配置复核两道兼容闸门。
+仓库没有测试运行器（`package.json` 只有 `dev` / `build` / `lint` / `preview` / `generate-icons`，`AGENTS.md` 亦注明 "No test runner is configured"），启动链的回归靠三件事：`npm run lint`（ESLint 9 flat config，`--max-warnings 0`）、`npm run build` 与 `npm run preview`，以及手工冒烟：硬刷新观察首帧加载文案、隐私窗口确认语言与 CSP 行为、DevTools 断网验证 SW 与离线提示、用伪造 UA 的旧版浏览器配置复核两道兼容闸门。

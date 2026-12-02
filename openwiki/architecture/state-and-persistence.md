@@ -66,7 +66,7 @@ verified:
 
 # 状态管理与浏览器持久化契约
 
-前端**没有引入任何全局状态库**：`package.json` 里只有 `react`/`react-dom`/`react-router-dom`/`axios` 等运行时依赖，没有 Redux/Zustand/Jotai/MobX，也没有任何订阅式 store。全局状态只由 `src/App.jsx` 那棵 Provider 树上的四个 Context 持有（原第五个 IconContext 已随自研图标引擎移除而删除），其余跨组件通信用两种更原始的手段——`localStorage` / `sessionStorage` 键，以及 `window.dispatchEvent(new CustomEvent(...))`。启动顺序本身见[启动链与全局 Provider 树](./boot-and-providers.md)，认证与会话的 HTTP 细节见[HTTP 层、CSRF 与双 Token 刷新](./http-and-session.md)；本页只回答三个问题：**状态归谁、落在哪个键上、什么时候被写/被清**。
+前端**没有引入任何全局状态库**：`package.json` 里只有 `react`/`react-dom`/`react-router-dom`/`axios` 等运行时依赖，没有 Redux/Zustand/Jotai/MobX，也没有任何订阅式 store。全局状态只由 `src/App.jsx` 那棵 Provider 树上的四个 Context 持有（原第五个 IconContext 已随自研图标引擎移除而删除），其余跨组件通信用两种更原始的手段：`localStorage` / `sessionStorage` 键，以及 `window.dispatchEvent(new CustomEvent(...))`。启动顺序本身见[启动链与全局 Provider 树](./boot-and-providers.md)，认证与会话的 HTTP 细节见[HTTP 层、CSRF 与双 Token 刷新](./http-and-session.md)；本页只回答三个问题：**状态归谁、落在哪个键上、什么时候被写/被清**。
 
 ```mermaid
 flowchart TD
@@ -102,9 +102,9 @@ flowchart TD
 
 `AuthContext` 的名字容易让人以为它管登录态真相，实际上**真相在 httpOnly cookie 与服务端**，前端只有一份快照。三种登录入口最终都收敛到同一个 `login(user)`：密码 + 2FA（`Login`）、Passkey（`Login`）、QQ 互联（`QQCallback` 用回调接口返回的 body 调 `login(res.data)`），所以快照形态不因登录方式而异。
 
-**冷启动不会用快照渲染。** `localStorage.user` 只在启动 effect 里被读出、`JSON.parse` 校验一次格式，然后 `initAuth()` 被调用——注意它接收的 `storedUser` 参数在函数体里根本没有被使用。真正的流程是：`fetchCsrfToken()` → `GET /api/auth/me`（带 `skipRedirect: true`、`_t: Date.now()` 破缓存、`AbortController`）→ 用响应覆盖 `user` 并重写快照 → 再串行 `POST /api/user-sessions/create`（上报 `screen.width/height` 与 `navigator.language`，失败 1 秒后重试一次）。`initializing` 直到 `me` 结束才置假，而 `AppContent` 在 `initializing` 为真时只渲染加载文案，所以**冷启动的可见结果完全取决于 `/api/auth/me`，与快照内容无关**。
+**冷启动不会用快照渲染。** `localStorage.user` 只在启动 effect 里被读出、`JSON.parse` 校验一次格式，然后 `initAuth()` 被调用；注意它接收的 `storedUser` 参数在函数体里根本没有被使用。真正的流程是：`fetchCsrfToken()` → `GET /api/auth/me`（带 `skipRedirect: true`、`_t: Date.now()` 破缓存、`AbortController`）→ 用响应覆盖 `user` 并重写快照 → 再串行 `POST /api/user-sessions/create`（上报 `screen.width/height` 与 `navigator.language`，失败 1 秒后重试一次）。`initializing` 直到 `me` 结束才置假，而 `AppContent` 在 `initializing` 为真时只渲染加载文案，所以**冷启动的可见结果完全取决于 `/api/auth/me`，与快照内容无关**。
 
-快照的字段是**刻意收窄的七个字段**：`_id`、`uid`（数字用户锚，2026-11 用户系统重构新增）、`accountId`、`username`、`isEmailVerified`、`role`、`avatar`（外加 `role` 兜底 `user`、`avatar` 兜底空串）。这意味着 `updateUser()` 传入的 `backgroundPrefs`、`emailNotificationPrefs`、`email` 等字段只活在 React state 里，不进快照——刷新后由 `/api/auth/me` 重新带回。唯一例外是 `axiosConfig` 在 token 刷新成功时会把 `me` 风格的对象合并写回 `user` 键，但白名单同样收窄（补写 `forceEmailChange`，不写 `email` 与 `avatar`），因此该键的实际 schema 由两个写者共同决定，读方不要假设字段齐全——依赖 `user.email` 的 UI 必须改走服务端校验或重新拉取。
+快照的字段是**刻意收窄的七个字段**：`_id`、`uid`（数字用户锚，2026-11 用户系统重构新增）、`accountId`、`username`、`isEmailVerified`、`role`、`avatar`（外加 `role` 兜底 `user`、`avatar` 兜底空串）。这意味着 `updateUser()` 传入的 `backgroundPrefs`、`emailNotificationPrefs`、`email` 等字段只活在 React state 里，不进快照，刷新后由 `/api/auth/me` 重新带回。唯一例外是 `axiosConfig` 在 token 刷新成功时会把 `me` 风格的对象合并写回 `user` 键，但白名单同样收窄（补写 `forceEmailChange`，不写 `email` 与 `avatar`），因此该键的实际 schema 由两个写者共同决定，读方不要假设字段齐全：依赖 `user.email` 的 UI 必须改走服务端校验或重新拉取。
 
 **读方几乎都把它当布尔量用。** `EpisodeDetail`、`Profile`、`UpdateCalendar` 读 `localStorage.getItem('user')` 只为判断「有没有会话」再发请求（真正的用户数据来自 Context 或 API），`axiosConfig` 则把它当合并基底。这是它可以只存七个字段的前提。
 
@@ -143,7 +143,7 @@ ThemeContext 另外导出三个纯函数供 UI 复用：`relativeLuminance(hex)`
 
 **输入校验与兜底**：`accent_color` 只在匹配 `^#[0-9a-fA-F]{6}$` 时被采用（初值不匹配则回退 `#6366f1`），`setAccentColor` 对非法值直接 return 且不写盘；`setThemeModeTo` 只接受三个白名单值，同样非法即 return。
 
-**`system` 模式的监听只在 `themeMode === 'system'` 期间挂载** `matchMedia` 的 `change`，切到显式 `dark`/`light` 会解绑——这是为什么手动选择后系统主题变化不再影响页面。
+**`system` 模式的监听只在 `themeMode === 'system'` 期间挂载** `matchMedia` 的 `change`，切到显式 `dark`/`light` 会解绑；这就是手动选择后系统主题变化不再影响页面的原因。
 
 **没有清理钩子**：主题与 accent 是「这台设备的偏好」，登出、会话过期都不重置；也没有 `storage` 事件监听，多标签页不会自动同步（切换语言走整页 reload 是唯一的「同步」）。
 
@@ -153,7 +153,7 @@ ThemeContext 另外导出三个纯函数供 UI 复用：`relativeLuminance(hex)`
 
 **`switchLang` 不更新 state，而是写 `localStorage.lang` 后 `window.location.reload()`。** 这不是省事：`index.html` head 里的同步内联脚本会在任何打包产物下载前读 `lang` 并把 `documentElement.lang` 与两处 meta 写成完整 locale，浏览器翻译/拼写检查/无障碍在首帧就完成语言判定；如果只在 React 里 `setState`，浏览器早已按旧语言做完初始判定。同理，旧浏览器遮罩里的语言切换按钮（`window.__switchCompatLang`）也是先写 `lang` 再重绘。
 
-**effect 的副作用面**：每次 `lang` 变化写回 `localStorage.lang`，并同步四样东西——`document.documentElement.lang`、`meta[property="og:locale"]`、`meta[http-equiv="content-language"]`、`meta[name="language"]`（缺失则动态创建）。这些 meta 是给社交平台抓取与浏览器翻译用的，不是给 React 用的。
+**effect 的副作用面**：每次 `lang` 变化写回 `localStorage.lang`，并同步四样东西：`document.documentElement.lang`、`meta[property="og:locale"]`、`meta[http-equiv="content-language"]`、`meta[name="language"]`（缺失则动态创建）。这些 meta 是给社交平台抓取与浏览器翻译用的，不是给 React 用的。
 
 **HMR 例外**：`I18nContext` 对象优先复用 `import.meta.hot.data.I18nContext`，避免热更新时新旧 context 不匹配导致 `useContext` 拿到 `undefined`；这也是该文件没有 default export 的原因。
 
@@ -167,7 +167,7 @@ ThemeContext 另外导出三个纯函数供 UI 复用：`relativeLuminance(hex)`
 - **刷新入口**：`refreshSettings()` 把 `fetchedRef` 复位、`loading` 置真后再拉一次，目前唯一调用方是 `AdminSiteContent` 保存站点内容之后。
 - `loadCachedSettings()` 写在 Provider 函数体里，因此每次渲染都会读一次键（过期时顺带删除），但只有首次 `useState` 采用其结果。
 
-`useSiteSettings()` 在 Provider 之外被调用时不会抛错，而是返回 `{ settings: null, loading: true, refreshSettings: noop }`——这与其他四个 Context 的「越界即抛」风格不同，改消费方时不要依赖抛错来发现位置错误。
+`useSiteSettings()` 在 Provider 之外被调用时不会抛错，而是返回 `{ settings: null, loading: true, refreshSettings: noop }`；这与其他四个 Context 的「越界即抛」风格不同，改消费方时不要依赖抛错来发现位置错误。
 
 ## 存储键总表
 
@@ -197,7 +197,7 @@ ThemeContext 另外导出三个纯函数供 UI 复用：`relativeLuminance(hex)`
 | `home_scroll_pos` | `Home` | `scroll` 事件 100ms 防抖后写 `window.scrollY` | `Home` 在列表加载完成后恢复一次 | 从不显式清理，随标签页会话消失；只在首次加载后恢复一次（`scrollRestoredRef` 守卫） |
 | `qq_oauth_state` | `QQLoginButton`、`QQCallback` | 点击 QQ 登录、拿到 `authUrl` 后写入其中的 `state`（解析失败则删除该键） | `QQCallback` 在换取会话前与回跳 `state` 比对 | 回调页读取后立即 `removeItem`；它必须跨整页跳转存活，因此不能放进任何会被 `clearClientData` 或路由切换清掉的位置 |
 
-**存储层面没有 token。** 认证凭据只存在于 httpOnly cookie，`Login`/`ResetPassword`/`VerifyEmailChange` 里的 `token` 全部来自 URL query。`AGENTS.md` 里「token in `localStorage`」的说法与源码不符，不要据此新增 `localStorage.token` 写入。`sessionStorage.qq_oauth_state` 也不是凭据，只是一次性 CSRF 对照值——它放在 `sessionStorage` 的唯一理由是必须熬过 QQ 授权的那次整页跳转，同时又不该在关掉标签页后继续存在。
+**存储层面没有 token。** 认证凭据只存在于 httpOnly cookie，`Login`/`ResetPassword`/`VerifyEmailChange` 里的 `token` 全部来自 URL query。`AGENTS.md` 里「token in `localStorage`」的说法与源码不符，不要据此新增 `localStorage.token` 写入。`sessionStorage.qq_oauth_state` 也不是凭据，只是一次性 CSRF 对照值：它放在 `sessionStorage` 的唯一理由是必须熬过 QQ 授权的那次整页跳转，同时又不该在关掉标签页后继续存在。
 
 ## 跨组件同步：window 事件总线
 
@@ -219,7 +219,7 @@ ThemeContext 另外导出三个纯函数供 UI 复用：`relativeLuminance(hex)`
 
 存储键没有 schema 版本号，也没有迁移层，改名/删除的唯一安全做法是**同时改完读写两侧并显式处理旧数据**：
 
-1. **先查读取方**。上表的「读取方」列就是影响面清单；`user` 与 `lang` 还有 `index.html` 内联脚本这一层 React 之外的读者——只改 `src/` 会让旧浏览器遮罩和首帧语言判定读到空值（表现为遮罩文案语言错、`<html lang>` 与页面实际语言不一致）。
+1. **先查读取方**。上表的「读取方」列就是影响面清单；`user` 与 `lang` 还有 `index.html` 内联脚本这一层 React 之外的读者：只改 `src/` 会让旧浏览器遮罩和首帧语言判定读到空值（表现为遮罩文案语言错、`<html lang>` 与页面实际语言不一致）。
 2. **决定旧键怎么处置**。仓库现有两种范式：`translationCache` 在模块初始化时主动 `removeItem` 旧键名（`translation_cache`、`translation_cache_ttl`）；`SiteSettingsContext` 用 TTL 让旧结构自然失效（过期即删）。若新格式与旧值不兼容且没有 TTL，就必须像前一种那样在读取前显式删除，否则 `JSON.parse` 后的形状错误会一路传到渲染层。
 3. **明确登出语义**。当前登出经 `clearClientData` 清理 `user`、`offline_queue` 两个 localStorage 键与全部 Cache Storage 条目；除此之外的键（偏好、缓存、历史）不随登出清理。任何承载「用户隐私数据」的新键都必须自己加清理（加入 `clearClientData` 或在 `logout` 与两个刷新失败分支单独处理），否则会跨账号泄漏到下一个登录者。
 4. **明确浏览器维度**。需要「按设备/浏览器记住」而**不是按账号**的键，参考 `browserCompat_bypass_<hash>` 的写法，把维度编进键名而不是值里；不要在共享键里混合多用户数据。

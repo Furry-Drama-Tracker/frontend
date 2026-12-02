@@ -44,7 +44,7 @@ verified:
 
 # 路由分区与访问守卫
 
-前端只有一个路由装配点：`src/App.jsx`。`App()` 只负责套 Provider 与全局 `ErrorBoundary`（见[启动与 Provider 栈](boot-and-providers.md)），真正的路由表在 `AppContent` 里。它先做一次 **渲染前二分**，再在两条互斥的 `<Routes>` 里分别声明页面；后台页面因此完全脱离前台骨架，而不是靠布局路由嵌套共存。
+前端只有一个路由装配点：`src/App.jsx`。`App()` 只负责套 Provider 与全局 `ErrorBoundary`（见[启动与 Provider 栈](boot-and-providers.md)），真正的路由表在 `AppContent` 里。它先做一次 **渲染前二分**，再在两条互斥的 `<Routes>` 里分别声明页面；后台页面因此完全脱离前台骨架。
 
 理解这一页要注意的核心立场：**这些守卫只负责体验与导航，不构成授权**。所有 `/api/admin/*` 数据的放行由后端根据 httpOnly cookie 会话与角色决定（详见[HTTP 请求与会话生命周期](http-and-session.md)与[管理后台](../systems/admin-console.md)）。绕过前端守卫只能拿到一个空壳页面，拿不到数据。
 
@@ -63,7 +63,7 @@ verified:
 
 ## 公共路由树
 
-公开页面（`/`、`/episode/:id`、`/login`、`/register`、`/reset-password`、`/verify-email`、`/verify-email-change`、`/auth/qq/callback`、`/shared-folder/:shareToken`、`/calendar`、`/timeline`、`/creator/:id`、`/privacy`、`/terms`、`/about`、`/friend-links`、`/license`）直接渲染。（原 `/verify-device` 路由已随设备验证码链移除——新设备登录不再拦截，只发提醒邮件，登录页不再有跨设备确认流程。）
+公开页面（`/`、`/episode/:id`、`/login`、`/register`、`/reset-password`、`/verify-email`、`/verify-email-change`、`/auth/qq/callback`、`/shared-folder/:shareToken`、`/calendar`、`/timeline`、`/creator/:id`、`/privacy`、`/terms`、`/about`、`/friend-links`、`/license`）直接渲染。（原 `/verify-device` 路由已随设备验证码链移除：新设备登录不再拦截，只发提醒邮件，登录页不再有跨设备确认流程。）
 
 需要登录的页面用统一的**内联判空**写法，而不引入独立守卫组件：
 
@@ -71,7 +71,7 @@ verified:
 <Route path="/profile" element={user ? <Profile user={user} setUser={updateUser} logout={logout} /> : <Navigate to="/login" />} />
 ```
 
-覆盖 `/profile`、`/devices`、`/change-password`、`/change-email`、`/account-security`、`/two-factor`（`TwoFactorPage`：2FA 方法页签 + Passkey 凭据管理）、`/delete-account`、`/settings`。两点值得注意：
+覆盖 `/profile`、`/devices`、`/change-password`、`/change-email`、`/account-security`、`/two-factor`（`TwoFactorPage`：2FA 方法页签 + Passkey 凭据管理）、`/delete-account`、`/settings`。两条边界：
 
 - 这里用的是 `<Navigate to="/login" />`（不带 `replace`），而后台守卫用的是 `replace`。未登录访问受保护前台页会在历史栈压入新条目。
 - `Login` 不读取 `location.state`/`from`，登录成功后固定 `navigate('/')`，因此**没有「登录后回到原页面」**的体验；深链被踢到登录页后只能自己再点回去。
@@ -80,7 +80,7 @@ verified:
 
 这是公共树里唯一**既不判 `user`、也不属于常规页面**的路由：它是 QQ 互联授权完成后浏览器整页跳回来的落点，此刻会话还不存在，所以套 `user ? … : <Navigate>` 只会把刚拿到的 `code` 丢掉。`QQCallback` 用 `useEffect` 完成一次性的换取，并用 `exchangedRef` 顶住 React StrictMode 的双跑（否则同一个 `code` 会被提交两次）。
 
-分支判定按顺序是：URL 带 `error`/`error_description` → `auth.qqLoginCancelled`；缺 `code` → `auth.qqCallbackInvalid`；`sessionStorage.qq_oauth_state` 与回跳 `state` 都存在但不相等 → `auth.qqStateMismatch`（防 CSRF，`QQLoginButton` 在跳转前把 `start` 返回的 `authUrl` 里的 `state` 存进这个键）；以上都过则 `POST /api/auth/qq/callback` 交 `{code, state}`，成功 `login(res.data)` 后 `navigate('/', { replace: true })`——`replace` 的作用是把带 `code` 的历史条目换掉，避免用户回退或刷新时重放一个已被消费的授权码。失败只把 `formatApiError` 的结果渲染成 `error-message` 并给一个回 `/login` 的链接，不会自动跳转。
+分支判定按顺序是：URL 带 `error`/`error_description` → `auth.qqLoginCancelled`；缺 `code` → `auth.qqCallbackInvalid`；`sessionStorage.qq_oauth_state` 与回跳 `state` 都存在但不相等 → `auth.qqStateMismatch`（防 CSRF，`QQLoginButton` 在跳转前把 `start` 返回的 `authUrl` 里的 `state` 存进这个键）；以上都过则 `POST /api/auth/qq/callback` 交 `{code, state}`，成功 `login(res.data)` 后 `navigate('/', { replace: true })`：`replace` 的作用是把带 `code` 的历史条目换掉，避免用户回退或刷新时重放一个已被消费的授权码。失败只把 `formatApiError` 的结果渲染成 `error-message` 并给一个回 `/login` 的链接，不会自动跳转。
 
 两个容易踩空的前置条件：
 
@@ -179,7 +179,7 @@ sequenceDiagram
 - 403 且响应体带 `forceEmailChange` 时，不做跳转，而是标记用户并派发 `auth:force-email-change`。
 - 5xx 派发 `api-error` 事件。
 
-因此「守卫失效」的最坏后果是看到一个空列表或错误提示，而不是越权数据。修改访问控制的正确落点是后端角色判定；前端只需保持与之一致的导航体验。
+因此「守卫失效」的最坏后果是看到一个空列表或错误提示，拿不到越权数据。修改访问控制的正确落点是后端角色判定；前端只需保持与之一致的导航体验。
 
 ## 页面标题：getRoutePageTitleKey
 
@@ -209,7 +209,7 @@ sequenceDiagram
 
 1. 后端在写操作上返回 `403` 且响应体含 `forceEmailChange`。`axiosConfig` 的响应拦截器把 `localStorage.user.forceEmailChange` 置真并派发 `auth:force-email-change`。
 2. `AuthContext` 监听该事件，把 `user.forceEmailChange` 置真；同型的 `force2FASetup` 标记来自登录/`/me` 响应（admin/superadmin 未开启 2FA），由 `AuthContext` 快照与刷新合并携带。
-3. `AppContent` 的公共分支据此渲染两个互斥优先级的阻断浮层：`user?.forceEmailChange && <ForceEmailChange />`（不可关闭的 `Modal`，强制提交 `PUT /api/auth/change-email`，成功后解除拦截）；`user?.force2FASetup && !user?.forceEmailChange && <Force2FASetup />`（强制 TOTP 注册模态，后端 force2FASetup 门禁同步拦截其余写操作）——**邮箱优先于 2FA**，两者同时命中时只显示改邮箱。
+3. `AppContent` 的公共分支据此渲染两个互斥优先级的阻断浮层：`user?.forceEmailChange && <ForceEmailChange />`（不可关闭的 `Modal`，强制提交 `PUT /api/auth/change-email`，成功后解除拦截）；`user?.force2FASetup && !user?.forceEmailChange && <Force2FASetup />`（强制 TOTP 注册模态，后端 force2FASetup 门禁同步拦截其余写操作）。**邮箱优先于 2FA**，两者同时命中时只显示改邮箱。
 
 关键限制：`ForceEmailChange`、`Force2FASetup` 与 `apiError` 提示条都写在公共分支的返回值里，后台分支提前 `return` 了。所以超管在 `/admin/*` 上被后端拦截时，**弹窗和 5xx 提示都不会显示**，只有写操作失败；要等回到前台页面才会看到强制改邮箱/强制设置 2FA 对话框。修改这段渲染位置时务必同步考虑后台树。
 
@@ -230,7 +230,7 @@ sequenceDiagram
 ## 已知边界与粗糙处
 
 - `App.jsx` 导入了 `AdminErrorBoundary`，但两棵路由树都没有用它包裹；后台页面异常仍由 `App()` 根部的全局 `ErrorBoundary` 兜底，刷新即整页重载。
-- `/auth/qq/callback` 没有进 `getRoutePageTitleKey`，所以回调页的标签标题是站点名——这正是「新增路由要补映射」那条规则的一次现成遗漏。
+- `/auth/qq/callback` 没有进 `getRoutePageTitleKey`，所以回调页的标签标题是站点名，这正是「新增路由要补映射」那条规则的一次现成遗漏。
 - 后台树缺少 `*` 兜底路由，未知 `/admin/...` 表现为空白而非 404。
 - 页面内 `superadmin` 判定读的是 `verify` 返回的 admin 快照。后台期间角色被改动，要等下一次 `verify`（即下一次后台导航或刷新）才会生效。
 - 后台页面无法假设 `AnnouncementBanner`、`InstallPrompt`、离线指示等前台浮层存在；需要这类能力时要显式在后台树补挂。

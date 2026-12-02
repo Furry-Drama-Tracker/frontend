@@ -27,16 +27,16 @@
 
 ---
 
-**一句话**：[兽剧通](https://fdt.xiedada.net/) 是用来「追兽剧」的网站，这个仓库是你在浏览器里看到的那半边程序 —— 一个 React 单页应用（SPA），负责剧集发现、追更、评分、通知与管理后台的全部界面，数据都来自[后端仓库](https://github.com/Furry-Drama-Tracker/backend)的 API。
+**一句话**：[兽剧通](https://fdt.xiedada.net/) 是用来「追兽剧」的网站，这个仓库是你在浏览器里看到的那半边程序：一个 React 单页应用（SPA），负责剧集发现、追更、评分、通知与管理后台的全部界面，数据都来自[后端仓库](https://github.com/Furry-Drama-Tracker/backend)的 API。
 
-> 💡 **只是来看剧、追剧、评分的普通访客，不需要下载这个仓库** —— 直接打开网站就行，读「[普通用户请看这里](#普通用户请看这里)」就够，后面的内容都是给要开发或自己搭建的人看的。
+> 💡 **只是来看剧、追剧、评分的普通访客，不需要下载这个仓库**，直接打开网站就行，读「[普通用户请看这里](#普通用户请看这里)」就够，后面的内容都是给要开发或自己搭建的人看的。
 
 ---
 
 ## 普通用户请看这里
 
 - 浏览器打开 **<https://fdt.xiedada.net/>**（手机、电脑都可以），注册后就能浏览剧集、追更、收藏和评分。
-- 手机上点浏览器的「添加到主屏幕」，体验和 App 基本一样 —— **兽剧通没有单独的 App**，网站本身就是 PWA。
+- 手机上点浏览器的「添加到主屏幕」，体验和 App 基本一样：**兽剧通没有单独的 App**，网站本身就是 PWA。
 - 看到违规内容用站内「举报」；想提建议、报 bug 到 [Issues](https://github.com/Furry-Drama-Tracker/frontend/issues) 提（别贴密码和验证码）。忘记密码、收不到邮件这类账号问题，优先用站内的「忘记密码」和「反馈」入口。
 
 ---
@@ -46,7 +46,7 @@
 ### 前置要求
 
 - **Node.js** >= 20.19（`package.json` 的 `engines` 约束，Vite 8 要求）
-- **后端已在本机 5000 端口运行**（Go + MongoDB，见[后端仓库](https://github.com/Furry-Drama-Tracker/backend)）——后端没起时所有 API 调用都会失败，这是本地「页面空白」最常见的原因
+- **后端已在本机 5000 端口运行**（Go + MongoDB，见[后端仓库](https://github.com/Furry-Drama-Tracker/backend)）。后端没起时所有 API 调用都会失败，这是本地「页面空白」最常见的原因
 
 ### 步骤
 
@@ -251,7 +251,7 @@ server {
 **开发时页面空白、请求全挂？**
 后端没起。Vite 代理指向 `localhost:5000`，先 `cd backend && go run ./cmd/server`。
 
-**登录/注册返回 403（不是 400）？**
+**登录/注册返回 403？**
 CSRF 校验失败。确认没有绕过 `src/utils/axiosConfig.js` 发请求；它负责先取 `XSRF-TOKEN` cookie 再附 `X-XSRF-TOKEN` 头。
 
 **console 报 `workbox No route found for: /api/...`？**
