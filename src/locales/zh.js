@@ -747,6 +747,8 @@ export default {
   },
   calendar: {
     title: '更新日历',
+    previousPeriod: '上一期',
+    nextPeriod: '下一期',
     today: '今天',
     year: '年',
     month: '月',

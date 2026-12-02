@@ -463,21 +463,23 @@ const EpisodeDetail = ({ user }) => {
             <p><strong>{t('episode.episodeCount')}</strong>{t('episode.updatedTo')}{episode.currentEpisodes}{t('episode.epSuffix')}{episode.totalEpisodes ? `${t('episode.epTotal')}${episode.totalEpisodes}${t('episode.epSuffix')}` : ''}</p>
             <p><strong>{t('episode.category')}</strong>{episode.category?.join(', ') || t('common.none')}</p>
             {episode.tags && episode.tags.length > 0 && (
-              <p><strong>{t('episode.tags')}</strong>{episode.tags.map((tag, i) => (
+              <p><strong>{t('episode.tags')}</strong><span className="episode-meta-values">{episode.tags.map((tag, i) => (
                 <Link key={i} to={`/?tag=${encodeURIComponent(tag)}`} style={{
-                  display: 'inline-block', padding: '2px 10px', marginRight: '6px',
-                  background: 'var(--primary-bg)', color: 'var(--primary-light)',
-                  borderRadius: '12px', fontSize: '13px', textDecoration: 'none',
+                  display: 'inline-block', padding: '2px 9px',
+                  background: 'var(--primary-bg)', color: 'var(--link-color)',
+                  borderRadius: 'var(--radius-xs)', fontSize: '13px', textDecoration: 'none',
                   border: '1px solid var(--primary-border)'
                 }}>{tag}</Link>
-              ))}</p>
+              ))}</span></p>
             )}
             <p><strong>{t('episode.views')}</strong>{episode.views} {t('episode.viewCount')}</p>
             {episode.averageRating > 0 && (
               <p><strong>{t('episode.ratingLabel')}</strong>
+                <span className="episode-meta-values">
                 <span style={{color: 'var(--warning-text)', display: 'inline-flex', alignItems: 'center', gap: '4px'}}><FontAwesomeIcon icon={faStar} style={{ fontSize: 13 }} aria-hidden="true" /> {episode.averageRating}</span>
-                <span style={{color: 'var(--text-tertiary)', fontSize: '13px', marginLeft: '6px'}}>
+                <span style={{color: 'var(--text-tertiary)', fontSize: '13px'}}>
                   ({episode.ratingCount}{t('episode.ratingCountLabel')})
+                </span>
                 </span>
               </p>
             )}
@@ -501,6 +503,7 @@ const EpisodeDetail = ({ user }) => {
               if (allAuthors.length === 0) return null;
               return (
                 <p><strong>{t('episode.author')}</strong>
+                  <span className="episode-meta-values">
                   {allAuthors.map((author, idx) => {
                     const sep = idx > 0 ? '、' : '';
                     return (
@@ -508,13 +511,14 @@ const EpisodeDetail = ({ user }) => {
                         {sep}
                         <Link
                           to={`/creator/${author._id}`}
-                          style={{color: 'var(--primary)', textDecoration: 'none', marginRight: '8px'}}
+                          style={{color: 'var(--link-color)', textDecoration: 'none'}}
                           onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
                           onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
                         >{author.username}</Link>
                       </span>
                     );
                   })}
+                  </span>
                 </p>
               );
             })()}
@@ -560,7 +564,7 @@ const EpisodeDetail = ({ user }) => {
               <p><strong>{t('episode.watchProgress')}</strong>{t('episode.watchedLabel')} {watchedEpisodes.length}{episode.totalEpisodes ? `/${episode.totalEpisodes}` : ''} {t('episode.epSuffix')}</p>
             )}
           </div>
-          <div style={{display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center'}}>
+          <div className="episode-actions">
             {user && (
               <button
                 className={`btn ${isFollowing ? 'btn-secondary' : ''}`}

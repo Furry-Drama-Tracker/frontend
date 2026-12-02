@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import API from '../utils/apiEndpoints';
 import Modal from './Modal';
 import BackupCodesPanel from './BackupCodesPanel';
+import PasswordToggle from './PasswordToggle';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLock } from '@fortawesome/free-solid-svg-icons';
 import { formatApiError } from '../utils/errorMeta';
@@ -22,6 +23,8 @@ const Force2FASetup = ({ onUpdate, onLogout }) => {
   const [backupCodes, setBackupCodes] = useState([]);
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [token, setToken] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showBackupCodes, setShowBackupCodes] = useState(false);
@@ -34,11 +37,15 @@ const Force2FASetup = ({ onUpdate, onLogout }) => {
     }
   }, [otpauthUrl]);
 
-  const handleEnable = async () => {
+  const handleEnable = async (event) => {
+    event.preventDefault();
+    if (!currentPassword || loading) return;
     setLoading(true);
     setError('');
     try {
-      const res = await axios.post(API.TWOFACTOR.ENABLE);
+      const res = await axios.post(API.TWOFACTOR.ENABLE, { currentPassword });
+      setCurrentPassword('');
+      setShowPassword(false);
       setSecret(res.data.secret);
       setSecretBase32(res.data.secretBase32 || '');
       setOtpauthUrl(res.data.otpauthUrl);
@@ -85,13 +92,16 @@ const Force2FASetup = ({ onUpdate, onLogout }) => {
       {error && <div className="error-message">{error}</div>}
 
       {step === 'idle' && (
-        <button
-          onClick={handleEnable}
-          disabled={loading}
-          style={{ width: '100%', padding: '10px', borderRadius: '8px', fontWeight: 600 }}
-        >
-          {loading ? t('common.pleaseWait') : t('twoFactor.startSetup')}
-        </button>
+        <form onSubmit={handleEnable}>
+          <div className="form-group">
+            <label htmlFor="forced-2fa-password">{t('auth.currentPassword')}</label>
+            <PasswordToggle id="forced-2fa-password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)}
+              show={showPassword} onToggle={() => setShowPassword(!showPassword)} autoComplete="current-password" required />
+          </div>
+          <button type="submit" className="btn" disabled={loading || !currentPassword} style={{ width: '100%' }}>
+            {loading ? t('common.pleaseWait') : t('twoFactor.startSetup')}
+          </button>
+        </form>
       )}
 
       {step === 'setup' && (
@@ -130,7 +140,7 @@ const Force2FASetup = ({ onUpdate, onLogout }) => {
                 className="code-input"
               />
             </div>
-            <button type="submit" disabled={loading || token.length !== 6} style={{ width: '100%' }}>
+            <button type="submit" className="btn" disabled={loading || token.length !== 6} style={{ width: '100%' }}>
               {loading ? t('twoFactor.verifying') : t('twoFactor.confirmEnable')}
             </button>
           </form>
@@ -138,9 +148,9 @@ const Force2FASetup = ({ onUpdate, onLogout }) => {
       )}
 
       <div style={{ textAlign: 'center', marginTop: '14px' }}>
-        <span onClick={onLogout} style={{ color: 'var(--text-tertiary)', cursor: 'pointer', fontSize: '13px' }}>
+        <button type="button" className="form-text-action" onClick={onLogout}>
           {t('auth.logout')}
-        </span>
+        </button>
       </div>
     </Modal>
   );

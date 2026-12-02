@@ -28,120 +28,38 @@ const TagCloud = ({ selectedTag, onTagClick }) => {
   const getFontSize = (count) => {
     const range = maxCount - minCount || 1;
     const ratio = (count - minCount) / range;
-    return 12 + ratio * 14;
-  };
-
-  const getOpacity = (count) => {
-    const range = maxCount - minCount || 1;
-    const ratio = (count - minCount) / range;
-    return 0.6 + ratio * 0.4;
+    return 13 + ratio * 4;
   };
 
   return (
-    <div style={{
-      background: 'var(--glass-bg)',
-      backdropFilter: 'var(--glass-backdrop)',
-      borderRadius: '12px',
-      padding: '16px 20px',
-      marginBottom: '20px',
-      border: '1px solid var(--border)'
-    }}>
-      <div style={{
-        fontSize: '14px',
-        fontWeight: 600,
-        color: 'var(--foreground)',
-        marginBottom: '12px'
-      }}>
+    <div className="catalog-tags" role="group" aria-label={t('search.popularTags')}>
+      <span className="catalog-tags-label">
         {t('search.popularTags')}
-      </div>
-      <div style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: '8px',
-        alignItems: 'center'
-      }}>
+      </span>
+      <div className="catalog-tag-list">
         {tags.map(tag => {
           const isSelected = selectedTag === tag.name;
           return (
-            <span
+            <button
               key={tag.name}
-              role="button"
-              tabIndex={0}
-              onClick={() => onTagClick && onTagClick(tag.name)}
-              onKeyDown={(e) => {
-                if ((e.key === 'Enter' || e.key === ' ') && onTagClick) {
-                  e.preventDefault();
-                  onTagClick(tag.name);
-                }
-              }}
-              style={{
-                display: 'inline-block',
-                padding: '4px 12px',
-                borderRadius: '999px',
-                background: isSelected ? 'var(--primary)' : 'var(--primary-bg)',
-                color: isSelected ? 'var(--btn-text)' : 'var(--primary)',
-                fontSize: `${getFontSize(tag.count)}px`,
-                opacity: isSelected ? '1' : getOpacity(tag.count),
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                border: '1px solid var(--primary-border)',
-                fontWeight: 500,
-                userSelect: 'none'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'var(--primary)';
-                e.currentTarget.style.color = 'var(--btn-text)';
-                e.currentTarget.style.opacity = '1';
-                e.currentTarget.style.transform = 'translateY(-2px)';
-                e.currentTarget.style.boxShadow = '0 4px 12px var(--shadow-modal)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = isSelected ? 'var(--primary)' : 'var(--primary-bg)';
-                e.currentTarget.style.color = isSelected ? 'var(--btn-text)' : 'var(--primary)';
-                e.currentTarget.style.opacity = String(isSelected ? '1' : getOpacity(tag.count));
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = 'none';
-              }}
+              type="button"
+              className="catalog-tag"
+              aria-pressed={isSelected}
+              onClick={() => onTagClick?.(tag.name)}
+              style={{ fontSize: `${getFontSize(tag.count)}px` }}
             >
               {isSelected ? <><FontAwesomeIcon icon={faCheck} aria-hidden="true" />{' '}</> : ''}{tag.name}
-            </span>
+            </button>
           );
         })}
         {selectedTag && (
-          <span
-            role="button"
-            tabIndex={0}
-            onClick={() => onTagClick && onTagClick(selectedTag)}
-            onKeyDown={(e) => {
-              if ((e.key === 'Enter' || e.key === ' ') && onTagClick) {
-                e.preventDefault();
-                onTagClick(selectedTag);
-              }
-            }}
-            style={{
-              display: 'inline-block',
-              padding: '4px 12px',
-              borderRadius: '999px',
-              background: 'var(--hover-bg)',
-              color: 'var(--text-secondary)',
-              fontSize: '13px',
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-              border: '1px solid var(--border)',
-              fontWeight: 500,
-              userSelect: 'none'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.color = 'var(--destructive)';
-              e.currentTarget.style.borderColor = 'var(--destructive)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.color = 'var(--text-secondary)';
-              e.currentTarget.style.borderColor = 'var(--border)';
-            }}
+          <button
+            type="button"
+            className="catalog-tag catalog-tag-clear"
+            onClick={() => onTagClick?.(selectedTag)}
           >
             <FontAwesomeIcon icon={faXmark} aria-hidden="true" /> {t('common.cancel')}
-          </span>
+          </button>
         )}
       </div>
     </div>

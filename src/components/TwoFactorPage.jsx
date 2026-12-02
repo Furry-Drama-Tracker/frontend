@@ -6,6 +6,7 @@ import { useI18n } from '../contexts/I18nContext';
 import { useAuth } from '../contexts/AuthContext';
 import API from '../utils/apiEndpoints';
 import BackupCodesPanel from './BackupCodesPanel';
+import PasswordToggle from './PasswordToggle';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowLeft, faCircleCheck, faLock, faFingerprint, faPlus, faTrashCan,
@@ -30,6 +31,8 @@ const TwoFactorPage = ({ user, setUser }) => {
   const [backupCodes, setBackupCodes] = useState([]);
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [token, setToken] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showBackupCodes, setShowBackupCodes] = useState(false);
@@ -74,11 +77,13 @@ const TwoFactorPage = ({ user, setUser }) => {
     })();
   }, [loadPasskeys]);
 
-  const handleEnable = async () => {
+  const handleEnable = async (event) => {
+    event.preventDefault();
+    if (!currentPassword || loading) return;
     setLoading(true);
     setError('');
     try {
-      const res = await axios.post(API.TWOFACTOR.ENABLE, {}, {
+      const res = await axios.post(API.TWOFACTOR.ENABLE, { currentPassword }, {
         headers: getAuthHeaders()
       });
       setSecret(res.data.secret);
@@ -86,6 +91,8 @@ const TwoFactorPage = ({ user, setUser }) => {
       setSecretBase32(res.data.secretBase32 || '');
       setOtpauthUrl(res.data.otpauthUrl);
       setBackupCodes(res.data.backupCodes);
+      setCurrentPassword('');
+      setShowPassword(false);
       setStep('setup');
     } catch (err) {
       setError(formatApiError(err, t('twoFactor.invalidCode')));
@@ -231,12 +238,16 @@ const TwoFactorPage = ({ user, setUser }) => {
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginBottom: '16px', lineHeight: 1.7 }}>
             {t('twoFactor.enableDesc')}
           </p>
-          <button onClick={handleEnable} disabled={loading} style={{
-            ...btnStyle,
-            background: 'var(--btn-gradient)', color: 'var(--btn-text)', border: 'none'
-          }}>
-            {loading ? t('common.processing') : t('twoFactor.enable')}
-          </button>
+          <form onSubmit={handleEnable}>
+            <div className="form-group">
+              <label htmlFor="enable-2fa-password">{t('auth.currentPassword')}</label>
+              <PasswordToggle id="enable-2fa-password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)}
+                show={showPassword} onToggle={() => setShowPassword(!showPassword)} autoComplete="current-password" required />
+            </div>
+            <button type="submit" className="btn" disabled={loading || !currentPassword}>
+              {loading ? t('common.processing') : t('twoFactor.enable')}
+            </button>
+          </form>
         </div>
       )}
 

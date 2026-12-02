@@ -146,20 +146,19 @@ const UpdateCalendar = () => {
   const renderYearView = () => {
     return (
       <>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+        <div className="schedule-header">
           <h2 style={{ margin: 0, fontSize: '24px', fontWeight: 700 }}><FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" /> {t('calendar.title')}</h2>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', position: 'relative' }}>
-            <button onClick={prevYear} style={{ background: 'var(--hover-bg-strong)', border: '1px solid var(--border)', color: 'var(--foreground)', borderRadius: '8px', padding: '6px 12px', cursor: 'pointer', fontSize: '14px' }}>‹</button>
-            <span
+          <div className="schedule-controls">
+            <button type="button" className="btn btn-secondary schedule-step" onClick={prevYear} aria-label={t('calendar.previousPeriod')}>‹</button>
+            <button
+              type="button"
+              className="schedule-period"
               onClick={() => setViewMode('month')}
-              style={{ fontSize: '16px', fontWeight: 600, minWidth: '100px', textAlign: 'center', cursor: 'pointer', userSelect: 'none', padding: '4px 8px', borderRadius: '6px', border: '1px solid transparent', transition: 'all 0.2s' }}
-              onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--primary-border)'; e.currentTarget.style.background = 'var(--primary-bg)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'transparent'; e.currentTarget.style.background = 'transparent'; }}
               title={t('calendar.switchToMonthView')}
             >
               {currentYear}{t('calendar.year')}
-            </span>
-            <button onClick={nextYear} style={{ background: 'var(--hover-bg-strong)', border: '1px solid var(--border)', color: 'var(--foreground)', borderRadius: '8px', padding: '6px 12px', cursor: 'pointer', fontSize: '14px' }}>›</button>
+            </button>
+            <button type="button" className="btn btn-secondary schedule-step" onClick={nextYear} aria-label={t('calendar.nextPeriod')}>›</button>
             {currentYear !== now.getFullYear() && (
               <button onClick={goToday} style={{ background: 'var(--primary-bg)', border: '1px solid var(--primary-border)', color: 'var(--primary)', borderRadius: '8px', padding: '6px 12px', cursor: 'pointer', fontSize: '13px', fontWeight: 500 }}>{t('calendar.today')}</button>
             )}
@@ -183,7 +182,7 @@ const UpdateCalendar = () => {
         </div>
 
         {/* 12 个月网格 */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
+        <div className="schedule-year-grid">
           {monthNames.map((monthName, idx) => {
             const month = idx + 1;
             const stats = getMonthStats(month);
@@ -192,23 +191,20 @@ const UpdateCalendar = () => {
             const bgMap = { released: 'var(--success-bg-subtle)', scheduled: 'var(--warning-bg-subtle)', premiere: 'var(--primary-bg-subtle)' };
             const colorMap = { released: 'var(--success-text)', scheduled: 'var(--warning-text)', premiere: 'var(--primary)' };
             return (
-              <div key={month} style={{
+              <div key={month} className="schedule-month-card" style={{
                 background: 'var(--card)', borderRadius: '12px', border: `1px solid ${isCurrentMonth ? 'var(--primary-border)' : 'var(--border)'}`,
-                overflow: 'hidden', cursor: 'pointer', transition: 'all 0.2s',
               }}
               onClick={() => { setCurrentMonth(month); setViewMode('month'); }}
-              onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}
               >
                 {/* 月份头部 */}
                 <div style={{
                   padding: '12px 16px', background: isCurrentMonth ? 'var(--primary-bg)' : 'var(--hover-bg)',
                   borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                 }}>
-                  <span style={{ fontWeight: 700, fontSize: '16px', color: isCurrentMonth ? 'var(--primary)' : 'var(--foreground)' }}>
+                  <button type="button" className="schedule-period" style={{ color: isCurrentMonth ? 'var(--link-color)' : 'var(--foreground)' }}>
                     {monthName}
                     {isCurrentMonth && <span style={{ fontSize: '11px', marginLeft: '6px', padding: '1px 6px', borderRadius: '10px', background: 'var(--primary)', color: 'var(--btn-text)' }}>{t('calendar.today')}</span>}
-                  </span>
+                  </button>
                   {stats.total > 0 && (
                     <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{stats.total}{t('calendar.more').replace('更多', '项')}</span>
                   )}
@@ -273,12 +269,12 @@ const UpdateCalendar = () => {
 
     return (
       <>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+        <div className="schedule-header">
           <h2 style={{ margin: 0, fontSize: '24px', fontWeight: 700 }}><FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" /> {t('calendar.title')}</h2>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <button onClick={prevWeek} style={{ background: 'var(--hover-bg-strong)', border: '1px solid var(--border)', color: 'var(--foreground)', borderRadius: '8px', padding: '6px 12px', cursor: 'pointer', fontSize: '14px' }}>‹</button>
+          <div className="schedule-controls">
+            <button type="button" className="btn btn-secondary schedule-step" onClick={prevWeek} aria-label={t('calendar.previousPeriod')}>‹</button>
             <span style={{ fontSize: '16px', fontWeight: 600, minWidth: '160px', textAlign: 'center' }}>{weekYear}{t('calendar.year')}{weekMonth}{t('calendar.month')}</span>
-            <button onClick={nextWeek} style={{ background: 'var(--hover-bg-strong)', border: '1px solid var(--border)', color: 'var(--foreground)', borderRadius: '8px', padding: '6px 12px', cursor: 'pointer', fontSize: '14px' }}>›</button>
+            <button type="button" className="btn btn-secondary schedule-step" onClick={nextWeek} aria-label={t('calendar.nextPeriod')}>›</button>
             <button onClick={goToday} style={{ background: 'var(--primary-bg)', border: '1px solid var(--primary-border)', color: 'var(--primary)', borderRadius: '8px', padding: '6px 12px', cursor: 'pointer', fontSize: '13px', fontWeight: 500 }}>{t('calendar.today')}</button>
           </div>
         </div>
@@ -342,20 +338,19 @@ const UpdateCalendar = () => {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+      <div className="schedule-header">
         <h2 style={{ margin: 0, fontSize: '24px', fontWeight: 700 }}><FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" /> {t('calendar.title')}</h2>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', position: 'relative' }}>
-          <button onClick={prevMonth} style={{ background: 'var(--hover-bg-strong)', border: '1px solid var(--border)', color: 'var(--foreground)', borderRadius: '8px', padding: '6px 12px', cursor: 'pointer', fontSize: '14px' }}>‹</button>
-          <span
+        <div className="schedule-controls">
+          <button type="button" className="btn btn-secondary schedule-step" onClick={prevMonth} aria-label={t('calendar.previousPeriod')}>‹</button>
+          <button
+            type="button"
+            className="schedule-period"
             onClick={() => setViewMode('year')}
-            style={{ fontSize: '16px', fontWeight: 600, minWidth: '120px', textAlign: 'center', cursor: 'pointer', userSelect: 'none', padding: '4px 8px', borderRadius: '6px', border: '1px solid transparent', transition: 'all 0.2s' }}
-            onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--primary-border)'; e.currentTarget.style.background = 'var(--primary-bg)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'transparent'; e.currentTarget.style.background = 'transparent'; }}
             title={t('calendar.switchToYearView')}
           >
             {currentYear}{t('calendar.year')}{monthNames[currentMonth - 1]}
-          </span>
-          <button onClick={nextMonth} style={{ background: 'var(--hover-bg-strong)', border: '1px solid var(--border)', color: 'var(--foreground)', borderRadius: '8px', padding: '6px 12px', cursor: 'pointer', fontSize: '14px' }}>›</button>
+          </button>
+          <button type="button" className="btn btn-secondary schedule-step" onClick={nextMonth} aria-label={t('calendar.nextPeriod')}>›</button>
           {!isCurrentMonth && (
             <button onClick={goToday} style={{ background: 'var(--primary-bg)', border: '1px solid var(--primary-border)', color: 'var(--primary)', borderRadius: '8px', padding: '6px 12px', cursor: 'pointer', fontSize: '13px', fontWeight: 500 }}>{t('calendar.today')}</button>
           )}
@@ -390,12 +385,12 @@ const UpdateCalendar = () => {
           </div>
         )}
         <div style={{ overflowX: isMobile ? 'auto' : 'visible', WebkitOverflowScrolling: 'touch' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', borderBottom: '1px solid var(--border)', minWidth: isMobile ? '500px' : 'auto' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', borderBottom: '1px solid var(--border)', minWidth: isMobile ? '500px' : 'auto' }}>
           {weekDays.map((day, i) => (
             <div key={day} style={{ padding: '12px 8px', textAlign: 'center', fontSize: '13px', fontWeight: 600, color: (i === 0 || i === 6) ? 'var(--destructive-text)' : 'var(--text-secondary)', background: 'var(--hover-bg)' }}>{day}</div>
           ))}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', minWidth: isMobile ? '500px' : 'auto' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', minWidth: isMobile ? '500px' : 'auto' }}>
           {Array.from({ length: firstDay }).map((_, i) => (
             <div key={`empty-${i}`} style={{ minHeight: '80px', padding: '4px', borderBottom: '1px solid var(--border)', borderRight: ((i + 1) % 7 !== 0) ? '1px solid var(--border)' : 'none', background: 'var(--hover-bg-subtle, var(--hover-bg))' }}></div>
           ))}
@@ -454,7 +449,7 @@ const UpdateCalendar = () => {
               const dayOfWeek = weekDays[dateObj.getDay()];
               return (
                 <div key={dateKey} style={{ background: 'var(--card)', borderRadius: '12px', border: '1px solid var(--border)', overflow: 'hidden' }}>
-                  <div style={{ padding: '12px 16px', background: 'var(--hover-bg)', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div className="schedule-day-heading">
                     <span style={{ fontWeight: 600, color: 'var(--foreground)' }}>{dateKey} {t('calendar.week')}{dayOfWeek}</span>
                     <div style={{ display: 'flex', gap: '8px' }}>
                       {dayData.released?.length > 0 && <span style={{ fontSize: '12px', padding: '2px 8px', borderRadius: '10px', background: 'var(--success-bg)', color: 'var(--success-text)', border: '1px solid var(--success-border)' }}>{t('calendar.updated')} {dayData.released.length}</span>}

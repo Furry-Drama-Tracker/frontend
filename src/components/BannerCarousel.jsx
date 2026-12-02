@@ -95,6 +95,11 @@ const BannerCarousel = React.memo(({ bannerImages, welcomeTitle, welcomeSubtitle
     setBannerIndex(idx);
   };
 
+  const openBanner = (link) => {
+    if (!link) return;
+    if (link.startsWith('/')) navigate(link);
+    else window.open(link, '_blank', 'noopener');
+  };
 
   const stats = siteStats || null;
   const statItems = stats
@@ -125,9 +130,6 @@ const BannerCarousel = React.memo(({ bannerImages, welcomeTitle, welcomeSubtitle
   if (bannerImages.length === 0) {
     return (
       <div className="bc-wrap bc-wrap--hero">
-        <div className="bc-hero-deco" aria-hidden="true">
-          <i /><i /><i /><i />
-        </div>
         <h2 className="bc-welcome-title">{welcomeTitle}</h2>
         <p className="bc-welcome-sub">{welcomeSubtitle}</p>
         {statsBlock}
@@ -139,14 +141,12 @@ const BannerCarousel = React.memo(({ bannerImages, welcomeTitle, welcomeSubtitle
     <div className="bc-wrap">
       <div
         className="bc-welcome"
+        aria-hidden={showWelcome ? undefined : true}
         style={{
           opacity: showWelcome ? 1 : 0,
           pointerEvents: showWelcome ? 'auto' : 'none',
         }}
       >
-        <div className="bc-hero-deco bc-hero-deco--welcome" aria-hidden="true">
-          <i /><i /><i /><i />
-        </div>
         <h2 className="bc-welcome-title">{welcomeTitle}</h2>
         <p className="bc-welcome-sub">{welcomeSubtitle}</p>
         {statsBlock}
@@ -165,21 +165,21 @@ const BannerCarousel = React.memo(({ bannerImages, welcomeTitle, welcomeSubtitle
               opacity: isActive ? 1 : 0,
               pointerEvents: isActive ? 'auto' : 'none',
             }}
-            onClick={() => {
-              if (banner.link) {
-                if (banner.link.startsWith('/')) {
-                  navigate(banner.link);
-                } else {
-                  window.open(banner.link, '_blank');
-                }
+            onClick={() => openBanner(banner.link)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && isActive && banner.link) {
+                event.preventDefault();
+                openBanner(banner.link);
               }
             }}
             role={banner.link ? 'link' : undefined}
+            tabIndex={isActive && banner.link ? 0 : undefined}
+            aria-hidden={isActive ? undefined : true}
           >
             <img
               src={assetUrl(banner.image)}
               alt={banner.title}
-              fetchPriority="high"
+              fetchPriority={idx === bannerIndex ? 'high' : 'auto'}
               decoding="async"
               className="bc-img"
             />
@@ -212,6 +212,7 @@ const BannerCarousel = React.memo(({ bannerImages, welcomeTitle, welcomeSubtitle
               onClick={() => handleBannerIndicator(idx)}
               className={`bc-dot ${idx === bannerIndex ? 'bc-dot--active' : ''}`}
               aria-label={`${idx + 1}`}
+              aria-current={idx === bannerIndex ? 'true' : undefined}
             />
           ))}
         </div>

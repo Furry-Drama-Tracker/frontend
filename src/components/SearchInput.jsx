@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useId } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { useI18n } from '../contexts/I18nContext';
 import { assetUrl } from '../utils/apiBase';
 import useTranslation from '../hooks/useTranslation';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faStar } from '@fortawesome/free-solid-svg-icons';
+import { faMagnifyingGlass, faStar } from '@fortawesome/free-solid-svg-icons';
 
 const SearchInput = () => {
   const { t } = useI18n();
@@ -18,8 +18,16 @@ const SearchInput = () => {
   const navigate = useNavigate();
   const inputRef = useRef(null);
   const suggestionsRef = useRef(null);
+  const listId = useId();
   const debounceTimer = useRef(null);
   const abortControllerRef = useRef(null);
+  const expanded = showSuggestions && suggestions.length > 0;
+
+  useEffect(() => {
+    if (expanded && activeIndex >= 0) {
+      suggestionsRef.current?.children[activeIndex]?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [expanded, activeIndex]);
 
   useEffect(() => {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
@@ -75,7 +83,9 @@ const SearchInput = () => {
   }, [navigate]);
 
   const handleKeyDown = (e) => {
-    if (!showSuggestions || suggestions.length === 0) {
+    // 输入法正在确认候选字时，Enter 应交给输入法。
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+    if (!expanded) {
       if (e.key === 'Enter' && query.trim()) {
         navigate(`/?search=${encodeURIComponent(query.trim())}`);
         setShowSuggestions(false);
@@ -108,17 +118,26 @@ const SearchInput = () => {
     const regex = new RegExp(`(${highlight.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
     const parts = text.split(regex);
     return parts.map((part, i) =>
-      regex.test(part) ? (
+      i % 2 === 1 ? (
         <mark key={i} style={{ background: 'var(--primary-bg)', color: 'var(--primary)', padding: '0 2px', borderRadius: '2px' }}>{part}</mark>
       ) : part
     );
   };
 
   return (
-    <div style={{ position: 'relative', width: '100%' }}>
+    <div className="catalog-search">
+      <FontAwesomeIcon icon={faMagnifyingGlass} className="catalog-search-icon" aria-hidden="true" />
       <input
         ref={inputRef}
         type="text"
+        className="catalog-search-input"
+        role="combobox"
+        aria-label={t('home.searchPlaceholder')}
+        aria-expanded={expanded}
+        aria-autocomplete="list"
+        aria-controls={expanded ? listId : undefined}
+        aria-activedescendant={expanded && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
+        autoComplete="off"
         placeholder={t('home.searchPlaceholder')}
         value={query}
         onChange={(e) => {
@@ -129,40 +148,18 @@ const SearchInput = () => {
         }}
         onFocus={() => { if (suggestions.length > 0) setShowSuggestions(true); }}
         onKeyDown={handleKeyDown}
-        style={{
-          width: '100%', padding: '10px 16px', borderRadius: '10px',
-          border: '1px solid var(--border)', background: 'var(--input)',
-          color: 'var(--foreground)', fontSize: '14px', outline: 'none',
-          transition: 'border-color 0.2s, box-shadow 0.2s'
-        }}
-        onFocusCapture={(e) => {
-          e.target.style.borderColor = 'var(--primary)';
-          e.target.style.boxShadow = '0 0 0 3px var(--primary-bg)';
-        }}
-        onBlurCapture={(e) => {
-          e.target.style.borderColor = 'var(--border)';
-          e.target.style.boxShadow = 'none';
-        }}
       />
-      {showSuggestions && suggestions.length > 0 && (
-        <div ref={suggestionsRef} style={{
-          position: 'absolute', top: '100%', left: 0, right: 0,
-          background: 'var(--card)', border: '1px solid var(--border)',
-          borderRadius: '10px', marginTop: '4px', maxHeight: '360px',
-          overflowY: 'auto', zIndex: 1000, boxShadow: '0 8px 32px var(--shadow-modal)'
-        }}>
+      {expanded && (
+        <div ref={suggestionsRef} id={listId} role="listbox" aria-label={t('home.searchPlaceholder')} className="catalog-search-results">
           {suggestions.map((episode, index) => (
             <div
               key={episode._id}
+              id={`${listId}-${index}`}
+              role="option"
+              aria-selected={index === activeIndex}
+              className="catalog-search-option"
               onClick={() => handleSelect(episode)}
               onMouseEnter={() => setActiveIndex(index)}
-              style={{
-                padding: '10px 16px', cursor: 'pointer',
-                display: 'flex', alignItems: 'center', gap: '10px',
-                background: index === activeIndex ? 'var(--hover-bg)' : 'transparent',
-                transition: 'background 0.15s',
-                borderBottom: index < suggestions.length - 1 ? '1px solid var(--border)' : 'none'
-              }}
             >
               {episode.coverImage && (
                 <img src={assetUrl(episode.coverImage)} alt="" style={{

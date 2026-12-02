@@ -260,7 +260,7 @@ const NavBar = ({ onFeedback }) => {
 
   // ===== 主导航渲染 =====
   return (
-    <header ref={navRef} className={scrolled ? 'nav-scrolled' : undefined}>
+    <header ref={navRef} className={scrolled ? 'site-header nav-scrolled' : 'site-header'}>
       <nav>
         <div className="logo">
           <a href="/" onClick={(e) => { e.preventDefault(); if (document.startViewTransition) { document.startViewTransition(() => navigate('/')); } else { navigate('/'); } }} style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -296,18 +296,18 @@ const NavBar = ({ onFeedback }) => {
             </button>
           )}
           <LanguageSwitcher style={{ fontSize: '12px' }} />
-          <button className="mobile-menu-btn" onClick={() => { setShowMobileMenu(!showMobileMenu); setShowMobileMore(false); }} aria-expanded={showMobileMenu} aria-haspopup="true" aria-label={t('nav.menu')} style={{
+          <button className="mobile-menu-btn" onClick={() => { setShowMobileMenu(!showMobileMenu); setShowMobileMore(false); }} aria-expanded={showMobileMenu} aria-controls="site-main-menu" aria-label={t('nav.menu')} style={{
             background: 'none', border: 'none', cursor: 'pointer',
             color: 'var(--foreground)', fontSize: '22px', padding: '6px'
           }}><FontAwesomeIcon icon={faBars} aria-hidden="true" /></button>
         </div>
-        <ul className={showMobileMenu ? 'mobile-open' : ''}>
-          <li><a href="/" onClick={(e) => { e.preventDefault(); setShowMobileMenu(false); if (document.startViewTransition) { document.startViewTransition(() => navigate('/')); } else { navigate('/'); } }} style={{ color: isActive('/') ? 'var(--primary)' : undefined }}>{t('nav.home')}</a></li>
-          <li><TransitionLink to="/calendar" onClick={() => setShowMobileMenu(false)} style={{ color: isActive('/calendar') ? 'var(--primary)' : undefined }}>{t('nav.calendar')}</TransitionLink></li>
-          <li><TransitionLink to="/timeline" onClick={() => setShowMobileMenu(false)} style={{ color: isActive('/timeline') ? 'var(--primary)' : undefined }}>{t('nav.timeline')}</TransitionLink></li>
+        <ul id="site-main-menu" className={showMobileMenu ? 'mobile-open' : ''}>
+          <li><a href="/" onClick={(e) => { e.preventDefault(); setShowMobileMenu(false); if (document.startViewTransition) { document.startViewTransition(() => navigate('/')); } else { navigate('/'); } }} aria-current={isActive('/') ? 'page' : undefined}>{t('nav.home')}</a></li>
+          <li><TransitionLink to="/calendar" onClick={() => setShowMobileMenu(false)} aria-current={isActive('/calendar') ? 'page' : undefined}>{t('nav.calendar')}</TransitionLink></li>
+          <li><TransitionLink to="/timeline" onClick={() => setShowMobileMenu(false)} aria-current={isActive('/timeline') ? 'page' : undefined}>{t('nav.timeline')}</TransitionLink></li>
           {user ? (
             <>
-              <li><TransitionLink to="/profile" onClick={() => setShowMobileMenu(false)} style={{ color: isActive('/profile') ? 'var(--primary)' : undefined }}>{t('nav.profile')}</TransitionLink></li>
+              <li><TransitionLink to="/profile" onClick={() => setShowMobileMenu(false)} aria-current={isActive('/profile') ? 'page' : undefined}>{t('nav.profile')}</TransitionLink></li>
               <li style={{position: 'relative'}}>
                 <button
                   onClick={() => setShowNotifPanel(!showNotifPanel)}

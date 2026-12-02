@@ -42,7 +42,7 @@ const EpisodeFilters = React.memo(({ filters, onFilterChange, categories, t, onS
         <SearchInput />
       </div>
 
-      <div className="ef-row" role="group">
+      <div className="ef-row" role="group" aria-label={t('home.category')}>
         <span className="ef-label">{t('home.category')}</span>
         <button
           className={`ef-pill ${filters.category === '' ? 'ef-pill--active' : ''}`}
@@ -66,7 +66,7 @@ const EpisodeFilters = React.memo(({ filters, onFilterChange, categories, t, onS
         })}
       </div>
 
-      <div className="ef-row" role="group">
+      <div className="ef-row" role="group" aria-label={t('home.status')}>
         <span className="ef-label">{t('home.status')}</span>
         {STATUS_OPTIONS.map(opt => (
           <button
@@ -80,7 +80,7 @@ const EpisodeFilters = React.memo(({ filters, onFilterChange, categories, t, onS
         ))}
       </div>
 
-      <div className="ef-row" role="group">
+      <div className="ef-row" role="group" aria-label={t('home.rating')}>
         <span className="ef-label">{t('home.rating')}</span>
         {RATING_OPTIONS.map(opt => (
           <button
@@ -94,7 +94,7 @@ const EpisodeFilters = React.memo(({ filters, onFilterChange, categories, t, onS
         ))}
       </div>
 
-      <div className="ef-row" role="group">
+      <div className="ef-row" role="group" aria-label={t('home.year')}>
         <span className="ef-label">{t('home.year')}</span>
         {YEAR_OPTIONS.map(opt => (
           <button
@@ -108,7 +108,7 @@ const EpisodeFilters = React.memo(({ filters, onFilterChange, categories, t, onS
         ))}
       </div>
 
-      <div className="ef-row" role="group">
+      <div className="ef-row" role="group" aria-label={t('home.sort')}>
         <span className="ef-label">{t('home.sort')}</span>
         {SORT_OPTIONS.map(opt => {
           const isActive = filters.sort === opt.value;

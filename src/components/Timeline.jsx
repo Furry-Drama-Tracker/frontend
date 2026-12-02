@@ -115,31 +115,13 @@ const Timeline = () => {
         marginBottom: '20px',
       }}>{t('timeline.title')}</h2>
 
-      <div style={{
-        display: 'flex',
-        gap: '4px',
-        marginBottom: '24px',
-        background: 'var(--hover-bg)',
-        borderRadius: '12px',
-        padding: '4px',
-      }}>
+      <div className="timeline-filters" role="group" aria-label={t('timeline.title')}>
         {tabs.map(tab => (
           <button
             key={tab.key}
+            type="button"
             onClick={() => setActiveTab(tab.key)}
-            style={{
-              flex: 1,
-              padding: '10px 16px',
-              border: 'none',
-              borderRadius: '10px',
-              background: activeTab === tab.key ? 'var(--card)' : 'transparent',
-              color: activeTab === tab.key ? 'var(--foreground)' : 'var(--text-secondary)',
-              fontWeight: activeTab === tab.key ? 600 : 400,
-              fontSize: '14px',
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-              boxShadow: activeTab === tab.key ? '0 2px 8px var(--shadow-card)' : 'none',
-            }}
+            aria-pressed={activeTab === tab.key}
           >{tab.label}</button>
         ))}
       </div>
@@ -201,27 +183,12 @@ const Timeline = () => {
             {activities.map((activity, index) => (
               <div
                 key={`${activity.type}-${activity.episodeId}-${index}`}
+                className="timeline-event"
+                role="link"
+                tabIndex={0}
                 onClick={() => navigate(`/episode/${activity.episodeId}`)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  padding: '14px 16px',
-                  borderRadius: '12px',
-                  background: 'var(--glass-bg)',
-                  border: '1px solid var(--glass-border)',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--primary)';
-                  e.currentTarget.style.transform = 'translateY(-1px)';
-                  e.currentTarget.style.boxShadow = '0 4px 16px var(--shadow-card)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--glass-border)';
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = 'none';
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') navigate(`/episode/${activity.episodeId}`);
                 }}
               >
                 <span style={{ fontSize: '24px', flexShrink: 0 }}>

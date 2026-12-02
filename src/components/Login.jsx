@@ -584,10 +584,10 @@ const Login = ({ login }) => {
         <QQLoginButton onError={setError} />
       </div>
       <div style={{textAlign: 'center', marginTop: '10px', position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px'}}>
-        <span onClick={(e) => { e.preventDefault(); e.stopPropagation(); setShowForgot(true); setError(''); setSuccessMsg(''); }} style={{color: 'var(--primary)', cursor: 'pointer', fontSize: '14px', padding: '4px 8px', display: 'inline-block', userSelect: 'none'}}>{t('auth.forgotPassword')}</span>
+        <button type="button" className="form-text-action" onClick={() => { setShowForgot(true); setError(''); setSuccessMsg(''); }}>{t('auth.forgotPassword')}</button>
         <div style={{display: 'flex', alignItems: 'center', gap: '4px'}}>
           <span style={{color: 'var(--text-tertiary)', fontSize: '14px'}}>{t('auth.noAccount')}</span>
-          <span onClick={goRegister} style={{color: 'var(--primary)', cursor: 'pointer', fontSize: '14px', padding: '4px 8px', display: 'inline-block', userSelect: 'none', fontWeight: 600}}>{t('auth.goToRegister')}</span>
+          <button type="button" className="form-text-action" onClick={goRegister}>{t('auth.goToRegister')}</button>
         </div>
       </div>
     </div>

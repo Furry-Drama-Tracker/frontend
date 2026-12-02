@@ -747,6 +747,8 @@ export default {
   },
   calendar: {
     title: 'Update Calendar',
+    previousPeriod: 'Previous period',
+    nextPeriod: 'Next period',
     today: 'Today',
     year: 'Year',
     month: 'Month',

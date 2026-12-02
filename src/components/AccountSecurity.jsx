@@ -76,6 +76,8 @@ const AccountSecurity = ({ user }) => {
     alignItems: 'center',
     gap: '10px',
     flex: 1,
+    minWidth: 0,
+    overflowWrap: 'anywhere',
   };
 
   const iconStyle = {
@@ -133,8 +135,8 @@ const AccountSecurity = ({ user }) => {
               </div>
             </div>
           </div>
-          <Link to="/change-email">
-            <button className="btn btn-secondary" style={{fontSize: '13px', padding: '6px 14px'}}>{t('auth.changeEmail')}</button>
+          <Link to="/change-email" className="btn btn-secondary" style={{fontSize: '13px', padding: '6px 14px'}}>
+            {t('auth.changeEmail')}
           </Link>
         </div>
       </div>
@@ -149,8 +151,8 @@ const AccountSecurity = ({ user }) => {
               <div style={{fontSize: '13px', color: 'var(--text-secondary)', marginTop: '2px'}}>{t('profile.changePassword')}</div>
             </div>
           </div>
-          <Link to="/change-password">
-            <button className="btn btn-secondary" style={{fontSize: '13px', padding: '6px 14px'}}>{t('profile.changePassword')}</button>
+          <Link to="/change-password" className="btn btn-secondary" style={{fontSize: '13px', padding: '6px 14px'}}>
+            {t('profile.changePassword')}
           </Link>
         </div>
       </div>
@@ -165,8 +167,8 @@ const AccountSecurity = ({ user }) => {
               <div style={{fontSize: '13px', color: 'var(--text-secondary)', marginTop: '2px'}}>{t('profile.manageDevicesDesc')}</div>
             </div>
           </div>
-          <Link to="/devices">
-            <button className="btn btn-secondary" style={{fontSize: '13px', padding: '6px 14px'}}>{t('profile.manageDevices')}</button>
+          <Link to="/devices" className="btn btn-secondary" style={{fontSize: '13px', padding: '6px 14px'}}>
+            {t('profile.manageDevices')}
           </Link>
         </div>
       </div>

@@ -9,7 +9,6 @@ import { useAuth } from '../contexts/AuthContext';
 import { useSiteSettings } from '../contexts/SiteSettingsContext';
 import useTranslation from '../hooks/useTranslation';
 import useScrollReveal from '../hooks/useScrollReveal';
-import useStaggerReveal from '../hooks/useStaggerReveal';
 import BannerCarousel from './BannerCarousel';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlay, faStar, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons';
@@ -53,8 +52,6 @@ const Home = () => {
 
   const [bannerRef, bannerVisible] = useScrollReveal();
   const [categoriesRef, categoriesVisible] = useScrollReveal();
-  const [episodesRef, episodesVisible] = useScrollReveal();
-  const [gridRef, visibleCount] = useStaggerReveal(episodes.length, { staggerDelay: 50 });
 
   const searchQuery = searchParams.get('search') || '';
 
@@ -275,7 +272,7 @@ const Home = () => {
   }, [loading]);
 
   return (
-    <div>
+    <div className="catalog-home">
       <div ref={bannerRef} className={`reveal ${bannerVisible ? 'visible' : ''}`}>
       <BannerCarousel
         bannerImages={banners}
@@ -584,21 +581,9 @@ const Home = () => {
       )}
 
       {!user && (
-        <div style={{
-          marginBottom: '24px',
-          textAlign: 'center',
-          padding: '20px',
-          background: 'var(--primary-bg)',
-          borderRadius: '8px',
-          border: '1px solid var(--primary-border)',
-          cursor: 'pointer',
-        }}
-        onClick={() => navigate('/login')}
-        >
-          <span style={{ color: 'var(--primary)', fontSize: '14px', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            {t('home.loginForRecommendations')}
-          </span>
-        </div>
+        <button type="button" className="catalog-recommendation-invite" onClick={() => navigate('/login')}>
+          {t('home.loginForRecommendations')}
+        </button>
       )}
 
       {searchQuery && (
@@ -610,7 +595,7 @@ const Home = () => {
       <div className="episode-grid-stack" aria-busy={loading ? 'true' : 'false'}>
         {(loading || skeletonFading) && (
           <div className={`stack-layer${loading ? '' : ' grid-leaving'}`} aria-hidden={!loading ? 'true' : undefined}>
-            <div className="episode-grid">
+            <div className="episode-grid episode-grid--loading">
               {Array.from({ length: 8 }, (_, i) => (
                 <EpisodeCardSkeleton key={i} />
               ))}
@@ -631,18 +616,17 @@ const Home = () => {
                 ) : null}
               />
             ) : (
-              <div className="episode-grid" ref={episodesRef}>
-                {episodes.map((episode, i) => (
-                  <div key={episode._id} ref={i === 0 ? gridRef : undefined} className={`stagger-item ${i < visibleCount ? 'visible' : ''}`}>
-                    <EpisodeCard
-                      episode={episode}
-                      highlightQuery={searchQuery}
-                      t={t}
-                      getLocalizedTitle={getLocalizedTitle}
-                      getLocalizedDescription={getLocalizedDescription}
-                      onTagClick={handleTagClick}
-                    />
-                  </div>
+              <div className="episode-grid">
+                {episodes.map(episode => (
+                  <EpisodeCard
+                    key={episode._id}
+                    episode={episode}
+                    highlightQuery={searchQuery}
+                    t={t}
+                    getLocalizedTitle={getLocalizedTitle}
+                    getLocalizedDescription={getLocalizedDescription}
+                    onTagClick={handleTagClick}
+                  />
                 ))}
               </div>
             )}
