@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useId } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useI18n } from '../contexts/I18nContext';
 import { assetUrl } from '../utils/apiBase';
 import useTranslation from '../hooks/useTranslation';
@@ -10,7 +10,9 @@ import { faMagnifyingGlass, faStar } from '@fortawesome/free-solid-svg-icons';
 const SearchInput = () => {
   const { t } = useI18n();
   const { getLocalizedTitle } = useTranslation();
-  const [query, setQuery] = useState('');
+  const [params, setParams] = useSearchParams();
+  const search = params.get('search') || '';
+  const [query, setQuery] = useState(search);
   const [suggestions, setSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -21,7 +23,20 @@ const SearchInput = () => {
   const listId = useId();
   const debounceTimer = useRef(null);
   const abortControllerRef = useRef(null);
-  const expanded = showSuggestions && suggestions.length > 0;
+  const expanded = showSuggestions && suggestions.length > 0 && debouncedQuery === query;
+
+  useEffect(() => {
+    setQuery(search);
+    setShowSuggestions(false);
+  }, [search]);
+
+  const submitSearch = () => {
+    const next = new URLSearchParams(params);
+    if (query.trim()) next.set('search', query.trim());
+    else next.delete('search');
+    setParams(next);
+    setShowSuggestions(false);
+  };
 
   useEffect(() => {
     if (expanded && activeIndex >= 0) {
@@ -38,10 +53,8 @@ const SearchInput = () => {
   }, [query]);
 
   useEffect(() => {
-    if (debouncedQuery.trim().length < 1) {
-      setSuggestions([]);
-      return;
-    }
+    setSuggestions([]);
+    if (!debouncedQuery.trim()) return;
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
     }
@@ -54,7 +67,6 @@ const SearchInput = () => {
         const data = res.data;
         const list = Array.isArray(data) ? data : (data.episodes || data.results || []);
         setSuggestions(list.slice(0, 10));
-        setShowSuggestions(list.length > 0);
         setActiveIndex(-1);
       })
       .catch((err) => {
@@ -86,10 +98,7 @@ const SearchInput = () => {
     // 输入法正在确认候选字时，Enter 应交给输入法。
     if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     if (!expanded) {
-      if (e.key === 'Enter' && query.trim()) {
-        navigate(`/?search=${encodeURIComponent(query.trim())}`);
-        setShowSuggestions(false);
-      }
+      if (e.key === 'Enter' && (query.trim() || search)) submitSearch();
       return;
     }
 
@@ -104,8 +113,7 @@ const SearchInput = () => {
       if (activeIndex >= 0 && activeIndex < suggestions.length) {
         handleSelect(suggestions[activeIndex]);
       } else if (query.trim()) {
-        navigate(`/?search=${encodeURIComponent(query.trim())}`);
-        setShowSuggestions(false);
+        submitSearch();
       }
     } else if (e.key === 'Escape') {
       setShowSuggestions(false);

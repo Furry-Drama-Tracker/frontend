@@ -202,9 +202,9 @@ body.admin-light {
   /* Map the app's existing admin tokens onto Arco light-theme values. */
   --background: #ffffff;
   --background-rgb: 255, 255, 255;
-  --bg: #f3f5fa;
-  --bg-secondary: #f3f5fa;
-  --bg-tertiary: #e9edf6;
+  --bg: #f7f8fa;
+  --bg-secondary: #f7f8fa;
+  --bg-tertiary: #f2f3f5;
   --surface-elevated: #ffffff;
   --foreground: var(--color-text-1);
   --text-1: var(--color-text-1);
@@ -220,11 +220,9 @@ body.admin-light {
   --popover: #ffffff;
   --popover-foreground: var(--color-text-1);
   --border: var(--color-border-2);
-  --control-border: var(--color-border-4);
   --input: #ffffff;
   --ring: rgb(var(--primary-6));
   --primary: rgb(var(--primary-6));
-  --link-color: rgb(var(--primary-7));
   --primary-dark: rgb(var(--primary-7));
   --primary-light: rgb(var(--primary-5));
   --primary-hover: rgb(var(--primary-5));
@@ -314,8 +312,7 @@ body.admin-light {
 }
 
 body.admin-light {
-  color-scheme: light;
-  background: var(--bg);
+  background: #f7f8fa;
   color: var(--color-text-1);
   font-family: 'HarmonyOS Sans', 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont,
     'Segoe UI', Roboto, sans-serif;
@@ -327,7 +324,7 @@ body.admin-light {
  * ------------------------------------------------------------------------ */
 .admin-shell {
   min-height: 100vh;
-  background: var(--bg);
+  background: #f7f8fa;
 }
 
 .admin-topbar {
@@ -493,7 +490,7 @@ body.admin-light {
 .admin-content {
   min-width: 0;
   padding: 20px 24px 40px;
-  background: var(--bg);
+  background: #f7f8fa;
 }
 
 .admin-page {
@@ -515,15 +512,14 @@ body.admin-light {
 .admin-page-title {
   margin: 0;
   color: var(--color-text-1);
-  font-size: clamp(20px, 2vw, 25px);
-  font-weight: 700;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
 }
 
 .admin-page-desc {
   margin: 4px 0 0;
-  color: var(--color-text-2);
+  color: var(--color-text-3);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -540,7 +536,7 @@ body.admin-light {
   margin-top: 16px;
   padding: 20px;
   border: 1px solid var(--color-border-2);
-  border-radius: var(--radius-lg);
+  border-radius: 8px;
   background: #ffffff;
 }
 
@@ -556,7 +552,7 @@ body.admin-light {
   margin: 0 0 16px;
   color: var(--color-text-1);
   font-size: 16px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: normal;
 }
 

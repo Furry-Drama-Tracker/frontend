@@ -1,0 +1,26 @@
+.site-version {
+  display: flex;
+  width: fit-content;
+  margin: 0 0 14px auto;
+  padding: 3px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+}
+.site-version button {
+  min-height: 34px;
+  min-width: 65px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.site-version button[aria-pressed="true"] {
+  color: white;
+  background: #213c64;
+}
+.site-version button:focus-visible { outline: 2px solid var(--primary); }

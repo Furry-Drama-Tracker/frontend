@@ -1,3 +1,4 @@
+import { versionFor, switchVersion } from './siteVersion';
 import React, { useState, useEffect, useRef, Component, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
@@ -392,6 +393,14 @@ function AppContent() {
   const location = useLocation();
 
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const version = document.documentElement.dataset.siteVersion;
+  // Read the public preference once per document. A switch in another tab
+  // must not reload this tab and discard a form in progress.
+  const [publicVersion] = useState(() => isAdminRoute ? versionFor('/') : version);
+  const needsReload = version !== (isAdminRoute ? 'classic' : publicVersion);
+  useEffect(() => {
+    if (needsReload) window.location.reload();
+  }, [needsReload]);
 
   useEffect(() => {
     const handleApiError = (e) => {
@@ -514,7 +523,7 @@ function AppContent() {
     setMeta('msapplication-TileColor', pwaThemeColor);
   }, [siteSettingsData, t]);
 
-  if (initializing) {
+  if (initializing || needsReload) {
     return (
       <div className="container" style={{textAlign: 'center', paddingTop: '100px'}}>
         <h2>{t('common.loading')}</h2>
@@ -567,6 +576,12 @@ function AppContent() {
         <NavBar onFeedback={() => setShowFeedback(true)} />
       </NavBarErrorBoundary>
       <div className="container" id="main-content">
+        <div className="site-version" role="group" aria-label={t('siteVersion.label')}>
+          {['classic', 'modern'].map(name => (
+            <button key={name} type="button" aria-pressed={version === name}
+              onClick={() => switchVersion(name)}>{t('siteVersion.' + name)}</button>
+          ))}
+        </div>
         <div key={location.pathname} className="page-enter">
         <Suspense fallback={<LoadingFallback />}>
           <Routes>
