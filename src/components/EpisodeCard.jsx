@@ -1,24 +1,15 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFire, faStar } from '@fortawesome/free-solid-svg-icons';
 import TransitionLink from './TransitionLink';
 import { assetUrl } from '../utils/apiBase';
 
 const EpisodeCard = React.memo(({ episode, highlightQuery, t, getLocalizedTitle, getLocalizedDescription, onTagClick }) => {
-  const imgRef = useRef(null);
-  const [imgVisible, setImgVisible] = useState(false);
-  const [imgLoaded, setImgLoaded] = useState(false);
-  const [imgError, setImgError] = useState(false);
-
-  useEffect(() => {
-    if (!imgRef.current) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setImgVisible(true); observer.disconnect(); } },
-      { rootMargin: '100px' }
-    );
-    observer.observe(imgRef.current);
-    return () => observer.disconnect();
-  }, []);
+  const cover = assetUrl(episode.coverImage);
+  const [loadedCover, setLoadedCover] = useState(null);
+  const [failedCover, setFailedCover] = useState(null);
+  const imgLoaded = loadedCover === cover;
+  const imgError = !cover || failedCover === cover;
 
   const STATUS_MAP = {
     ongoing: { text: t('home.statusOngoing'), cls: 'ongoing' },
@@ -78,16 +69,13 @@ const EpisodeCard = React.memo(({ episode, highlightQuery, t, getLocalizedTitle,
   const ratingCount = episode.ratingCount || 0;
 
   return (
-    <TransitionLink to={`/episode/${episode._id}`} className="episode-card card-hover ec" tabIndex={0} style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 200px', containerType: 'inline-size', containerName: 'episode-card' }}>
-      <div ref={imgRef} className="ec-media">
+    <TransitionLink to={`/episode/${episode._id}`} className="episode-card card-hover ec" tabIndex={0}>
+      <div className="ec-media">
         {!imgLoaded && !imgError && <span className="media-skeleton" aria-hidden="true" />}
         {imgError ? (
           <span className="ec-media-fallback" aria-hidden="true" />
         ) : (
-          <img src={imgVisible ? assetUrl(episode.coverImage) : undefined} alt={episode.title} loading="lazy" decoding="async" className="ec-img" onLoad={() => setImgLoaded(true)} onError={() => { setImgError(true); setImgLoaded(true); }} style={{
-            opacity: imgLoaded ? 1 : 0,
-            transition: 'opacity 0.35s var(--ease-out), transform 0.6s var(--ease-out)',
-          }} />
+          <img src={cover} alt={episode.title} loading="lazy" decoding="async" className={`ec-img${imgLoaded ? ' is-loaded' : ''}`} onLoad={() => setLoadedCover(cover)} onError={() => setFailedCover(cover)} />
         )}
         <span className="ec-media-shade" aria-hidden="true" />
         <span className={`status ec-status ${statusInfo.cls}`}>{statusInfo.text}</span>

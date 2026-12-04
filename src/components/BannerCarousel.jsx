@@ -1,18 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { assetUrl } from '../utils/apiBase';
-
-
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' &&
-  typeof window.matchMedia === 'function' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+import useMediaQuery from '../hooks/useMediaQuery';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChevronLeft, faChevronRight, faArrowDown, faArrowUpRightFromSquare, faPause, faPlay } from '@fortawesome/free-solid-svg-icons';
+import axios from 'axios';
 
 /** 机械计数式数字滚动：每一位是一列 0-9 竖条，滚到目标刻度，位与位错峰 */
-const DigitRoll = ({ value, delay = 0, duration = 900 }) => {
+const DigitRoll = ({ value, reduced, delay = 0, duration = 720 }) => {
   const target = Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
   const text = target.toLocaleString();
-  const reduced = prefersReducedMotion();
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -40,7 +37,7 @@ const DigitRoll = ({ value, delay = 0, duration = 900 }) => {
             <span
               className="odometer-strip"
               style={{
-                transform: 'translateY(' + (ready ? -digit * 10 : 0) + '%)',
+                transform: 'translateY(' + ((ready || reduced) ? -digit * 10 : 0) + '%)',
                 transitionDuration: reduced ? '0ms' : duration + 'ms',
                 transitionDelay: reduced ? '0ms' : (delay + order * 70) + 'ms',
               }}
@@ -54,169 +51,189 @@ const DigitRoll = ({ value, delay = 0, duration = 900 }) => {
   );
 };
 
-const BannerCarousel = React.memo(({ bannerImages, welcomeTitle, welcomeSubtitle, siteStats, t, getLocalizedTitle, getLocalizedSubtitle }) => {
-  const navigate = useNavigate();
-  const [showWelcome, setShowWelcome] = useState(true);
-  const [bannerIndex, setBannerIndex] = useState(0);
-  const bannerTimerRef = useRef(null);
-  const welcomeTimerRef = useRef(null);
+const slideDuration = 7500;
+
+const BannerCarousel = React.memo(({ bannerImages, welcomeTitle, welcomeSubtitle, siteStats, t, getLocalizedTitle, getLocalizedSubtitle, onBrowseClick }) => {
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const [playing, setPlaying] = useState(!reduced);
+  const [hovered, setHovered] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const [slide, setSlide] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const stage = useRef(null);
+  const scene = useRef(null);
+  const [welcomeImage, setWelcomeImage] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    axios.get('/api/banners/welcome', { signal: controller.signal })
+      .then(res => setWelcomeImage(res.data.image || ''))
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  const track = useRef(null);
+  const touch = useRef(null);
+  const count = bannerImages.length + 1;
+  const current = slide % count;
+  const running = count > 1 && playing && !hovered && visible;
+  const greeting = welcomeTitle.match(/^(欢迎来到|Welcome to\s+)(.+)$/i);
 
   useEffect(() => {
-    if (bannerImages.length === 0) return;
-    welcomeTimerRef.current = setTimeout(() => {
-      setShowWelcome(false);
-    }, siteStats ? 2800 : 3000);
-    return () => {
-      if (welcomeTimerRef.current) clearTimeout(welcomeTimerRef.current);
-    };
-  }, [bannerImages.length, siteStats]);
+    const rail = track.current;
+    if (!rail || rail.scrollWidth <= rail.clientWidth) return;
+    const marker = rail.querySelector('[aria-current]');
+    rail.scrollLeft = marker.offsetLeft - (rail.clientWidth - marker.offsetWidth) / 2;
+  }, [current, count]);
 
   useEffect(() => {
-    if (showWelcome || bannerImages.length <= 1) return;
-    bannerTimerRef.current = setInterval(() => {
-      setBannerIndex(prev => (prev + 1) % bannerImages.length);
-    }, 4000);
+    if (reduced) setPlaying(false);
+  }, [reduced]);
+
+  useEffect(() => {
+    let onScreen = true;
+    const update = () => setVisible(onScreen && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      update();
+    });
+    observer.observe(stage.current);
+    document.addEventListener('visibilitychange', update);
     return () => {
-      if (bannerTimerRef.current) clearInterval(bannerTimerRef.current);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', update);
     };
-  }, [showWelcome, bannerImages.length]);
+  }, []);
 
-  const handleBannerPrev = () => {
-    if (bannerImages.length <= 1) return;
-    setBannerIndex(prev => (prev - 1 + bannerImages.length) % bannerImages.length);
+  useEffect(() => {
+    if (!running) return;
+    const id = setTimeout(() => {
+      setDirection(1);
+      setSlide((current + 1) % count);
+    }, slideDuration);
+    return () => clearTimeout(id);
+  }, [running, count, current]);
+
+  const select = (index) => {
+    setDirection(index < current ? -1 : 1);
+    setSlide((index + count) % count);
   };
 
-  const handleBannerNext = () => {
-    if (bannerImages.length <= 1) return;
-    setBannerIndex(prev => (prev + 1) % bannerImages.length);
+  const panScene = (event) => {
+    if (!scene.current || current !== 0 || reduced || event.pointerType !== 'mouse') return;
+    const rect = stage.current.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    scene.current.style.translate = (1 - 2 * x) + '% 0';
   };
 
-  const handleBannerIndicator = (idx) => {
-    setBannerIndex(idx);
+  const onTouchEnd = (event) => {
+    if (!touch.current) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - touch.current.clientX;
+    const dy = end.clientY - touch.current.clientY;
+    touch.current = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      select(current + (dx < 0 ? 1 : -1));
+    }
   };
 
-
-  const stats = siteStats || null;
-  const statItems = stats
-    ? [
-        { key: 'users', label: t('home.statUsers'), value: stats.users },
-        { key: 'episodes', label: t('home.statEpisodes'), value: stats.episodes },
-        { key: 'online', label: t('home.statOnline'), value: stats.online },
-      ]
-    : [];
-
-  const statsBlock = statItems.length > 0 ? (
-    <div className="bc-stats" role="list">
-      {statItems.map((item, idx) => (
-        <React.Fragment key={item.key}>
-          {idx > 0 && <span className="bc-stat-divider" aria-hidden="true" />}
-          <div className={'bc-stat bc-stat--' + (idx + 1)} role="listitem">
-            <div className="bc-stat-value">
-              <DigitRoll value={item.value} delay={120 + idx * 120} />
-            </div>
-            <div className="bc-stat-label">{item.label}</div>
-          </div>
-        </React.Fragment>
-      ))}
-    </div>
-  ) : null;
-
-
-  if (bannerImages.length === 0) {
-    return (
-      <div className="bc-wrap bc-wrap--hero">
-        <div className="bc-hero-deco" aria-hidden="true">
-          <i /><i /><i /><i />
-        </div>
-        <h2 className="bc-welcome-title">{welcomeTitle}</h2>
-        <p className="bc-welcome-sub">{welcomeSubtitle}</p>
-        {statsBlock}
-      </div>
-    );
-  }
+  const dot = (index, title) => (
+    <button key={index} type="button" onClick={() => select(index)}
+      className="bc-dot" aria-label={title || String(index + 1)}
+      aria-current={index === current ? 'true' : undefined}
+    />
+  );
 
   return (
-    <div className="bc-wrap">
-      <div
-        className="bc-welcome"
-        style={{
-          opacity: showWelcome ? 1 : 0,
-          pointerEvents: showWelcome ? 'auto' : 'none',
-        }}
+    <section ref={stage} className="bc-wrap" aria-label={t('home.slides')}
+      style={{ '--direction': direction, '--duration': slideDuration + 'ms' }}
+      data-running={running}
+      onPointerMove={panScene}
+      onPointerLeave={() => { if (scene.current) scene.current.style.translate = ''; }}
+      onFocus={(e) => {
+        if (e.target.matches(':focus-visible') && !e.target.classList.contains('bc-play')) {
+          setPlaying(false);
+        }
+      }}
+    >
+      {welcomeImage && current === 0 && (
+        <img ref={scene} className="bc-scene" src={assetUrl(welcomeImage)} alt=""
+          fetchPriority="high" decoding="async" onError={() => setWelcomeImage('')} />
+      )}
+      <div className="bc-stage" aria-live={running ? 'off' : 'polite'}
+        onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHovered(true); }}
+        onPointerLeave={() => setHovered(false)}
+        onTouchStart={e => { touch.current = e.touches.length === 1 ? e.touches[0] : null; }}
+        onTouchEnd={onTouchEnd}
+        onTouchCancel={() => { touch.current = null; }}
       >
-        <div className="bc-hero-deco bc-hero-deco--welcome" aria-hidden="true">
-          <i /><i /><i /><i />
+        <div className="bc-welcome" aria-hidden={current !== 0} inert={current !== 0}>
+          <h1 className="bc-welcome-title">
+            {greeting ? <><span className="bc-greeting">{greeting[1]}</span>{greeting[2]}</> : welcomeTitle}
+          </h1>
+          <p className="bc-welcome-sub">{welcomeSubtitle}</p>
+          {siteStats && (
+            <dl className="bc-stats">
+              {['users', 'episodes', 'online'].map((key, idx) => (
+                <div className="bc-stat" key={key}>
+                  <dt>{t(['home.statUsers', 'home.statEpisodes', 'home.statOnline'][idx])}</dt>
+                  <dd><DigitRoll value={siteStats[key]} reduced={reduced} delay={idx * 90} /></dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
-        <h2 className="bc-welcome-title">{welcomeTitle}</h2>
-        <p className="bc-welcome-sub">{welcomeSubtitle}</p>
-        {statsBlock}
+
+        {bannerImages.map((banner, idx) => {
+          const distance = Math.abs(current - (idx + 1));
+          if (distance > 1 && distance !== count - 1) return null;
+          const active = current === idx + 1;
+          const title = getLocalizedTitle(banner);
+          const external = banner.link && !banner.link.startsWith('/');
+          const Slide = !banner.link ? 'div' : external ? 'a' : Link;
+          const linkProps = !banner.link ? {} : external
+            ? { href: banner.link, target: '_blank', rel: 'noopener noreferrer' }
+            : { to: banner.link };
+          return (
+            <Slide {...linkProps} key={banner._id || idx} aria-hidden={!active} inert={!active}
+              className={active ? 'bc-slide bc-slide--active' : 'bc-slide'}>
+              <img className="bc-img" src={assetUrl(banner.image)} alt={title}
+                fetchPriority={active ? 'high' : 'low'} decoding="async" />
+              <div className="bc-info">
+                <h2 className="bc-info-title">{title}
+                  {banner.link && <FontAwesomeIcon icon={external ? faArrowUpRightFromSquare : faChevronRight} aria-hidden="true" />}
+                </h2>
+                {banner.subtitle && <p className="bc-info-sub">{getLocalizedSubtitle(banner)}</p>}
+              </div>
+            </Slide>
+          );
+        })}
       </div>
 
-      {bannerImages.map((banner, idx) => {
-        const prevIdx = (bannerIndex - 1 + bannerImages.length) % bannerImages.length;
-        const nextIdx = (bannerIndex + 1) % bannerImages.length;
-        if (idx !== bannerIndex && idx !== prevIdx && idx !== nextIdx) return null;
-        const isActive = !showWelcome && idx === bannerIndex;
-        return (
-          <div
-            key={banner._id || idx}
-            className={`bc-slide ${isActive ? 'bc-slide--active' : ''}`}
-            style={{
-              opacity: isActive ? 1 : 0,
-              pointerEvents: isActive ? 'auto' : 'none',
-            }}
-            onClick={() => {
-              if (banner.link) {
-                if (banner.link.startsWith('/')) {
-                  navigate(banner.link);
-                } else {
-                  window.open(banner.link, '_blank');
-                }
-              }
-            }}
-            role={banner.link ? 'link' : undefined}
-          >
-            <img
-              src={assetUrl(banner.image)}
-              alt={banner.title}
-              fetchPriority="high"
-              decoding="async"
-              className="bc-img"
-            />
-            <div className="bc-info">
-              <h3 className="bc-info-title">{getLocalizedTitle(banner)}</h3>
-              {banner.subtitle && (
-                <p className="bc-info-sub">{getLocalizedSubtitle(banner)}</p>
-              )}
+      <div className="bc-controls">
+        <button type="button" className="bc-browse" onClick={() => onBrowseClick(reduced)}>
+          {t('home.browseShows')} <FontAwesomeIcon icon={faArrowDown} aria-hidden="true" />
+        </button>
+        {count > 1 && (
+          <div className="bc-transport">
+            <button type="button" className="bc-play" aria-label={t(playing ? 'home.pauseSlides' : 'home.playSlides')}
+              onClick={() => setPlaying(!playing)}>
+              <FontAwesomeIcon icon={playing ? faPause : faPlay} aria-hidden="true" />
+            </button>
+            <div ref={track} className="bc-track">
+              {dot(0, welcomeTitle)}
+              <div className="bc-dots">
+                {bannerImages.map((banner, idx) => dot(idx + 1, getLocalizedTitle(banner)))}
+              </div>
             </div>
+            <button type="button" className="bc-nav bc-nav-prev" onClick={() => select(current - 1)} aria-label={t('nav.previous')}>
+              <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />
+            </button>
+            <button type="button" className="bc-nav bc-nav-next" onClick={() => select(current + 1)} aria-label={t('nav.next')}>
+              <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
+            </button>
           </div>
-        );
-      })}
-
-      {!showWelcome && bannerImages.length > 1 && (
-        <>
-          <button onClick={handleBannerPrev} className="bc-nav bc-nav-prev" aria-label={t('nav.previous') || '上一个'}>
-            <span aria-hidden="true">‹</span>
-          </button>
-          <button onClick={handleBannerNext} className="bc-nav bc-nav-next" aria-label={t('nav.next') || '下一个'}>
-            <span aria-hidden="true">›</span>
-          </button>
-        </>
-      )}
-
-      {!showWelcome && bannerImages.length > 1 && (
-        <div className="bc-dots">
-          {bannerImages.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => handleBannerIndicator(idx)}
-              className={`bc-dot ${idx === bannerIndex ? 'bc-dot--active' : ''}`}
-              aria-label={`${idx + 1}`}
-            />
-          ))}
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </section>
   );
 });
 

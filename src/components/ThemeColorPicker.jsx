@@ -15,7 +15,7 @@ import {
 import { formatApiError } from '../utils/errorMeta';
 
 /**
- * 左下角外观悬浮面板（无需登录即可使用外观设置；主题应用需登录）。
+ * 外观悬浮面板（无需登录即可使用外观设置；主题应用需登录）。
  *
  * 两个板块：
  *   - 外观：深浅模式（跟随系统 / 浅色 / 深色）+ 主题色（预设 + 自定义）细分小节；
@@ -29,6 +29,7 @@ const ThemeColorPicker = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('appearance'); // appearance / theme
   const pickerRef = useRef(null);
+  const triggerRef = useRef(null);
 
   // 主题市场（公开系统主题 + 我的主题）与当前壁纸槽选择。
   const [themes, setThemes] = useState([]);
@@ -174,10 +175,36 @@ const ThemeColorPicker = () => {
   ];
 
   return (
-    <div ref={pickerRef} style={{ position: 'fixed', bottom: '20px', left: '20px', zIndex: 50 }}>
+    <div ref={pickerRef} className="appearance-picker" onKeyDown={(event) => {
+      if (event.key === 'Escape' && isOpen) {
+        event.stopPropagation();
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    }}>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={t('colorPicker.tabAppearance')}
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? 'appearance-picker-panel' : undefined}
+        onClick={() => setIsOpen(!isOpen)}
+        style={{
+          width: '40px', height: '40px', borderRadius: '50%',
+          background: 'var(--glass-bg)', backdropFilter: 'var(--glass-backdrop)',
+          border: '1px solid var(--glass-border)',
+          cursor: 'pointer', fontSize: '18px',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          transition: 'all 0.3s', opacity: 0.6,
+          color: 'var(--foreground)', padding: 0,
+        }}
+        onMouseEnter={(e) => { e.currentTarget.style.opacity = '1'; e.currentTarget.style.borderColor = 'var(--primary-border)'; }}
+        onMouseLeave={(e) => { e.currentTarget.style.opacity = '0.6'; e.currentTarget.style.borderColor = 'var(--glass-border)'; }}
+      >
+        <FontAwesomeIcon icon={faPalette} aria-hidden="true" />
+      </button>
       {isOpen && (
-        <div style={{
-          position: 'absolute', bottom: '48px', left: 0,
+        <div id="appearance-picker-panel" className="appearance-picker-panel" style={{
           background: 'var(--glass-bg)', backdropFilter: 'var(--glass-backdrop)',
           border: '1px solid var(--glass-border)', borderRadius: '14px',
           padding: '12px', width: 'min(300px, calc(100vw - 40px))',
@@ -282,9 +309,9 @@ const ThemeColorPicker = () => {
                   }}>示例 Aa</span>
                   <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>
                     {t('colorPicker.accentAutoText', {
-                      color: onPrimaryText === '#0c0d0e'
-                        ? t('colorPicker.accentTextBlack')
-                        : t('colorPicker.accentTextWhite'),
+                      color: onPrimaryText === '#ffffff'
+                        ? t('colorPicker.accentTextWhite')
+                        : t('colorPicker.accentTextBlack'),
                     })}
                   </span>
                 </div>
@@ -478,22 +505,6 @@ const ThemeColorPicker = () => {
           )}
         </div>
       )}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        style={{
-          width: '40px', height: '40px', borderRadius: '50%',
-          background: 'var(--glass-bg)', backdropFilter: 'var(--glass-backdrop)',
-          border: '1px solid var(--glass-border)',
-          cursor: 'pointer', fontSize: '18px',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          transition: 'all 0.3s', opacity: 0.6,
-          color: 'var(--foreground)', padding: 0,
-        }}
-        onMouseEnter={(e) => { e.currentTarget.style.opacity = '1'; e.currentTarget.style.borderColor = 'var(--primary-border)'; }}
-        onMouseLeave={(e) => { e.currentTarget.style.opacity = '0.6'; e.currentTarget.style.borderColor = 'var(--glass-border)'; }}
-      >
-        <FontAwesomeIcon icon={faPalette} aria-hidden="true" />
-      </button>
     </div>
   );
 };

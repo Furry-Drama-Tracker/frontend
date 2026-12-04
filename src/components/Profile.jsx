@@ -624,22 +624,13 @@ const Profile = ({ user, setUser, logout }) => {
       </div>
 
       <div ref={tabsRef} className={`reveal ${tabsVisible ? 'visible' : ''}`}>
-      <div style={{display: 'flex', gap: '8px', marginBottom: '24px', flexWrap: 'wrap'}}>
+      <div className="profile-tabs" role="group" aria-label={t('nav.profile')}>
         {[
           { key: 'follows', label: t('profile.myFollows'), count: followedEpisodes.length },
           { key: 'favorites', label: t('profile.myFavorites'), count: totalFavoriteCount },
           { key: 'history', label: t('profile.myHistory'), count: historyEpisodes.length },
         ].map(tab => (
-          <button key={tab.key} onClick={() => setActiveTab(tab.key)}
-            style={{
-              background: activeTab === tab.key ? 'var(--primary)' : 'var(--hover-bg-strong)',
-              color: activeTab === tab.key ? 'var(--btn-text)' : 'var(--foreground)',
-              border: activeTab === tab.key ? '1px solid var(--primary)' : '1px solid var(--border)',
-              padding: '8px 20px', borderRadius: '20px',
-              cursor: 'pointer', fontSize: '14px', fontWeight: activeTab === tab.key ? 600 : 500,
-              transition: 'all 0.2s',
-              opacity: activeTab === tab.key ? 1 : 0.85
-            }}>
+          <button key={tab.key} type="button" onClick={() => setActiveTab(tab.key)} aria-pressed={activeTab === tab.key}>
             {tab.label} ({tab.count})
           </button>
         ))}

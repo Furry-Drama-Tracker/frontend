@@ -229,9 +229,7 @@ const Settings = ({ user }) => {
             border: '1px solid var(--border)', overflow: 'hidden',
           }}>
             {group.items.map((item, i) => (
-              <div key={item.key} style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                padding: '14px 16px',
+              <div key={item.key} className="settings-item" style={{
                 borderBottom: i < group.items.length - 1 ? '1px solid var(--border)' : 'none',
               }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -244,12 +242,17 @@ const Settings = ({ user }) => {
                 </div>
                 {item.type === 'toggle' ? (
                   <button
+                    type="button"
+                    className="settings-switch"
+                    role="switch"
+                    aria-label={item.label}
+                    aria-checked={item.value === true}
                     onClick={item.onChange}
                     disabled={item.disabled}
                     style={{
                       width: '44px', height: '24px', borderRadius: '12px',
                       border: 'none', cursor: item.disabled ? 'not-allowed' : 'pointer',
-                      background: item.value ? 'var(--primary)' : 'var(--hover-bg)',
+                      background: item.value ? 'var(--primary)' : 'var(--control-border, var(--border))',
                       position: 'relative', transition: 'background 0.2s',
                       opacity: item.disabled ? 0.5 : 1, flexShrink: 0,
                     }}

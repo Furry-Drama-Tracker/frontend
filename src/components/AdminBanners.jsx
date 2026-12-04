@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import adminApi from '../utils/adminApi';
+import React, { useEffect, useState } from 'react';
 import { formatApiError } from '../utils/errorMeta';
 import { useCreate, useDelete, useList, useUpdate } from '@refinedev/core';
 import {
@@ -129,6 +130,8 @@ const AdminBanners = () => {
         <Alert type="success" content={success} closable onClose={() => setSuccess('')} style={{ marginBottom: 16 }} />
       )}
 
+      <WelcomeSlot />
+
       {banners.length === 0 ? (
         <div style={{ padding: '60px', textAlign: 'center', color: 'var(--color-text-2)', background: 'var(--card)', borderRadius: '12px', border: '1px solid var(--color-border-2)' }}>
           {listQuery.isLoading ? t('common.loading') : t('adminBanners.noBanners')}
@@ -256,3 +259,60 @@ function ImageUploaderWrapper({ form }) {
 }
 
 export default AdminBanners;
+
+
+function WelcomeSlot() {
+  const { t } = useI18n();
+  const [image, setImage] = useState(null);
+  const [draft, setDraft] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    adminApi.get('/api/banners/welcome', { signal: controller.signal })
+      .then(res => setImage(res.data.image))
+      .catch(err => {
+        if (!controller.signal.aborted) setError(formatApiError(err, t('adminBanners.operationFailed')));
+      });
+    return () => controller.abort();
+  }, [t]);
+
+  const save = async () => {
+    setSaving(true);
+    setError('');
+    try {
+      const res = await adminApi.put('/api/banners/welcome', { image: draft });
+      setImage(res.data.image);
+      setDraft(null);
+    } catch (err) {
+      setError(formatApiError(err, t('adminBanners.editFailed')));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className="welcome-slot" style={{ marginBottom: 20, padding: 16, background: 'var(--card)', border: '1px solid var(--color-border-2)', borderRadius: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+        <div style={{ background: 'black', width: 180, height: 60, borderRadius: 6, overflow: 'hidden' }}>
+          {image && <img src={assetUrl(image)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+        </div>
+        <div style={{ flex: '1 1 230px' }}>
+          <strong>{t('siteVersion.welcome')}</strong>
+          <p>{t('siteVersion.hint')}</p>
+        </div>
+        <Button disabled={image === null} onClick={() => setDraft(image)}>{t('adminBanners.edit')}</Button>
+      </div>
+      {draft === null && error && <Alert type="error" content={error} />}
+      <Modal title={t('siteVersion.welcome')} visible={draft !== null} unmountOnExit
+        onCancel={() => { if (!saving) { setDraft(null); setError(''); } }}
+        onOk={save} confirmLoading={saving} okText={t('common.save')}
+        okButtonProps={{ disabled: draft === image }}>
+        {error && <Alert type="error" content={error} />}
+        <ImageUploader value={draft || ''} onChange={setDraft} label={t('siteVersion.hint')}
+          aspectRatio={3} outputWidth={1800} outputHeight={600} uploadEndpoint="/api/episodes/upload" />
+      </Modal>
+    </section>
+  );
+}

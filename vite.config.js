@@ -1,7 +1,7 @@
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, normalizePath } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 // index.html 里的 __API_BASE_URL__ 是构建期占位符：CSP connect-src、RSS 链接、
@@ -15,6 +15,34 @@ function htmlApiBasePlugin(apiBase) {
     name: 'html-api-base',
     transformIndexHtml(html) {
       return html.replaceAll('__API_BASE_URL__', apiBase)
+    },
+  }
+}
+
+// Separate module graphs: classic/ holds upstream dd6165e versions of
+// divergent files. Identical modules resolve from src with a distinct ID.
+function classicGraph() {
+  const source = normalizePath(resolve('src')) + '/'
+  const classic = normalizePath(resolve('classic')) + '/'
+  const marker = '?classic'
+  return {
+    name: 'classic-graph',
+    enforce: 'pre',
+    async resolveId(id, importer) {
+      if (!id.startsWith('.') || !importer?.endsWith(marker)) return
+      const resolved = await this.resolve(id, importer.split('?')[0], { skipSelf: true })
+      if (!resolved?.id.startsWith(source)) return
+      const path = resolved.id
+      if (/\.jsx?$/.test(path)) return path + marker
+      if (path === source + 'index.css') return classic + 'index.css'
+    },
+    load(id) {
+      if (!id.startsWith(source) || !id.endsWith(marker)) return
+      const file = classic + id.slice(source.length, -marker.length)
+      if (existsSync(file)) {
+        this.addWatchFile(file)
+        return readFileSync(file, 'utf8')
+      }
     },
   }
 }
@@ -45,6 +73,7 @@ export default defineConfig(({ mode }) => {
       __APP_VERSION__: JSON.stringify(getGitShortSha() || 'dev'),
     },
     plugins: [
+      classicGraph(),
       react(),
       htmlApiBasePlugin(apiBase),
       VitePWA({

@@ -21,7 +21,16 @@ const YEAR_OPTIONS = (() => {
   return options;
 })();
 
-const EpisodeFilters = React.memo(({ filters, onFilterChange, categories, t, onSortClick, sortOrder, getLocalizedName }) => {
+const EpisodeFilters = React.memo(({ filters, onFilterChange, categories, t, getLocalizedName }) => {
+  const yearRow = React.useRef(null);
+  React.useEffect(() => {
+    const row = yearRow.current;
+    const selected = row?.querySelector('[aria-pressed="true"]');
+    if (selected && row.scrollWidth > row.clientWidth) {
+      row.scrollLeft = selected.offsetLeft - (row.clientWidth - selected.offsetWidth) / 2;
+    }
+  }, [filters.year]);
+
   const STATUS_OPTIONS = [
     { value: '', label: t('common.all') },
     { value: 'ongoing', label: t('home.statusOngoing') },
@@ -29,20 +38,14 @@ const EpisodeFilters = React.memo(({ filters, onFilterChange, categories, t, onS
     { value: 'upcoming', label: t('home.statusUpcoming') },
   ];
 
-  const SORT_OPTIONS = [
-    { value: 'latest', label: t('home.sortLatest') },
-    { value: 'views', label: t('home.sortViews') },
-    { value: 'premiere', label: t('home.sortPremiere') },
-    { value: 'rating', label: t('home.sortRating') },
-  ];
-
   return (
     <div className="filter-section ef">
       <div className="ef-search">
+        <h2>{t('home.discover')}</h2>
         <SearchInput />
       </div>
 
-      <div className="ef-row" role="group">
+      <div className="ef-row ef-category" role="group" aria-label={t('home.category')}>
         <span className="ef-label">{t('home.category')}</span>
         <button
           className={`ef-pill ${filters.category === '' ? 'ef-pill--active' : ''}`}
@@ -66,7 +69,7 @@ const EpisodeFilters = React.memo(({ filters, onFilterChange, categories, t, onS
         })}
       </div>
 
-      <div className="ef-row" role="group">
+      <div className="ef-row ef-status" role="group" aria-label={t('home.status')}>
         <span className="ef-label">{t('home.status')}</span>
         {STATUS_OPTIONS.map(opt => (
           <button
@@ -80,7 +83,7 @@ const EpisodeFilters = React.memo(({ filters, onFilterChange, categories, t, onS
         ))}
       </div>
 
-      <div className="ef-row" role="group">
+      <div className="ef-row ef-rating" role="group" aria-label={t('home.rating')}>
         <span className="ef-label">{t('home.rating')}</span>
         {RATING_OPTIONS.map(opt => (
           <button
@@ -94,7 +97,7 @@ const EpisodeFilters = React.memo(({ filters, onFilterChange, categories, t, onS
         ))}
       </div>
 
-      <div className="ef-row" role="group">
+      <div ref={yearRow} className="ef-row ef-year" role="group" aria-label={t('home.year')}>
         <span className="ef-label">{t('home.year')}</span>
         {YEAR_OPTIONS.map(opt => (
           <button
@@ -107,29 +110,6 @@ const EpisodeFilters = React.memo(({ filters, onFilterChange, categories, t, onS
           </button>
         ))}
       </div>
-
-      <div className="ef-row" role="group">
-        <span className="ef-label">{t('home.sort')}</span>
-        {SORT_OPTIONS.map(opt => {
-          const isActive = filters.sort === opt.value;
-          return (
-            <button
-              key={opt.value}
-              className={`ef-pill ef-pill--sort ${isActive ? 'ef-pill--active' : ''}`}
-              aria-pressed={isActive}
-              onClick={() => onSortClick(opt.value)}
-            >
-              {opt.label}
-              {isActive && (
-                <span className="ef-sort-arrow">
-                  <span style={{ opacity: sortOrder === 'asc' ? 1 : 0.3 }}><FontAwesomeIcon icon={faCaretUp} aria-hidden="true" /></span>
-                  <span style={{ opacity: sortOrder === 'desc' ? 1 : 0.3 }}><FontAwesomeIcon icon={faCaretDown} aria-hidden="true" /></span>
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 });
@@ -138,3 +118,36 @@ export default EpisodeFilters;
 
 EpisodeFilters.displayName = 'EpisodeFilters';
 
+export function EpisodeSort({ filters, t, onSortClick, sortOrder }) {
+  const SORT_OPTIONS = [
+    { value: 'latest', label: t('home.sortLatest') },
+    { value: 'views', label: t('home.sortViews') },
+    { value: 'premiere', label: t('home.sortPremiere') },
+    { value: 'rating', label: t('home.sortRating') },
+  ];
+
+  return (
+    <div className="ef-row ef-sort" role="group" aria-label={t('home.sort')}>
+      <span className="ef-label">{t('home.sort')}</span>
+      {SORT_OPTIONS.map(opt => {
+        const isActive = filters.sort === opt.value;
+        return (
+          <button
+            key={opt.value}
+            className={`ef-pill ef-pill--sort ${isActive ? 'ef-pill--active' : ''}`}
+            aria-pressed={isActive}
+            onClick={() => onSortClick(opt.value)}
+          >
+            {opt.label}
+            {isActive && (
+              <span className="ef-sort-arrow">
+                <span style={{ opacity: sortOrder === 'asc' ? 1 : 0.3 }}><FontAwesomeIcon icon={faCaretUp} aria-hidden="true" /></span>
+                <span style={{ opacity: sortOrder === 'desc' ? 1 : 0.3 }}><FontAwesomeIcon icon={faCaretDown} aria-hidden="true" /></span>
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

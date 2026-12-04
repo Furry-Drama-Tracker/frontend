@@ -8,13 +8,12 @@ import { useI18n } from '../contexts/I18nContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useSiteSettings } from '../contexts/SiteSettingsContext';
 import useTranslation from '../hooks/useTranslation';
-import useScrollReveal from '../hooks/useScrollReveal';
-import useStaggerReveal from '../hooks/useStaggerReveal';
+import '../styles/home.css';
 import BannerCarousel from './BannerCarousel';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlay, faStar, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons';
 import EmptyState from './EmptyState';
-import EpisodeFilters from './EpisodeFilters';
+import EpisodeFilters, { EpisodeSort } from './EpisodeFilters';
 import TagCloud from './TagCloud';
 import EpisodeCard from './EpisodeCard';
 import TransitionLink from './TransitionLink';
@@ -41,20 +40,17 @@ const Home = () => {
   const [continueWatching, setContinueWatching] = useState([]);
   const [cwLoading, setCwLoading] = useState(false);
 
-  const [filters, setFilters] = useState({
+  const filters = React.useMemo(() => ({
     category: searchParams.get('category') || '',
     sort: searchParams.get('sort') || 'latest',
     status: searchParams.get('status') || '',
     tag: searchParams.get('tag') || '',
     rating: searchParams.get('rating') || '',
     year: searchParams.get('year') || '',
-  });
-  const [sortOrder, setSortOrder] = useState(searchParams.get('order') || 'desc');
+  }), [searchParams]);
+  const sortOrder = searchParams.get('order') || 'desc';
 
-  const [bannerRef, bannerVisible] = useScrollReveal();
-  const [categoriesRef, categoriesVisible] = useScrollReveal();
-  const [episodesRef, episodesVisible] = useScrollReveal();
-  const [gridRef, visibleCount] = useStaggerReveal(episodes.length, { staggerDelay: 50 });
+  const categoriesRef = useRef(null);
 
   const searchQuery = searchParams.get('search') || '';
 
@@ -71,6 +67,7 @@ const Home = () => {
 
   const scrollRestoredRef = useRef(false);
   const loadMoreRef = useRef(null);
+  const catalogRequest = useRef(null);
 
   const welcomeTitle = siteSettingsLoading ? '' : (getLocalizedContent(siteSettingsData || {}, 'welcomeTitle') || t('home.welcomeTitle'));
   const welcomeSubtitle = siteSettingsLoading ? '' : (getLocalizedContent(siteSettingsData || {}, 'welcomeSubtitle') || t('home.welcomeSubtitle'));
@@ -136,7 +133,10 @@ const Home = () => {
   }, [user]);
 
   useEffect(() => {
+    const request = new AbortController();
+    catalogRequest.current = request;
     setLoading(true);
+    setLoadingMore(false);
     setPage(1);
     const params = new URLSearchParams();
     if (searchQuery) params.set('search', searchQuery);
@@ -150,8 +150,9 @@ const Home = () => {
     params.set('page', '1');
     params.set('limit', '24');
 
-    axios.get(`${API.EPISODES}?${params.toString()}`)
+    axios.get(`${API.EPISODES}?${params.toString()}`, { signal: request.signal })
       .then(res => {
+        if (request.signal.aborted) return;
         const data = res.data;
         if (data.episodes) {
           setEpisodes(data.episodes);
@@ -164,15 +165,18 @@ const Home = () => {
         }
       })
       .catch(() => {
+        if (request.signal.aborted) return;
         setEpisodes([]);
         setTotal(0);
         setHasMore(false);
       })
-      .finally(() => setLoading(false));
+      .finally(() => { if (!request.signal.aborted) setLoading(false); });
+    return () => request.abort();
   }, [searchQuery, filters, sortOrder]);
 
   const loadMore = useCallback(() => {
-    if (loadingMore || !hasMore) return;
+    if (loading || loadingMore || !hasMore) return;
+    const { signal } = catalogRequest.current;
     setLoadingMore(true);
     const nextPage = page + 1;
     const params = new URLSearchParams();
@@ -187,8 +191,9 @@ const Home = () => {
     params.set('page', String(nextPage));
     params.set('limit', '24');
 
-    axios.get(`${API.EPISODES}?${params.toString()}`)
+    axios.get(`${API.EPISODES}?${params.toString()}`, { signal })
       .then(res => {
+        if (signal.aborted) return;
         const data = res.data;
         if (data.episodes) {
           setEpisodes(prev => [...prev, ...data.episodes]);
@@ -198,10 +203,10 @@ const Home = () => {
         setPage(nextPage);
       })
       .catch(() => {
-        setHasMore(false);
+        if (!signal.aborted) setHasMore(false);
       })
-      .finally(() => setLoadingMore(false));
-  }, [page, loadingMore, hasMore, searchQuery, filters, sortOrder]);
+      .finally(() => { if (!signal.aborted) setLoadingMore(false); });
+  }, [page, loading, loadingMore, hasMore, searchQuery, filters, sortOrder]);
 
   // IntersectionObserver 自动加载更多
   useEffect(() => {
@@ -219,7 +224,6 @@ const Home = () => {
   }, [hasMore, loadingMore, loadMore]);
 
   const handleFilterChange = useCallback((key, value) => {
-    setFilters(prev => ({ ...prev, [key]: value }));
     const newParams = new URLSearchParams(searchParams);
     if (value) {
       newParams.set(key, value);
@@ -232,13 +236,10 @@ const Home = () => {
   const handleSortClick = useCallback((sortValue) => {
     if (filters.sort === sortValue) {
       const newOrder = sortOrder === 'desc' ? 'asc' : 'desc';
-      setSortOrder(newOrder);
       const newParams = new URLSearchParams(searchParams);
       newParams.set('order', newOrder);
       setSearchParams(newParams);
     } else {
-      setFilters(prev => ({ ...prev, sort: sortValue }));
-      setSortOrder('desc');
       const newParams = new URLSearchParams(searchParams);
       newParams.set('sort', sortValue);
       newParams.set('order', 'desc');
@@ -258,8 +259,6 @@ const Home = () => {
   );
 
   const resetFilters = useCallback(() => {
-    setFilters({ category: '', sort: 'latest', status: '', tag: '', rating: '', year: '' });
-    setSortOrder('desc');
     setSearchParams(new URLSearchParams());
   }, [setSearchParams]);
 
@@ -275,8 +274,7 @@ const Home = () => {
   }, [loading]);
 
   return (
-    <div>
-      <div ref={bannerRef} className={`reveal ${bannerVisible ? 'visible' : ''}`}>
+    <div className="catalog-home">
       <BannerCarousel
         bannerImages={banners}
         welcomeTitle={welcomeTitle}
@@ -285,22 +283,21 @@ const Home = () => {
         t={t}
         getLocalizedTitle={getLocalizedTitle}
         getLocalizedSubtitle={getLocalizedSubtitle}
-        totalEpisodes={total}
-        onBrowseClick={() => categoriesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        onBrowseClick={(reduced) => {
+          categoriesRef.current?.focus({ preventScroll: true });
+          categoriesRef.current?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' });
+        }}
       />
-      </div>
-      <div ref={categoriesRef} className={`reveal ${categoriesVisible ? 'visible' : ''}`}>
-      <EpisodeFilters
-        filters={filters}
-        onFilterChange={handleFilterChange}
-        categories={categories}
-        t={t}
-        onSortClick={handleSortClick}
-        sortOrder={sortOrder}
-        getLocalizedName={getLocalizedName}
-      />
-      <TagCloud selectedTag={filters.tag} onTagClick={handleTagClick} />
-      </div>
+      <section className="catalog-tools" ref={categoriesRef} tabIndex={-1} aria-label={t('home.discover')}>
+        <EpisodeFilters
+          filters={filters}
+          onFilterChange={handleFilterChange}
+          categories={categories}
+          t={t}
+          getLocalizedName={getLocalizedName}
+        />
+        <TagCloud selectedTag={filters.tag} onTagClick={handleTagClick} />
+      </section>
 
       {user && continueWatching.length > 0 && (
         <div style={{ marginBottom: '24px' }}>
@@ -583,23 +580,14 @@ const Home = () => {
         </div>
       )}
 
-      {!user && (
-        <div style={{
-          marginBottom: '24px',
-          textAlign: 'center',
-          padding: '20px',
-          background: 'var(--primary-bg)',
-          borderRadius: '8px',
-          border: '1px solid var(--primary-border)',
-          cursor: 'pointer',
-        }}
-        onClick={() => navigate('/login')}
-        >
-          <span style={{ color: 'var(--primary)', fontSize: '14px', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            {t('home.loginForRecommendations')}
-          </span>
-        </div>
-      )}
+      <div className="catalog-toolbar">
+        <EpisodeSort filters={filters} t={t} onSortClick={handleSortClick} sortOrder={sortOrder} />
+        {!user && (
+          <button type="button" className="catalog-recommendation-invite" onClick={() => navigate('/login')}>
+            <FontAwesomeIcon icon={faWandMagicSparkles} aria-hidden="true" /> {t('home.loginForRecommendations')}
+          </button>
+        )}
+      </div>
 
       {searchQuery && (
         <div style={{ marginBottom: '16px', fontSize: '14px', color: 'var(--text-secondary)' }}>
@@ -610,7 +598,7 @@ const Home = () => {
       <div className="episode-grid-stack" aria-busy={loading ? 'true' : 'false'}>
         {(loading || skeletonFading) && (
           <div className={`stack-layer${loading ? '' : ' grid-leaving'}`} aria-hidden={!loading ? 'true' : undefined}>
-            <div className="episode-grid">
+            <div className="episode-grid episode-grid--loading">
               {Array.from({ length: 8 }, (_, i) => (
                 <EpisodeCardSkeleton key={i} />
               ))}
@@ -631,18 +619,17 @@ const Home = () => {
                 ) : null}
               />
             ) : (
-              <div className="episode-grid" ref={episodesRef}>
-                {episodes.map((episode, i) => (
-                  <div key={episode._id} ref={i === 0 ? gridRef : undefined} className={`stagger-item ${i < visibleCount ? 'visible' : ''}`}>
-                    <EpisodeCard
-                      episode={episode}
-                      highlightQuery={searchQuery}
-                      t={t}
-                      getLocalizedTitle={getLocalizedTitle}
-                      getLocalizedDescription={getLocalizedDescription}
-                      onTagClick={handleTagClick}
-                    />
-                  </div>
+              <div className="episode-grid">
+                {episodes.map(episode => (
+                  <EpisodeCard
+                    key={episode._id}
+                    episode={episode}
+                    highlightQuery={searchQuery}
+                    t={t}
+                    getLocalizedTitle={getLocalizedTitle}
+                    getLocalizedDescription={getLocalizedDescription}
+                    onTagClick={handleTagClick}
+                  />
                 ))}
               </div>
             )}

@@ -54,12 +54,9 @@ export const contrastRatio = (hexA, hexB) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-/** 主题色表面上的文字色：默认白字，仅当黑字明显更清晰时才切黑字 */
+/** 主题色表面上的文字色，取对比度更高的一端。 */
 export const getOnPrimaryColor = (hex) => {
-  const lum = relativeLuminance(hex);
-  const withWhite = 1.05 / (lum + 0.05);
-  const withBlack = (lum + 0.05) / 0.05;
-  return withBlack > withWhite * 1.15 ? '#0c0d0e' : '#ffffff';
+  return contrastRatio(hex, '#000000') > contrastRatio(hex, '#ffffff') ? '#000000' : '#ffffff';
 };
 
 /**
@@ -92,24 +89,25 @@ export const themes = {
     '--secondary': '#10b981',
     '--secondary-dark': '#059669',
     '--accent': '#f59e0b',
-    '--background': '#070b18',
-    '--background-rgb': '7,11,24',
-    '--bg-secondary': '#0f1629',
-    '--bg-tertiary': '#1a2440',
-    '--foreground': '#f1f5f9',
-    '--text-secondary': '#94a3b8',
-    '--text-tertiary': '#64748b',
+    '--background': '#141827',
+    '--background-rgb': '20,24,39',
+    '--bg-secondary': '#1b2132',
+    '--bg-tertiary': '#262e43',
+    '--foreground': '#eef1f8',
+    '--text-secondary': '#b8c1d5',
+    '--text-tertiary': '#9ea9c0',
     '--text-light': '#e2e8f0',
     '--text-lighter': '#cbd5e1',
-    '--card': 'rgba(15, 22, 41, 0.72)',
+    '--card': '#1c2234',
     '--card-foreground': '#f1f5f9',
-    '--popover': 'rgba(15, 22, 41, 0.92)',
+    '--popover': '#20273a',
     '--popover-foreground': '#f1f5f9',
-    '--border': 'rgba(255, 255, 255, 0.08)',
-    '--input': 'rgba(255, 255, 255, 0.04)',
+    '--border': '#353e55',
+    '--control-border': '#6a7692',
+    '--input': '#171d2e',
     '--ring': '#818cf8',
     '--muted': 'rgba(148, 163, 184, 0.1)',
-    '--muted-foreground': '#94a3b8',
+    '--muted-foreground': '#aab5cb',
     '--destructive': '#ef4444',
     '--destructive-bg': 'rgba(239, 68, 68, 0.16)',
     '--destructive-bg-subtle': 'rgba(239, 68, 68, 0.08)',
@@ -137,9 +135,9 @@ export const themes = {
     '--purple': '#a855f7',
     '--purple-bg': 'rgba(168, 85, 247, 0.2)',
     '--purple-border': 'rgba(168, 85, 247, 0.35)',
-    '--glass-bg': 'rgba(12, 18, 36, 0.62)',
-    '--glass-border': 'rgba(255, 255, 255, 0.09)',
-    '--glass-backdrop': 'blur(18px) saturate(160%)',
+    '--glass-bg': 'rgba(28, 34, 52, 0.95)',
+    '--glass-border': '#353e55',
+    '--glass-backdrop': 'none',
     '--hover-bg': 'rgba(255, 255, 255, 0.045)',
     '--hover-bg-strong': 'rgba(255, 255, 255, 0.08)',
     '--hover-bg-stronger': 'rgba(255, 255, 255, 0.14)',
@@ -189,13 +187,13 @@ export const themes = {
     '--noise-opacity': '0.035',
     '--border-gradient': 'linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03))',
     '--border-gradient-primary': 'linear-gradient(135deg, rgba(99,102,241,0.5), rgba(168,85,247,0.3))',
-    '--card-shadow': '0 8px 32px -8px rgba(0, 0, 0, 0.5), 0 2px 8px -4px rgba(0, 0, 0, 0.4)',
-    '--card-shadow-hover': '0 24px 48px -12px rgba(0, 0, 0, 0.6), 0 8px 16px -8px rgba(99, 102, 241, 0.25)',
+    '--card-shadow': '0 2px 6px rgba(0, 0, 0, 0.18)',
+    '--card-shadow-hover': '0 6px 18px rgba(0, 0, 0, 0.28)',
     '--inner-highlight': 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06)',
     '--text-gradient': 'linear-gradient(135deg, #f1f5f9 0%, #c7d2fe 50%, #a5b4fc 100%)',
     '--btn-gradient-hover': 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
     '--btn-sheen': 'linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.25) 50%, transparent 75%)',
-    '--surface-elevated': 'rgba(20, 28, 50, 0.6)',
+    '--surface-elevated': '#262e43',
   },
   light: {
     '--primary': '#4f46e5',
@@ -210,24 +208,25 @@ export const themes = {
     '--secondary': '#10b981',
     '--secondary-dark': '#059669',
     '--accent': '#f59e0b',
-    '--background': '#f4f6fb',
-    '--background-rgb': '244,246,251',
-    '--bg-secondary': '#e8ecf3',
-    '--bg-tertiary': '#d4dae6',
-    '--foreground': '#0f172a',
-    '--text-secondary': '#5b6779',
-    '--text-tertiary': '#94a3b8',
+    '--background': '#f3f5fa',
+    '--background-rgb': '243,245,250',
+    '--bg-secondary': '#e9edf6',
+    '--bg-tertiary': '#e0e5f0',
+    '--foreground': '#192237',
+    '--text-secondary': '#4b586e',
+    '--text-tertiary': '#606d83',
     '--text-light': '#334155',
     '--text-lighter': '#475569',
-    '--card': 'rgba(255, 255, 255, 0.78)',
+    '--card': '#ffffff',
     '--card-foreground': '#0f172a',
-    '--popover': 'rgba(255, 255, 255, 0.96)',
+    '--popover': '#ffffff',
     '--popover-foreground': '#0f172a',
-    '--border': 'rgba(15, 23, 42, 0.08)',
-    '--input': 'rgba(15, 23, 42, 0.03)',
+    '--border': '#dce1ec',
+    '--control-border': '#8994aa',
+    '--input': '#f8f9fc',
     '--ring': '#6366f1',
     '--muted': 'rgba(100, 116, 139, 0.1)',
-    '--muted-foreground': '#64748b',
+    '--muted-foreground': '#58667d',
     '--destructive': '#ef4444',
     '--destructive-bg': 'rgba(239, 68, 68, 0.1)',
     '--destructive-bg-subtle': 'rgba(239, 68, 68, 0.05)',
@@ -241,13 +240,13 @@ export const themes = {
     '--success-bg-subtle': 'rgba(34, 197, 94, 0.05)',
     '--success-bg-strong': 'rgba(34, 197, 94, 0.15)',
     '--success-border': 'rgba(34, 197, 94, 0.2)',
-    '--success-text': '#16a34a',
+    '--success-text': '#146b46',
     '--warning': '#d97706',
     '--warning-bg': 'rgba(245, 158, 11, 0.1)',
     '--warning-bg-subtle': 'rgba(245, 158, 11, 0.05)',
     '--warning-bg-strong': 'rgba(245, 158, 11, 0.15)',
     '--warning-border': 'rgba(245, 158, 11, 0.2)',
-    '--warning-text': '#d97706',
+    '--warning-text': '#89500c',
     '--info': '#3b82f6',
     '--info-bg': 'rgba(59, 130, 246, 0.1)',
     '--info-border': 'rgba(59, 130, 246, 0.2)',
@@ -255,9 +254,9 @@ export const themes = {
     '--purple': '#9333ea',
     '--purple-bg': 'rgba(168, 85, 247, 0.1)',
     '--purple-border': 'rgba(168, 85, 247, 0.2)',
-    '--glass-bg': 'rgba(255, 255, 255, 0.68)',
-    '--glass-border': 'rgba(255, 255, 255, 0.5)',
-    '--glass-backdrop': 'blur(18px) saturate(160%)',
+    '--glass-bg': 'rgba(255, 255, 255, 0.95)',
+    '--glass-border': '#dce1ec',
+    '--glass-backdrop': 'none',
     '--hover-bg': 'rgba(15, 23, 42, 0.04)',
     '--hover-bg-strong': 'rgba(15, 23, 42, 0.06)',
     '--hover-bg-stronger': 'rgba(15, 23, 42, 0.1)',
@@ -307,13 +306,13 @@ export const themes = {
     '--noise-opacity': '0.025',
     '--border-gradient': 'linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.2))',
     '--border-gradient-primary': 'linear-gradient(135deg, rgba(99,102,241,0.4), rgba(168,85,247,0.25))',
-    '--card-shadow': '0 8px 32px -8px rgba(15, 23, 42, 0.14), 0 2px 8px -4px rgba(15, 23, 42, 0.08)',
-    '--card-shadow-hover': '0 24px 48px -12px rgba(15, 23, 42, 0.2), 0 8px 16px -8px rgba(99, 102, 241, 0.18)',
+    '--card-shadow': '0 2px 6px rgba(23, 35, 61, 0.07)',
+    '--card-shadow-hover': '0 6px 18px rgba(23, 35, 61, 0.12)',
     '--inner-highlight': 'inset 0 1px 0 0 rgba(255, 255, 255, 0.6)',
     '--text-gradient': 'linear-gradient(135deg, #0f172a 0%, #4338ca 50%, #7c3aed 100%)',
     '--btn-gradient-hover': 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
     '--btn-sheen': 'linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.4) 50%, transparent 75%)',
-    '--surface-elevated': 'rgba(255, 255, 255, 0.65)',
+    '--surface-elevated': '#ffffff',
   }
 };
 
@@ -331,8 +330,21 @@ const applyAccentColor = (hex, currentTheme) => {
   if (!rgb) return;
   const root = document.documentElement;
   const isDark = currentTheme === 'dark';
+  const palette = themes[currentTheme];
+  const surface = palette['--card'];
+  const foreground = hexToRgb(palette['--foreground']);
+  let linkColor = palette['--foreground'];
+  for (const weight of [0, 0.2, 0.4, 0.6, 0.8]) {
+    const channels = ['r', 'g', 'b'].map(key => Math.round(rgb[key] + (foreground[key] - rgb[key]) * weight));
+    const candidate = `#${channels.map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
+    if (contrastRatio(candidate, surface) >= 4.5 && contrastRatio(candidate, palette['--background']) >= 4.5) {
+      linkColor = candidate;
+      break;
+    }
+  }
 
   root.style.setProperty('--primary', shades.primary);
+  root.style.setProperty('--link-color', linkColor);
   root.style.setProperty('--primary-light', shades.primaryLight);
   root.style.setProperty('--primary-dark', shades.primaryHover);
   root.style.setProperty('--primary-hover', shades.primaryHover);
@@ -366,7 +378,6 @@ const applyAccentColor = (hex, currentTheme) => {
   root.style.setProperty('--mesh-color-2', `rgba(${Math.min(255, rgb.r + 30)}, ${Math.min(255, rgb.g + 20)}, ${Math.max(0, rgb.b - 20)}, ${isDark ? 0.14 : 0.1})`);
   root.style.setProperty('--border-gradient-primary', `linear-gradient(135deg, rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${isDark ? 0.5 : 0.4}), rgba(${Math.min(255, rgb.r + 30)}, ${Math.min(255, rgb.g + 20)}, ${Math.max(0, rgb.b - 20)}, ${isDark ? 0.3 : 0.25}))`);
   root.style.setProperty('--scrollbar-thumb-hover', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${isDark ? 0.5 : 0.45})`);
-  root.style.setProperty('--card-shadow-hover', `0 24px 48px -12px ${isDark ? 'rgba(0, 0, 0, 0.6)' : 'rgba(15, 23, 42, 0.2)'}, 0 8px 16px -8px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${isDark ? 0.25 : 0.18})`);
 };
 
 export const ThemeProvider = ({ children }) => {
