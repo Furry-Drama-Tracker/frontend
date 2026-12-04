@@ -15,7 +15,7 @@ import { assetUrl } from '../utils/apiBase';
 import useScrollReveal from '../hooks/useScrollReveal';
 import ScrollProgress from './ScrollProgress';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowDown, faArrowUp, faArrowUpRightFromSquare, faBullseye, faCalendarDays, faEye, faFilm, faFlag, faFloppyDisk, faFolder, faFolderOpen, faLink, faMobileScreenButton, faSpinner, faStar, faStopwatch, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faArrowDown, faArrowUp, faArrowUpRightFromSquare, faBullseye, faCalendarDays, faEye, faFilm, faFlag, faFloppyDisk, faFolder, faFolderOpen, faLink, faMobileScreenButton, faPlay, faSpinner, faStar, faStopwatch, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { faStar as faStarRegular } from '@fortawesome/free-regular-svg-icons';
 import { SiBilibili, SiNiconico, SiX, SiYoutube } from '@icons-pack/react-simple-icons';
 
@@ -437,13 +437,25 @@ const EpisodeDetail = ({ user }) => {
         </button>
       </div>
       <div ref={infoRef} className={`reveal ${infoVisible ? 'visible' : ''}`}>
-      <div className="episode-info">
-        <img src={assetUrl(episode.coverImage)} alt={episode.title} decoding="async" className="img-fade" onLoad={(e) => e.currentTarget.classList.add('is-loaded')} />
+      <div className="episode-info episode-overview">
+        {episode.coverImage && (
+          <img key={episode.coverImage} src={assetUrl(episode.coverImage)} alt={episode.title}
+            decoding="async" className="img-fade"
+            onLoad={e => e.currentTarget.classList.add('is-loaded')}
+            onError={e => { e.currentTarget.hidden = true; }} />
+        )}
         <div className="episode-details">
-          <h2>{getLocalizedTitle(episode)}</h2>
+          <div className="episode-headline">
+            <h2>{getLocalizedTitle(episode)}</h2>
+            <div className="episode-release">
+              <span className="episode-state" data-status={episode.status}>
+                <span className="sr-only">{t('episode.status')}</span>{episode.status === 'ongoing' ? t('home.statusOngoing') : episode.status === 'completed' ? t('home.statusCompleted') : t('home.statusUpcoming')}
+              </span>
+              <span><span className="sr-only">{t('episode.episodeCount')}</span>{t('episode.updatedTo')}{episode.currentEpisodes}{t('episode.epSuffix')}{episode.totalEpisodes ? `${t('episode.epTotal')}${episode.totalEpisodes}${t('episode.epSuffix')}` : ''}</span>
+            </div>
+          </div>
           <p>{getLocalizedDescription(episode)}</p>
           <div className="meta-info">
-            <p><strong>{t('episode.status')}</strong>{episode.status === 'ongoing' ? t('home.statusOngoing') : episode.status === 'completed' ? t('home.statusCompleted') : t('home.statusUpcoming')}</p>
             {episode.status === 'upcoming' && episode.premiereDate && (
               <p><strong>{t('episode.premiereDate')}</strong><span style={{ color: 'var(--text-secondary)' }}>{new Date(episode.premiereDate).toLocaleDateString(lang === 'en' ? 'en-US' : 'zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}</span></p>
             )}
@@ -460,7 +472,6 @@ const EpisodeDetail = ({ user }) => {
                 <p><strong>{t('episode.firstAirDate')}</strong><span style={{ color: 'var(--text-secondary)' }}>{new Date(earliest).toLocaleDateString(lang === 'en' ? 'en-US' : 'zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}</span></p>
               );
             })()}
-            <p><strong>{t('episode.episodeCount')}</strong>{t('episode.updatedTo')}{episode.currentEpisodes}{t('episode.epSuffix')}{episode.totalEpisodes ? `${t('episode.epTotal')}${episode.totalEpisodes}${t('episode.epSuffix')}` : ''}</p>
             <p><strong>{t('episode.category')}</strong>{episode.category?.join(', ') || t('common.none')}</p>
             {episode.tags && episode.tags.length > 0 && (
               <p><strong>{t('episode.tags')}</strong><span className="episode-meta-values">{episode.tags.map((tag, i) => (
@@ -577,7 +588,7 @@ const EpisodeDetail = ({ user }) => {
               <div style={{position: 'relative', display: 'inline-block'}}>
                 <button
                   ref={favoriteBtnRef}
-                  className={`btn ${isFavorite ? 'btn-secondary' : ''}`}
+                  className={`btn episode-favorite ${isFavorite ? 'btn-secondary' : ''}`}
                   onClick={handleOpenFolderPicker}
                   style={isFavorite ? {borderColor: 'var(--warning-text)', color: 'var(--warning-text)'} : {}}
                 >
@@ -651,22 +662,22 @@ const EpisodeDetail = ({ user }) => {
               </button>
             )}
             {user && (
-              <div style={{display: 'flex', alignItems: 'center', gap: '4px', marginLeft: '8px'}}>
+              <div className="episode-rating">
                 <span style={{fontSize: '14px', color: 'var(--text-secondary)', marginRight: '4px'}}>
                   {userRating > 0 ? t('episode.myRating') : t('episode.ratingLabel')}
                 </span>
-                {[1,2,3,4,5].map(star => (
-                  <button key={star} onClick={() => handleRate(star)}
-                    aria-label={t('episode.starRating', { star })}
-                    onMouseEnter={() => setHoverRating(star)}
-                    onMouseLeave={() => setHoverRating(0)}
-                    style={{
-                      background: 'none', border: 'none', cursor: 'pointer',
-                      padding: '0 1px', lineHeight: 1,
-                      filter: star <= (hoverRating || userRating) ? 'none' : 'grayscale(1) opacity(0.4)',
-                      transition: 'filter 0.15s'
-                    }}><FontAwesomeIcon icon={faStar} style={{ fontSize: 20 }} aria-hidden="true" /></button>
-                ))}
+                <span className="episode-rating-stars">
+                  {[1,2,3,4,5].map(star => (
+                    <button key={star} onClick={() => handleRate(star)}
+                      aria-label={t('episode.starRating', { star })}
+                      onMouseEnter={() => setHoverRating(star)}
+                      onMouseLeave={() => setHoverRating(0)}
+                      aria-pressed={star === userRating}
+                      className={star <= (hoverRating || userRating) ? 'is-filled' : undefined}>
+                      <FontAwesomeIcon icon={star <= (hoverRating || userRating) ? faStar : faStarRegular} aria-hidden="true" />
+                    </button>
+                  ))}
+                </span>
                 {userRating > 0 && (
                   <span style={{fontSize: '13px', color: 'var(--warning-text)', marginLeft: '4px'}}>{userRating}{t('episode.scoreUnit')}</span>
                 )}
@@ -688,12 +699,7 @@ const EpisodeDetail = ({ user }) => {
       <div ref={episodesRef} className={`reveal ${episodesVisible ? 'visible' : ''}`}>
       <div className="episodes-list">
         <h3>{t('episode.episodeList')}
-          <button onClick={() => setEpisodeSortOrder(episodeSortOrder === 'asc' ? 'desc' : 'asc')} style={{
-            marginLeft: '8px', padding: '4px 12px', borderRadius: '6px',
-            background: 'var(--hover-bg)', border: '1px solid var(--border)',
-            color: 'var(--foreground)', cursor: 'pointer', fontSize: '13px',
-            transition: 'all 0.2s'
-          }}>
+          <button className="episode-sort" onClick={() => setEpisodeSortOrder(episodeSortOrder === 'asc' ? 'desc' : 'asc')}>
             <FontAwesomeIcon icon={episodeSortOrder === 'asc' ? faArrowUp : faArrowDown} aria-hidden="true" /> {episodeSortOrder === 'asc' ? t('episode.sortAsc') : t('episode.sortDesc')}
           </button>
         </h3>
@@ -707,22 +713,11 @@ const EpisodeDetail = ({ user }) => {
               onMouseEnter={(e) => showEpPreview(e, singleEpisode)}
               onMouseMove={moveEpPreview}
               onMouseLeave={() => { if (!isTouchDevice()) hideEpPreview(); }}
-              onClick={(e) => handleEpPreviewTap(e, singleEpisode)} style={{
-              opacity: isWatched ? 0.72 : 1,
-              flexDirection: 'column',
-              alignItems: 'stretch',
-              gap: '10px',
-              padding: '14px 18px'
-            }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+              onClick={(e) => handleEpPreviewTap(e, singleEpisode)} data-watched={isWatched}>
+              <span className="episode-number">{singleEpisode.episodeLabel || `${t('episode.epPrefix')}${singleEpisode.episodeNumber}${t('episode.epSuffix')}`}</span>
+              <div className="episode-row">
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
-                    <span className="episode-number" style={{
-                      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                      minWidth: '32px', height: '24px', padding: '0 8px', borderRadius: '6px',
-                      background: 'var(--primary-bg)', color: 'var(--primary-light)',
-                      border: '1px solid var(--primary-border)', fontSize: '13px', fontWeight: 600, margin: 0
-                    }}>{singleEpisode.episodeLabel || `${t('episode.epPrefix')}${singleEpisode.episodeNumber}${t('episode.epSuffix')}`}</span>
                     <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--foreground)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{getLocalizedTitle(singleEpisode)}</span>
                     {singleEpisode.isScheduled && singleEpisode.scheduledDate && (
                       <span style={{
@@ -760,7 +755,7 @@ const EpisodeDetail = ({ user }) => {
                       }}>{t('episode.unwatchedLabel')}</span>
                     )}
                   </div>
-                  <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', fontSize: '12px', color: 'var(--text-tertiary)', alignItems: 'center' }}>
+                  <div className="episode-row-meta">
                     {singleEpisode.duration && (
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                         <span aria-hidden="true"><FontAwesomeIcon icon={faStopwatch} /></span>{singleEpisode.duration}
@@ -783,7 +778,7 @@ const EpisodeDetail = ({ user }) => {
                   onClick={() => handleWatch(singleEpisode)}
                   style={{ flexShrink: 0, alignSelf: 'center' }}
                 >
-                  {t('episode.watch')}
+                  <FontAwesomeIcon icon={faPlay} aria-hidden="true" /> {t('episode.watch')}
                 </button>
               </div>
             </div>
