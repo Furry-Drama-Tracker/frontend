@@ -3244,7 +3244,7 @@ p {
 }
 .episode-overview .meta-info > p {
   display: grid;
-  grid-template-columns: 5.5em minmax(0, 1fr);
+  grid-template-columns: 6.5em minmax(0, 1fr);
   gap: 6px;
   margin: 0;
   text-align: start;
@@ -3253,6 +3253,19 @@ p {
 }
 .episode-overview .meta-info strong { font-weight: 500; color: var(--text-secondary); }
 .episode-overview .episode-meta-values { justify-content: start; text-align: start; }
+.episode-group { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.episode-group a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  text-decoration: none;
+  color: var(--link-color);
+  background: var(--primary-bg-subtle);
+}
+.episode-group a:hover { background: var(--primary-bg); }
 .episode-actions { margin-top: auto; }
 .episode-actions .btn { min-height: 40px; }
 .episode-actions > .btn:not(.btn-secondary) {
@@ -4543,29 +4556,6 @@ select:user-invalid {
 }
 
 @media (max-width: 768px) {
-  /* The fixed bottom-right meta block overlaps content on small screens.
-     Put it back into normal flow at the end of the page instead. */
-  .site-footer-meta {
-    position: static !important;
-    right: auto !important;
-    bottom: auto !important;
-    left: auto !important;
-    z-index: auto !important;
-    align-items: center !important;
-    width: 100%;
-    max-width: 100%;
-    margin: 20px auto 12px !important;
-    padding: 12px 16px !important;
-    text-align: center;
-    font-size: 11px !important;
-    line-height: 1.7 !important;
-    opacity: 0.7 !important;
-  }
-
-  .site-footer-meta > * {
-    justify-content: center;
-  }
-
   /* Comfortable touch targets in the mobile header. */
   .mobile-menu-btn,
   .mobile-actions button,
@@ -4715,16 +4705,23 @@ body {
 }
 :is(.timeline-event,.episode-item):hover { box-shadow: inset 3px 0 var(--primary); }
 .modal-content { border-radius: 20px; box-shadow: 0 20px 70px #07172f40; }
-@media (min-width: 769px) {
+/* Keep the fixed stack inside the gutter beside the 1240px catalog. */
+.site-footer-meta {
+  max-width: calc((100vw - 1240px) / 2 - 26px);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.site-footer-meta:focus-within { opacity: 1 !important; }
+@media (max-width: 1659px), (max-height: 480px) {
   .site-footer-meta {
     position: static !important;
-    align-items: center !important;
-    opacity: 1 !important;
-    flex-flow: row wrap !important;
-    gap: 12px !important;
-    justify-content: center;
-    margin: 24px auto;
+    max-width: calc(100% - 32px);
+    width: fit-content;
+    margin: 20px 16px 12px auto;
   }
+}
+@media (max-width: 640px) {
+  .site-footer-meta { margin-bottom: calc(68px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
   #main-content .page-enter { animation: none; }

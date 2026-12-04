@@ -11,12 +11,60 @@ import useTranslation from '../hooks/useTranslation';
 import '../styles/home.css';
 import BannerCarousel from './BannerCarousel';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlay, faStar, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons';
+import { faChevronLeft, faChevronRight, faPlay, faStar, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons';
 import EmptyState from './EmptyState';
 import EpisodeFilters, { EpisodeSort } from './EpisodeFilters';
 import TagCloud from './TagCloud';
 import EpisodeCard from './EpisodeCard';
 import TransitionLink from './TransitionLink';
+
+function EpisodeShelf({ title, children }) {
+  const { t } = useI18n();
+  const track = useRef(null);
+  const [edges, setEdges] = useState({ previous: false, next: false });
+  const count = React.Children.count(children);
+
+  useEffect(() => {
+    const el = track.current;
+    const update = () => {
+      const previous = el.scrollLeft > 1;
+      const next = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+      setEdges(old => old.previous === previous && old.next === next ? old : { previous, next });
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    el.addEventListener('scroll', update);
+    return () => {
+      observer.disconnect();
+      el.removeEventListener('scroll', update);
+    };
+  }, [count]);
+
+  function move(direction) {
+    const el = track.current;
+    const step = el.firstElementChild.offsetWidth + parseFloat(getComputedStyle(el).columnGap);
+    el.scrollBy({ left: direction * step });
+  }
+
+  return (
+    <section className="episode-shelf" aria-label={title}>
+      <div className="shelf-heading">
+        <h2>{title}</h2>
+        {(edges.previous || edges.next) && (
+          <div>
+            <button type="button" disabled={!edges.previous} aria-label={t('nav.previous')} onClick={() => move(-1)}>
+              <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />
+            </button>
+            <button type="button" disabled={!edges.next} aria-label={t('nav.next')} onClick={() => move(1)}>
+              <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
+      <div className="shelf-track" ref={track}>{children}</div>
+    </section>
+  );
+}
 
 const Home = () => {
   const { t } = useI18n();
@@ -127,7 +175,7 @@ const Home = () => {
       .catch(() => setRecommendations([]))
       .finally(() => setRecLoading(false));
     axios.get('/api/histories/continue-watching')
-      .then(res => setContinueWatching(res.data || []))
+      .then(res => setContinueWatching((res.data || []).filter(item => item.episodeId)))
       .catch(() => setContinueWatching([]))
       .finally(() => setCwLoading(false));
   }, [user]);
@@ -289,6 +337,66 @@ const Home = () => {
           categoriesRef.current?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' });
         }}
       />
+      {user && (
+        <div className="personal-shelves" aria-busy={cwLoading || recLoading}>
+          {continueWatching.length > 0 && (
+            <EpisodeShelf title={t('home.continueWatching')}>
+              {continueWatching.map(item => {
+                const ep = item.episodeId;
+                const watched = item.watchedEpisodes.length;
+                const count = ep.totalEpisodes > 0
+                  ? t('home.watchedCount', { n: watched, total: ep.totalEpisodes })
+                  : t('home.watchedCountUnknown', { n: watched });
+                return (
+                  <TransitionLink className="shelf-card shelf-resume" key={item._id} to={`/episode/${ep._id}`}>
+                    <img src={assetUrl(ep.coverImage)} alt="" loading="lazy" decoding="async" />
+                    <div className="shelf-copy">
+                      <strong>{getLocalizedTitle(ep)}</strong>
+                      <span>{count}</span>
+                      {ep.totalEpisodes > 0 && (
+                        <progress value={watched} max={ep.totalEpisodes} aria-label={count} />
+                      )}
+                      <span className="shelf-play">
+                        <FontAwesomeIcon icon={faPlay} aria-hidden="true" />
+                        {item.lastWatchedEpisodeNumber
+                          ? t('home.continueFromEp', { n: item.lastWatchedEpisodeNumber })
+                          : t('home.continueWatching')}
+                      </span>
+                    </div>
+                  </TransitionLink>
+                );
+              })}
+            </EpisodeShelf>
+          )}
+          <EpisodeShelf title={t('home.guessYouLike')}>
+            {recLoading ? (
+              <div className="shelf-placeholder" aria-hidden="true" />
+            ) : recommendations.length > 0 ? recommendations.map(rec => (
+              <TransitionLink className="shelf-card" key={rec._id} to={`/episode/${rec._id}`}>
+                <img src={assetUrl(rec.coverImage)} alt="" loading="lazy" decoding="async" />
+                <div className="shelf-copy">
+                  <strong>{getLocalizedTitle(rec)}</strong>
+                  {rec.averageRating > 0 && (
+                    <span className="shelf-rating">
+                      <FontAwesomeIcon icon={faStar} aria-hidden="true" /> {rec.averageRating.toFixed(1)}
+                    </span>
+                  )}
+                  {rec.reason && (
+                    <span className="shelf-reason">
+                      {rec.reason === 'becauseYouFollow'
+                        ? t('home.becauseYouFollow', { name: rec.reasonName })
+                        : rec.reason === 'popularInCategory'
+                          ? t('home.popularInCategory')
+                          : t('home.similarUsersLiked')}
+                    </span>
+                  )}
+                </div>
+              </TransitionLink>
+            )) : <div className="shelf-empty">{t('home.noRecommendations')}</div>}
+          </EpisodeShelf>
+        </div>
+      )}
+
       <section className="catalog-tools" ref={categoriesRef} tabIndex={-1} aria-label={t('home.discover')}>
         <EpisodeFilters
           filters={filters}
@@ -299,287 +407,6 @@ const Home = () => {
         />
         <TagCloud selectedTag={filters.tag} onTagClick={handleTagClick} />
       </section>
-
-      {user && continueWatching.length > 0 && (
-        <div style={{ marginBottom: '24px' }}>
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: '12px',
-          }}>
-            <h2 style={{
-              fontSize: '18px',
-              fontWeight: 600,
-              margin: 0,
-              color: 'var(--foreground)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}>
-              <FontAwesomeIcon icon={faPlay} style={{ fontSize: 18 }} aria-hidden="true" /> {t('home.continueWatching')}
-            </h2>
-          </div>
-          <div style={{
-            display: 'flex',
-            gap: '12px',
-            overflowX: 'auto',
-            paddingBottom: '8px',
-            scrollBehavior: 'smooth',
-            WebkitOverflowScrolling: 'touch',
-            scrollbarWidth: 'thin',
-            scrollSnapType: 'x mandatory',
-          }}>
-            {continueWatching.map(item => {
-              const ep = item.episodeId;
-              if (!ep) return null;
-              return (
-                <TransitionLink
-                  key={item._id}
-                  to={`/episode/${ep._id}`}
-                  style={{
-                    minWidth: '200px',
-                    maxWidth: '200px',
-                    textDecoration: 'none',
-                    color: 'inherit',
-                    flexShrink: 0,
-                    borderRadius: '12px',
-                    overflow: 'hidden',
-                    background: 'var(--card)',
-                    border: '1px solid var(--border)',
-                    transition: 'transform 0.2s, box-shadow 0.2s',
-                    scrollSnapAlign: 'start',
-                  }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.transform = 'translateY(-2px)';
-                    e.currentTarget.style.boxShadow = '0 4px 12px var(--shadow-color)';
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.transform = 'translateY(0)';
-                    e.currentTarget.style.boxShadow = 'none';
-                  }}
-                >
-                  <div style={{ position: 'relative', overflow: 'hidden' }}>
-                    <img
-                      src={assetUrl(ep.coverImage)}
-                      alt={ep.title}
-                      loading="lazy"
-                      decoding="async"
-                      className="img-fade"
-                      onLoad={(e) => e.currentTarget.classList.add('is-loaded')}
-                      style={{
-                        width: '100%',
-                        height: '110px',
-                        objectFit: 'cover',
-                        display: 'block',
-                      }}
-                    />
-                    <div style={{
-                      position: 'absolute',
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      height: '4px',
-                      background: 'var(--hover-bg)',
-                    }}>
-                      <div style={{
-                        height: '100%',
-                        width: `${ep.totalEpisodes > 0 ? (item.watchedEpisodes.length / ep.totalEpisodes) * 100 : 0}%`,
-                        background: 'var(--primary)',
-                        borderRadius: '0 2px 2px 0',
-                        transition: 'width 0.3s',
-                      }} />
-                    </div>
-                    <span style={{fontSize: '12px', color: 'var(--text-secondary)', whiteSpace: 'nowrap'}}>
-                      {ep.totalEpisodes === null
-                        ? t('home.watchedCountUnknown', { n: item.watchedEpisodes.length })
-                        : t('home.watchedCount', { n: item.watchedEpisodes.length, total: ep.totalEpisodes })}
-                    </span>
-                  </div>
-                  <div style={{ padding: '8px 10px' }}>
-                    <div style={{
-                      fontSize: '13px',
-                      fontWeight: 500,
-                      color: 'var(--foreground)',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}>
-                      {getLocalizedTitle(ep)}
-                    </div>
-                    <div style={{
-                      fontSize: '11px',
-                      color: 'var(--primary)',
-                      marginTop: '4px',
-                      fontWeight: 500,
-                    }}>
-                      {item.lastWatchedEpisodeNumber
-                        ? t('home.continueFromEp', { n: item.lastWatchedEpisodeNumber })
-                        : t('home.watchedCount', { n: item.watchedEpisodes.length, total: ep.totalEpisodes })
-                      }
-                    </div>
-                  </div>
-                </TransitionLink>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {user && (
-        <div style={{ marginBottom: '24px' }}>
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: '12px',
-          }}>
-            <h2 style={{
-              fontSize: '18px',
-              fontWeight: 600,
-              margin: 0,
-              color: 'var(--foreground)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}>
-              <FontAwesomeIcon icon={faWandMagicSparkles} style={{ fontSize: 18 }} aria-hidden="true" /> {t('home.guessYouLike')}
-            </h2>
-          </div>
-          {recLoading ? (
-            <div style={{
-              display: 'flex',
-              gap: '12px',
-              overflow: 'hidden',
-            }}>
-              {Array.from({ length: 4 }, (_, i) => (
-                <div key={i} style={{
-                  minWidth: '160px',
-                  height: '200px',
-                  borderRadius: '8px',
-                  background: 'var(--hover-bg)',
-                  animation: 'pulse 1.5s ease-in-out infinite',
-                }} />
-              ))}
-            </div>
-          ) : recommendations.length > 0 ? (
-            <div style={{
-              display: 'flex',
-              gap: '12px',
-              overflowX: 'auto',
-              paddingBottom: '8px',
-              scrollBehavior: 'smooth',
-              WebkitOverflowScrolling: 'touch',
-              scrollbarWidth: 'thin',
-            }}>
-              {recommendations.map(rec => (
-                <TransitionLink
-                  key={rec._id}
-                  to={`/episode/${rec._id}`}
-                  style={{
-                    minWidth: '160px',
-                    maxWidth: '160px',
-                    textDecoration: 'none',
-                    color: 'inherit',
-                    flexShrink: 0,
-                    borderRadius: '8px',
-                    overflow: 'hidden',
-                    background: 'var(--card)',
-                    border: '1px solid var(--border)',
-                    transition: 'transform 0.2s, box-shadow 0.2s',
-                    scrollSnapAlign: 'start',
-                  }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.transform = 'translateY(-2px)';
-                    e.currentTarget.style.boxShadow = '0 4px 12px var(--shadow-color)';
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.transform = 'translateY(0)';
-                    e.currentTarget.style.boxShadow = 'none';
-                  }}
-                >
-                  <div style={{ position: 'relative', overflow: 'hidden' }}>
-                    <img
-                      src={assetUrl(rec.coverImage)}
-                      alt={rec.title}
-                      loading="lazy"
-                      decoding="async"
-                      className="img-fade"
-                      onLoad={(e) => e.currentTarget.classList.add('is-loaded')}
-                      style={{
-                        width: '100%',
-                        height: '120px',
-                        objectFit: 'cover',
-                        display: 'block',
-                      }}
-                    />
-                    {rec.averageRating > 0 && (
-                      <span style={{
-                        position: 'absolute',
-                        top: '6px',
-                        right: '6px',
-                        padding: '2px 6px',
-                        borderRadius: '4px',
-                        background: 'rgba(0,0,0,0.6)',
-                        color: '#f59e0b',
-                        fontSize: '11px',
-                        fontWeight: 600,
-                      }}>
-                        <FontAwesomeIcon icon={faStar} style={{ fontSize: 11, color: '#f59e0b' }} aria-hidden="true" /> {rec.averageRating.toFixed(1)}
-                      </span>
-                    )}
-                  </div>
-                  <div style={{ padding: '8px' }}>
-                    <div style={{
-                      fontSize: '13px',
-                      fontWeight: 500,
-                      color: 'var(--foreground)',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}>
-                      {getLocalizedTitle(rec)}
-                    </div>
-                    {rec.reason && (
-                      <span style={{
-                        display: 'inline-block',
-                        marginTop: '4px',
-                        padding: '1px 8px',
-                        borderRadius: '10px',
-                        background: 'var(--primary-bg)',
-                        color: 'var(--primary)',
-                        fontSize: '10px',
-                        fontWeight: 500,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        maxWidth: '100%',
-                      }}>
-                        {rec.reason === 'becauseYouFollow'
-                          ? t('home.becauseYouFollow', { name: rec.reasonName })
-                          : rec.reason === 'popularInCategory'
-                            ? t('home.popularInCategory')
-                            : t('home.similarUsersLiked')}
-                      </span>
-                    )}
-                  </div>
-                </TransitionLink>
-              ))}
-            </div>
-          ) : (
-            <div style={{
-              textAlign: 'center',
-              padding: '24px',
-              color: 'var(--text-secondary)',
-              fontSize: '14px',
-              background: 'var(--hover-bg)',
-              borderRadius: '8px',
-            }}>
-              {t('home.noRecommendations')}
-            </div>
-          )}
-        </div>
-      )}
 
       <div className="catalog-toolbar">
         <EpisodeSort filters={filters} t={t} onSortClick={handleSortClick} sortOrder={sortOrder} />
