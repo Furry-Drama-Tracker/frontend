@@ -538,34 +538,11 @@ const EpisodeDetail = ({ user }) => {
               return (
                 <p>
                   <strong>{t('episode.contactQQGroup')}</strong>
-                  <span style={{display: 'inline-flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', justifyContent: 'flex-end'}}>
-                    {groupNumber ? (
-                      <span style={{
-                        color: 'var(--foreground)', fontWeight: 600,
-                        letterSpacing: '0.5px', fontSize: '14px',
-                        padding: '2px 10px', borderRadius: '6px',
-                        background: 'var(--glass-bg)', border: '1px solid var(--glass-border)'
-                      }}>{groupNumber}</span>
-                    ) : (
-                      <span style={{color: 'var(--text-tertiary)', fontSize: '13px'}}>{t('episode.qqGroupNumber')}</span>
-                    )}
-                    <a
-                      href={episode.qqGroupLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        display: 'inline-flex', alignItems: 'center', gap: '4px',
-                        padding: '4px 14px', borderRadius: '8px', fontSize: '13px', fontWeight: 500,
-                        background: 'var(--primary)', color: 'var(--btn-text)',
-                        border: '1px solid var(--primary)', textDecoration: 'none',
-                        transition: 'transform 0.2s, box-shadow 0.2s, filter 0.2s',
-                        whiteSpace: 'nowrap'
-                      }}
-                      onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 4px 12px var(--shadow-modal)'; e.currentTarget.style.filter = 'brightness(1.05)'; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.filter = 'brightness(1)'; }}
-                    >
+                  <span className="episode-meta-values episode-group">
+                    <span>{groupNumber || t('episode.qqGroupNumber')}</span>
+                    <a href={episode.qqGroupLink} target="_blank" rel="noopener noreferrer">
                       {t('episode.jumpToGroup')}
-                      <span aria-hidden="true" style={{display: 'inline-block', transition: 'transform 0.2s'}}><FontAwesomeIcon icon={faArrowUpRightFromSquare} /></span>
+                      <FontAwesomeIcon icon={faArrowUpRightFromSquare} aria-hidden="true" />
                     </a>
                   </span>
                 </p>
