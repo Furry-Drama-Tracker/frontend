@@ -165,6 +165,8 @@ export default {
     welcomeTitle: '欢迎来到追剧平台',
     welcomeSubtitle: '发现精彩剧集，追番不迷路',
     discover: '发现兽剧',
+    guestBrowse: '免登录浏览',
+    registerToTrack: '注册后可追番、收藏',
     browseShows: '浏览剧集',
     pauseSlides: '暂停轮播',
     playSlides: '播放轮播',

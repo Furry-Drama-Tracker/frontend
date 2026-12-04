@@ -276,6 +276,7 @@ const Home = () => {
   return (
     <div className="catalog-home">
       <BannerCarousel
+        guest={!user}
         bannerImages={banners}
         welcomeTitle={welcomeTitle}
         welcomeSubtitle={welcomeSubtitle}

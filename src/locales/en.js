@@ -165,6 +165,8 @@ export default {
     welcomeTitle: 'Welcome to Drama tracker',
     welcomeSubtitle: 'Discover great dramas, never miss an update',
     discover: 'Discover',
+    guestBrowse: 'Browse as guest',
+    registerToTrack: 'Sign up to follow and save shows',
     browseShows: 'Browse shows',
     pauseSlides: 'Pause slideshow',
     playSlides: 'Play slideshow',

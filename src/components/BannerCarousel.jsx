@@ -53,7 +53,7 @@ const DigitRoll = ({ value, reduced, delay = 0, duration = 720 }) => {
 
 const slideDuration = 7500;
 
-const BannerCarousel = React.memo(({ bannerImages, welcomeTitle, welcomeSubtitle, siteStats, t, getLocalizedTitle, getLocalizedSubtitle, onBrowseClick }) => {
+const BannerCarousel = React.memo(({ guest, bannerImages, welcomeTitle, welcomeSubtitle, siteStats, t, getLocalizedTitle, getLocalizedSubtitle, onBrowseClick }) => {
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [playing, setPlaying] = useState(!reduced);
   const [hovered, setHovered] = useState(false);
@@ -166,10 +166,13 @@ const BannerCarousel = React.memo(({ bannerImages, welcomeTitle, welcomeSubtitle
         onTouchCancel={() => { touch.current = null; }}
       >
         <div className="bc-welcome" aria-hidden={current !== 0} inert={current !== 0}>
-          <h1 className="bc-welcome-title">
-            {greeting ? <><span className="bc-greeting">{greeting[1]}</span>{greeting[2]}</> : welcomeTitle}
-          </h1>
-          <p className="bc-welcome-sub">{welcomeSubtitle}</p>
+          <div>
+            <h1 className="bc-welcome-title">
+              {greeting ? <><span className="bc-greeting">{greeting[1]}</span>{greeting[2]}</> : welcomeTitle}
+            </h1>
+            <p className="bc-welcome-sub">{welcomeSubtitle}</p>
+            {guest && <Link className="bc-register" to="/register">{t('home.registerToTrack')} <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" /></Link>}
+          </div>
           {siteStats && (
             <dl className="bc-stats">
               {['users', 'episodes', 'online'].map((key, idx) => (
@@ -210,7 +213,7 @@ const BannerCarousel = React.memo(({ bannerImages, welcomeTitle, welcomeSubtitle
 
       <div className="bc-controls">
         <button type="button" className="bc-browse" onClick={() => onBrowseClick(reduced)}>
-          {t('home.browseShows')} <FontAwesomeIcon icon={faArrowDown} aria-hidden="true" />
+          {t(guest && current === 0 ? 'home.guestBrowse' : 'home.browseShows')} <FontAwesomeIcon icon={faArrowDown} aria-hidden="true" />
         </button>
         {count > 1 && (
           <div className="bc-transport">
