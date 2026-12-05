@@ -202,7 +202,8 @@ a.bc-slide, a.bc-slide:hover { color: white; text-decoration: none; }
   flex-direction: column;
   justify-content: center;
   min-height: 82px;
-  padding: 12px 34% 12px 198px;
+  /* Reserve room for the controls inside the shared carousel gutters. */
+  padding: 12px calc(32% + var(--hero-pad) + 12px) 12px var(--hero-pad);
 }
 .bc-info-title {
   margin: 0;
@@ -231,7 +232,6 @@ a.bc-slide, a.bc-slide:hover { color: white; text-decoration: none; }
   gap: 12px;
   pointer-events: none;
 }
-.bc-wrap:has(.bc-slide--active) .bc-controls { inset-inline: 20px; }
 .bc-controls > * { pointer-events: auto; }
 .bc-transport { max-width: 32%; }
 .bc-slide:focus-visible { outline-offset: -4px !important; }
@@ -412,9 +412,6 @@ a.bc-slide, a.bc-slide:hover { color: white; text-decoration: none; }
   .bc-welcome { max-width: 100%; padding: 22px var(--hero-pad) 72px; }
   .bc-slide { align-self: center; padding-bottom: 60px; }
   .bc-info { padding: 8px var(--hero-pad); min-height: auto; }
-  .bc-wrap:has(.bc-slide--active) .bc-controls, .bc-wrap .bc-controls {
-    inset: auto var(--hero-pad) 12px;
-  }
   .bc-welcome-title { font-size: clamp(23px, 6vw, 32px); }
   .bc-greeting { font-size: 14px; }
   .bc-welcome-sub { margin-top: 6px; }
@@ -423,7 +420,7 @@ a.bc-slide, a.bc-slide:hover { color: white; text-decoration: none; }
   .bc-stat dt { font-size: 12px; }
   .bc-info-title { font-size: 17px; }
   .bc-info-sub { margin: 0; }
-  .bc-controls { margin-top: 16px; gap: 8px; }
+  .bc-controls { bottom: 12px; margin-top: 16px; gap: 8px; }
   .bc-transport { max-width: none; border: 0; background: transparent; padding: 0; }
   .bc-transport button { width: 33px; }
   .bc-track .bc-dot { width: 18px; }
