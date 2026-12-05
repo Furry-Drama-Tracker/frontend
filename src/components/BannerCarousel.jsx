@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { assetUrl } from '../utils/apiBase';
 import useMediaQuery from '../hooks/useMediaQuery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronLeft, faChevronRight, faArrowDown, faArrowUpRightFromSquare, faPause, faPlay } from '@fortawesome/free-solid-svg-icons';
+import { faChevronLeft, faChevronRight, faArrowUpRightFromSquare, faPause, faPlay } from '@fortawesome/free-solid-svg-icons';
 import axios from 'axios';
 
 /** 机械计数式数字滚动：每一位是一列 0-9 竖条，滚到目标刻度，位与位错峰 */
@@ -53,7 +53,7 @@ const DigitRoll = ({ value, reduced, delay = 0, duration = 720 }) => {
 
 const slideDuration = 7500;
 
-const BannerCarousel = React.memo(({ guest, bannerImages, welcomeTitle, welcomeSubtitle, siteStats, t, getLocalizedTitle, getLocalizedSubtitle, onBrowseClick }) => {
+const BannerCarousel = React.memo(({ guest, bannerImages, welcomeTitle, welcomeSubtitle, siteStats, t, getLocalizedTitle, getLocalizedSubtitle }) => {
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [playing, setPlaying] = useState(!reduced);
   const [hovered, setHovered] = useState(false);
@@ -212,9 +212,6 @@ const BannerCarousel = React.memo(({ guest, bannerImages, welcomeTitle, welcomeS
       </div>
 
       <div className="bc-controls">
-        <button type="button" className="bc-browse" onClick={() => onBrowseClick(reduced)}>
-          {t(guest && current === 0 ? 'home.guestBrowse' : 'home.browseShows')} <FontAwesomeIcon icon={faArrowDown} aria-hidden="true" />
-        </button>
         {count > 1 && (
           <div className="bc-transport">
             <button type="button" className="bc-play" aria-label={t(playing ? 'home.pauseSlides' : 'home.playSlides')}

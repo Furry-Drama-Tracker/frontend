@@ -4726,3 +4726,33 @@ body {
 @media (prefers-reduced-motion: reduce) {
   #main-content .page-enter { animation: none; }
 }
+
+/* Keep controls opaque while ordinary and frosted cards match classic. */
+html[data-custom-bg] body { --opaque-card: var(--card); }
+html[data-custom-bg] #main-content {
+  --card: rgba(15, 22, 41, .72);
+  --glass-bg: rgba(12, 18, 36, .62);
+  --glass-border: rgba(255, 255, 255, .09);
+  --glass-backdrop: blur(18px) saturate(160%);
+}
+html[data-custom-bg][data-theme="light"] #main-content {
+  --card: rgba(255, 255, 255, .78);
+  --glass-bg: rgba(255, 255, 255, .68);
+  --glass-border: rgba(255, 255, 255, .5);
+}
+html[data-custom-bg] #main-content :is(button, .btn, input, select, textarea,
+  .shelf-play, .modal-content, [role="dialog"], [role="menu"], [role="listbox"]) {
+  --card: var(--opaque-card);
+}
+html[data-custom-bg] #main-content :is(.episode-card, .shelf-card, .shelf-empty,
+  .catalog-tools, .episode-detail, .user-profile, .auth-form, .timeline-event) {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+}
+@media (hover: hover) {
+  html[data-custom-bg] #main-content :is(.episode-card, .shelf-card, .timeline-event):hover {
+    border-color: var(--primary-border);
+  }
+}
