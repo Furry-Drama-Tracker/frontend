@@ -227,7 +227,7 @@ a.bc-slide, a.bc-slide:hover { color: white; text-decoration: none; }
 .bc-controls {
   position: absolute;
   inset: auto var(--hero-pad) 18px;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   pointer-events: none;
 }
@@ -251,19 +251,6 @@ a.bc-slide, a.bc-slide:hover { color: white; text-decoration: none; }
 }
 .bc-controls button:active { transform: scale(.94); }
 .bc-wrap :focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
-.bc-controls .bc-browse {
-  gap: 16px;
-  padding: 0 22px;
-  min-height: 44px;
-  background: var(--sun);
-  color: #172842;
-  border-radius: 24px;
-  font-size: 15px;
-  font-weight: 700;
-}
-.bc-browse:hover { background: #ffdaa7; }
-.bc-browse svg { transition: transform .25s var(--glide); }
-.bc-browse:hover svg { transform: translateY(3px); }
 .bc-transport {
   min-width: 0;
   padding: 2px;
@@ -437,7 +424,6 @@ a.bc-slide, a.bc-slide:hover { color: white; text-decoration: none; }
   .bc-info-title { font-size: 17px; }
   .bc-info-sub { margin: 0; }
   .bc-controls { margin-top: 16px; gap: 8px; }
-  .bc-controls .bc-browse { font-size: 13px; padding-inline: 14px; gap: 8px; min-height: 40px; }
   .bc-transport { max-width: none; border: 0; background: transparent; padding: 0; }
   .bc-transport button { width: 33px; }
   .bc-track .bc-dot { width: 18px; }
@@ -468,8 +454,6 @@ a.bc-slide, a.bc-slide:hover { color: white; text-decoration: none; }
 }
 @media (max-width: 375px) {
   .bc-wrap { --hero-pad: 12px; }
-  .bc-controls .bc-browse { padding-inline: 10px; }
-  .bc-controls .bc-browse svg { display: none; }
   .bc-transport button { width: 29px; }
 }
 @media (prefers-reduced-motion: reduce) {

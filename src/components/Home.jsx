@@ -98,7 +98,6 @@ const Home = () => {
   }), [searchParams]);
   const sortOrder = searchParams.get('order') || 'desc';
 
-  const categoriesRef = useRef(null);
 
   const searchQuery = searchParams.get('search') || '';
 
@@ -332,10 +331,6 @@ const Home = () => {
         t={t}
         getLocalizedTitle={getLocalizedTitle}
         getLocalizedSubtitle={getLocalizedSubtitle}
-        onBrowseClick={(reduced) => {
-          categoriesRef.current?.focus({ preventScroll: true });
-          categoriesRef.current?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' });
-        }}
       />
       {user && (
         <div className="personal-shelves" aria-busy={cwLoading || recLoading}>
@@ -397,7 +392,7 @@ const Home = () => {
         </div>
       )}
 
-      <section className="catalog-tools" ref={categoriesRef} tabIndex={-1} aria-label={t('home.discover')}>
+      <section className="catalog-tools" aria-label={t('home.discover')}>
         <EpisodeFilters
           filters={filters}
           onFilterChange={handleFilterChange}

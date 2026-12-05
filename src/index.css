@@ -4726,3 +4726,18 @@ body {
 @media (prefers-reduced-motion: reduce) {
   #main-content .page-enter { animation: none; }
 }
+
+/* Match the classic card surface only while a background image is visible. */
+html[data-custom-bg] #main-content {
+  --glass-bg: rgba(12, 18, 36, .62);
+  --glass-backdrop: blur(18px) saturate(160%);
+}
+html[data-custom-bg][data-theme="light"] #main-content {
+  --glass-bg: rgba(255, 255, 255, .68);
+}
+html[data-custom-bg] #main-content :is(.episode-card, .shelf-card, .shelf-empty,
+  .catalog-tools, .episode-detail, .user-profile, .auth-form, .timeline-event, .schedule-month-card) {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+}
