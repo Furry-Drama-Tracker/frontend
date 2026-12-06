@@ -3,9 +3,9 @@ const preference = 'homeLayout';
 export function versionFor(path) {
   if (path.startsWith('/admin')) return 'classic';
   try {
-    return localStorage.getItem(preference) === 'modern' ? 'modern' : 'classic';
+    return localStorage.getItem(preference) === 'classic' ? 'classic' : 'modern';
   } catch {
-    return 'classic';
+    return 'modern';
   }
 }
 
