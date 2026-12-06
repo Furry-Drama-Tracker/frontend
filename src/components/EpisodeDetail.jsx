@@ -137,11 +137,36 @@ const EpisodeDetail = ({ user }) => {
     }
   }, [episode]);
 
-  const handleWatch = async (singleEpisode) => {
-    setEpPreview(null);
+  const handleWatch = (singleEpisode) => {
+    axios.put(`/api/episodes/single/${singleEpisode._id}/view`).catch(() => {});
+    openPlayer(singleEpisode);
+  };
+
+  const watchExtra = (video) => {
+    let platform = t('episode.watch');
     try {
-      await axios.put(`/api/episodes/single/${singleEpisode._id}/view`);
-    } catch (error) {}
+      const host = new URL(video.url).hostname.replace(/^www\./, '');
+      if (host === 'bilibili.com' || host === 'b23.tv') platform = 'bilibili';
+      else if (host === 'youtube.com' || host === 'youtu.be') platform = 'YouTube';
+      else if (host.includes('.')) platform = host;
+    } catch { /* Imported URLs may lack a parsable hostname. */ }
+    openPlayer({
+      episodeLabel: t(`episode.${video.kind}`),
+      title: video.title,
+      platformLinks: { [platform]: video.url },
+    });
+  };
+
+  // Key each image by source so a failed request cannot hide the next cover.
+  const fallbackToPoster = (event) => {
+    const img = event.currentTarget;
+    const poster = episode.coverImage && assetUrl(episode.coverImage);
+    if (poster && img.getAttribute('src') !== poster) img.src = poster;
+    else img.style.visibility = 'hidden';
+  };
+
+  const openPlayer = (singleEpisode) => {
+    setEpPreview(null);
     // 不在此处标记已看：只有用户点击平台链接跳转出去观看后才标记（见 Modal 内链接 onClick）
     setIframeReady(false);
     setWatchModal(singleEpisode);
@@ -155,7 +180,7 @@ const EpisodeDetail = ({ user }) => {
   const closeWatchModal = useCallback(() => {
     setWatchModalOpen(false);
     if (iframeTimerRef.current) clearTimeout(iframeTimerRef.current);
-    setTimeout(() => {
+    iframeTimerRef.current = setTimeout(() => {
       setIframeReady(false);
       setWatchModal(null);
     }, 300);
@@ -344,12 +369,12 @@ const EpisodeDetail = ({ user }) => {
       )
     : [], [episode?.episodes, episodeSortOrder]);
   const EP_PREVIEW_WIDTH = 264;
-  const EP_PREVIEW_HEIGHT = 200;
   const EP_PREVIEW_GAP = 16;
   const EP_PREVIEW_MARGIN = 8;
   const isTouchDevice = () => typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
   const canShowEpPreview = () => typeof window !== 'undefined' && !isTouchDevice();
-  const positionEpPreview = (x, y, container) => {
+  const positionEpPreview = (x, y, container, se) => {
+    const EP_PREVIEW_HEIGHT = se.coverImage ? 260 : 200;
     const button = container?.querySelector?.('button.btn');
     const buttonRect = button ? button.getBoundingClientRect() : null;
     let left = x + EP_PREVIEW_GAP;
@@ -374,11 +399,11 @@ const EpisodeDetail = ({ user }) => {
   };
   const showEpPreview = (e, se) => {
     if (!canShowEpPreview()) return;
-    setEpPreview({ se, ...positionEpPreview(e.clientX, e.clientY, e.currentTarget) });
+    setEpPreview({ se, ...positionEpPreview(e.clientX, e.clientY, e.currentTarget, se) });
   };
-  const moveEpPreview = (e) => {
+  const moveEpPreview = (e, se) => {
     if (!canShowEpPreview()) return;
-    const position = positionEpPreview(e.clientX, e.clientY, e.currentTarget);
+    const position = positionEpPreview(e.clientX, e.clientY, e.currentTarget, se);
     setEpPreview(prev => (prev ? { ...prev, ...position } : prev));
   };
   const hideEpPreview = () => setEpPreview(null);
@@ -391,7 +416,7 @@ const EpisodeDetail = ({ user }) => {
       setEpPreview(null);
       return;
     }
-    setEpPreview({ se, ...positionEpPreview(e.clientX, e.clientY, e.currentTarget) });
+    setEpPreview({ se, ...positionEpPreview(e.clientX, e.clientY, e.currentTarget, se) });
   };
   useEffect(() => {
     if (!epPreview || typeof window === 'undefined') return;
@@ -688,11 +713,16 @@ const EpisodeDetail = ({ user }) => {
           return (
             <div key={singleEpisode._id} className="episode-item"
               onMouseEnter={(e) => showEpPreview(e, singleEpisode)}
-              onMouseMove={moveEpPreview}
+              onMouseMove={(e) => moveEpPreview(e, singleEpisode)}
               onMouseLeave={() => { if (!isTouchDevice()) hideEpPreview(); }}
               onClick={(e) => handleEpPreviewTap(e, singleEpisode)} data-watched={isWatched}>
               <span className="episode-number">{singleEpisode.episodeLabel || `${t('episode.epPrefix')}${singleEpisode.episodeNumber}${t('episode.epSuffix')}`}</span>
               <div className="episode-row">
+                {singleEpisode.coverImage && (
+                  <img className="single-thumb" key={singleEpisode.coverImage}
+                    src={assetUrl(singleEpisode.coverImage)} alt="" loading="lazy" decoding="async"
+                    onError={fallbackToPoster} />
+                )}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
                     <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--foreground)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{getLocalizedTitle(singleEpisode)}</span>
@@ -777,6 +807,29 @@ const EpisodeDetail = ({ user }) => {
         )}
       </div>
       </div>
+
+      {!!episode.extraVideos?.length && (
+        <section className="episode-extras" aria-labelledby="episode-extras-title">
+          <h3 id="episode-extras-title">{t('episode.extras')}</h3>
+          <div className="extras-track">
+            {episode.extraVideos.map((video, index) => (
+              <button key={index} type="button" className="extra-video" onClick={() => watchExtra(video)}>
+                <span className="extra-media">
+                  {(video.coverImage || episode.coverImage) && (
+                    <img key={video.coverImage || episode.coverImage} alt="" loading="lazy" decoding="async"
+                      src={assetUrl(video.coverImage || episode.coverImage)} onError={fallbackToPoster} />
+                  )}
+                  <span className="extra-play"><FontAwesomeIcon icon={faPlay} aria-hidden="true" /></span>
+                </span>
+                <span className="extra-caption">
+                  <span>{t(`episode.${video.kind}`)}</span>
+                  <strong>{video.title}</strong>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {recommendations.length > 0 && (
         <div style={{marginTop: '32px'}}>
@@ -896,7 +949,7 @@ const EpisodeDetail = ({ user }) => {
                               rel="noopener noreferrer"
                               onClick={(e) => {
                                 if (!isAbsoluteUrl) e.preventDefault();
-                                recordWatchProgress(watchModal.episodeNumber);
+                                if (watchModal._id) recordWatchProgress(watchModal.episodeNumber);
                               }}
                             style={{
                               display: 'inline-flex', alignItems: 'center', gap: '8px',
@@ -945,12 +998,14 @@ const EpisodeDetail = ({ user }) => {
           style={{ top: epPreview.top, left: epPreview.left }}
           aria-hidden="true"
         >
-          {episode.coverImage ? (
+          {epPreview.se.coverImage || episode.coverImage ? (
             <img
+              key={`${epPreview.se._id}:${epPreview.se.coverImage || episode.coverImage}`}
               className="ep-preview-cover"
-              src={assetUrl(episode.coverImage)}
+              data-single={epPreview.se.coverImage ? true : undefined}
+              src={assetUrl(epPreview.se.coverImage || episode.coverImage)}
               alt=""
-              onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
+              onError={fallbackToPoster}
             />
           ) : (
             <div className="ep-preview-cover ep-preview-cover--fallback" aria-hidden="true" />
