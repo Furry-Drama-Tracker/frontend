@@ -1933,6 +1933,7 @@ export default {
   },
   // ===== 左下角外观面板 =====
   colorPicker: {
+    glassNavigation: '液态玻璃导航',
     tabColor: '主题色',
     tabAppearance: '外观',
     tabTheme: '主题',

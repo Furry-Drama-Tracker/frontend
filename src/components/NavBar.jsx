@@ -11,6 +11,9 @@ import usePushNotifications from '../hooks/usePushNotifications';
 import LanguageSwitcher from './LanguageSwitcher';
 import TranslatableText from './TranslatableText';
 import TransitionLink from './TransitionLink';
+import { useTheme } from '../contexts/ThemeContext';
+import LiquidNavIndicator from './LiquidNavIndicator';
+import '../styles/liquidNav.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBars, faBell, faChevronDown, faXmark } from '@fortawesome/free-solid-svg-icons';
 
@@ -42,6 +45,11 @@ const NavBar = ({ onFeedback }) => {
   const { settings: siteSettingsData, loading: siteSettingsLoading } = useSiteSettings();
   const navigate = useNavigate();
   const location = useLocation();
+  const { glassNavigation } = useTheme();
+  const closeTimer = useRef();
+  const closeAfterSelection = (event) => {
+    if (!glassNavigation || event.currentTarget.pathname === location.pathname) setShowMobileMenu(false);
+  };
   const isActive = (path) => location.pathname === path;
   const {
     notifications,
@@ -106,9 +114,14 @@ const NavBar = ({ onFeedback }) => {
 
   // 路由变化时关闭移动菜单（防止浏览器前进/后退时菜单残留）
   useEffect(() => {
-    setShowMobileMenu(false);
     setShowMobileMore(false);
-  }, [location.pathname]);
+    if (glassNavigation && navRef.current?.querySelector('.mobile-open') &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      closeTimer.current = setTimeout(() => setShowMobileMenu(false), 280);
+      return () => clearTimeout(closeTimer.current);
+    }
+    setShowMobileMenu(false);
+  }, [location.pathname, glassNavigation]);
 
   const handleInstallClick = async () => {
     if (!installPrompt) return;
@@ -260,10 +273,10 @@ const NavBar = ({ onFeedback }) => {
 
   // ===== 主导航渲染 =====
   return (
-    <header ref={navRef} className={scrolled ? 'site-header nav-scrolled' : 'site-header'}>
+    <header data-liquid={glassNavigation || undefined} ref={navRef} className={scrolled ? 'site-header nav-scrolled' : 'site-header'}>
       <nav>
         <div className="logo">
-          <a href="/" onClick={(e) => { e.preventDefault(); if (document.startViewTransition) { document.startViewTransition(() => navigate('/')); } else { navigate('/'); } }} style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <a href="/" onClick={(e) => { e.preventDefault(); if (!glassNavigation && document.startViewTransition) { document.startViewTransition(() => navigate('/')); } else { navigate('/'); } }} style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px' }}>
             {siteSettingsData?.navLogo && (
               <img src={assetUrl(siteSettingsData.navLogo)} alt="Logo" style={{ width: '32px', height: '32px', borderRadius: '6px', objectFit: 'cover' }} />
             )}
@@ -296,18 +309,20 @@ const NavBar = ({ onFeedback }) => {
             </button>
           )}
           <LanguageSwitcher style={{ fontSize: '12px' }} />
-          <button className="mobile-menu-btn" onClick={() => { setShowMobileMenu(!showMobileMenu); setShowMobileMore(false); }} aria-expanded={showMobileMenu} aria-controls="site-main-menu" aria-label={t('nav.menu')} style={{
+          <button className="mobile-menu-btn" onClick={() => { clearTimeout(closeTimer.current); setShowMobileMenu(!showMobileMenu); setShowMobileMore(false); }} aria-expanded={showMobileMenu} aria-controls="site-main-menu" aria-label={t('nav.menu')} style={{
             background: 'none', border: 'none', cursor: 'pointer',
             color: 'var(--foreground)', fontSize: '22px', padding: '6px'
           }}><FontAwesomeIcon icon={faBars} aria-hidden="true" /></button>
         </div>
         <ul id="site-main-menu" className={showMobileMenu ? 'mobile-open' : ''}>
-          <li><a href="/" onClick={(e) => { e.preventDefault(); setShowMobileMenu(false); if (document.startViewTransition) { document.startViewTransition(() => navigate('/')); } else { navigate('/'); } }} aria-current={isActive('/') ? 'page' : undefined}>{t('nav.home')}</a></li>
-          <li><TransitionLink to="/calendar" onClick={() => setShowMobileMenu(false)} aria-current={isActive('/calendar') ? 'page' : undefined}>{t('nav.calendar')}</TransitionLink></li>
-          <li><TransitionLink to="/timeline" onClick={() => setShowMobileMenu(false)} aria-current={isActive('/timeline') ? 'page' : undefined}>{t('nav.timeline')}</TransitionLink></li>
+          {glassNavigation && <LiquidNavIndicator pathname={location.pathname} mobileOpen={showMobileMenu}
+            moreActive={moreMenuItems.some(item => isActive(item.to))} />}
+          <li><a href="/" onClick={(e) => { e.preventDefault(); closeAfterSelection(e); if (!glassNavigation && document.startViewTransition) { document.startViewTransition(() => navigate('/')); } else { navigate('/'); } }} aria-current={isActive('/') ? 'page' : undefined}>{t('nav.home')}</a></li>
+          <li><TransitionLink to="/calendar" onClick={closeAfterSelection} aria-current={isActive('/calendar') ? 'page' : undefined}>{t('nav.calendar')}</TransitionLink></li>
+          <li><TransitionLink to="/timeline" onClick={closeAfterSelection} aria-current={isActive('/timeline') ? 'page' : undefined}>{t('nav.timeline')}</TransitionLink></li>
           {user ? (
             <>
-              <li><TransitionLink to="/profile" onClick={() => setShowMobileMenu(false)} aria-current={isActive('/profile') ? 'page' : undefined}>{t('nav.profile')}</TransitionLink></li>
+              <li><TransitionLink to="/profile" onClick={closeAfterSelection} aria-current={isActive('/profile') ? 'page' : undefined}>{t('nav.profile')}</TransitionLink></li>
               <li style={{position: 'relative'}}>
                 <button
                   onClick={() => setShowNotifPanel(!showNotifPanel)}
@@ -407,8 +422,8 @@ const NavBar = ({ onFeedback }) => {
             </>
           ) : (
             <>
-              <li><Link to="/login" onClick={() => setShowMobileMenu(false)}>{t('nav.login')}</Link></li>
-              <li><Link to="/register" onClick={() => setShowMobileMenu(false)}>{t('nav.register')}</Link></li>
+              <li><Link to="/login" onClick={closeAfterSelection} aria-current={glassNavigation && isActive('/login') ? 'page' : undefined}>{t('nav.login')}</Link></li>
+              <li><Link to="/register" onClick={closeAfterSelection} aria-current={glassNavigation && isActive('/register') ? 'page' : undefined}>{t('nav.register')}</Link></li>
               <li className="desktop-only-theme">
                 <LanguageSwitcher style={{ fontSize: '13px' }} />
               </li>

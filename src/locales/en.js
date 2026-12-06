@@ -1933,6 +1933,7 @@ export default {
   },
   // ===== Bottom-left appearance panel =====
   colorPicker: {
+    glassNavigation: 'Liquid Glass navigation',
     tabColor: 'Color',
     tabAppearance: 'Look',
     tabTheme: 'Themes',

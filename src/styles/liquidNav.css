@@ -1,0 +1,167 @@
+.glass-nav-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  min-height: 38px;
+  cursor: pointer;
+}
+.glass-nav-toggle span {
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  width: 36px;
+  border-radius: 20px;
+  background: var(--text-secondary);
+}
+.glass-nav-toggle span::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+  transition: transform .18s;
+}
+.glass-nav-toggle[aria-checked=true] span { background: var(--primary); }
+.glass-nav-toggle[aria-checked=true] span::after { transform: translateX(14px); }
+
+.site-header[data-liquid] {
+  --pane: rgba(255, 255, 255, .34);
+  --lens: rgba(255, 255, 255, .28);
+  --rim: rgba(255, 255, 255, .95);
+  --shade: rgba(35, 56, 98, .16);
+  --reflections: linear-gradient(155deg, #ffffff38, transparent 38%, transparent 72%, #aff2ff20);
+  --optics: blur(6px) saturate(1.65) contrast(.54) brightness(1.52);
+  --magnify: blur(1px) saturate(1.32);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+[data-theme=dark] .site-header[data-liquid] {
+  --pane: rgba(14, 22, 37, .32);
+  --lens: rgba(219, 232, 255, .09);
+  --rim: rgba(241, 250, 255, .55);
+  --shade: rgba(0, 4, 17, .48);
+  --reflections: linear-gradient(155deg, #ffffff18, transparent 38%, transparent 72%, #aff2ff12);
+  --optics: blur(6px) saturate(1.65) brightness(.42);
+}
+/* The optical layers are siblings of the labels, so only the backdrop bends. */
+.site-header[data-liquid]::before,
+.site-header[data-liquid] .liquid-indicator::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: 999px;
+  background: var(--popover);
+  box-shadow: inset 1px 1px 1px var(--rim), inset -1px -1px 1px #bbddff70,
+    inset 0 -3px 6px -3px var(--shade), 0 0 0 1px var(--shade), 0 6px 20px -6px var(--shade);
+}
+.site-header[data-liquid]::before {
+  z-index: -1;
+  inset: calc(5px + env(safe-area-inset-top, 0px)) 6px 4px;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+@media (min-width: 769px) {
+  .site-header[data-liquid] #site-main-menu { position: relative; }
+}
+.site-header[data-liquid] #site-main-menu > .liquid-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  transition: opacity .15s;
+}
+.site-header[data-liquid] .liquid-indicator::before {
+  inset: 0;
+  background: var(--primary-bg);
+  box-shadow: inset 1px 1px 1px var(--rim), inset -1px -1px 1px var(--rim),
+    inset 3px 0 4px -2px #9beaff80, inset -3px 0 4px -2px #edb8ff78,
+    inset 0 -4px 7px -4px var(--shade), 0 0 0 1px var(--shade), 0 3px 9px -2px var(--shade);
+  transition: transform .18s, box-shadow .18s;
+}
+.site-header[data-liquid] #site-main-menu > li > a {
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--foreground);
+  background: transparent;
+  box-shadow: none;
+  transition: background-color .18s;
+}
+.site-header[data-liquid] #site-main-menu > li > a[aria-current] {
+  color: color-mix(in srgb, var(--foreground) 76%, var(--link-color));
+}
+.site-header[data-liquid] #site-main-menu > li > a:active { background: var(--hover-bg-strong); }
+.site-header[data-liquid]:has(#site-main-menu > li > a:active) .liquid-indicator::before {
+  transform: scale(.94);
+}
+@media (hover: hover) {
+  .site-header[data-liquid] #site-main-menu > li > a:hover { background: var(--hover-bg); }
+}
+@media (max-width: 768px) {
+  .site-header[data-liquid]::before { inset-inline: 2px; border-radius: 20px; }
+  .site-header[data-liquid] #site-main-menu {
+    inset-inline: 6px;
+    padding: 12px;
+    border-radius: 24px;
+    border: 1px solid var(--rim);
+  }
+  .site-header[data-liquid] .mobile-more-toggle { position: relative; }
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .site-header[data-liquid]::before {
+    background: var(--reflections), var(--pane);
+    -webkit-backdrop-filter: var(--optics);
+    backdrop-filter: var(--optics);
+  }
+  .site-header[data-liquid] .liquid-indicator::before {
+    background: var(--reflections), var(--lens);
+    -webkit-backdrop-filter: var(--magnify);
+    backdrop-filter: var(--magnify);
+  }
+  @media (max-width: 768px) {
+    .site-header[data-liquid] #site-main-menu {
+      background: var(--reflections), var(--pane);
+      -webkit-backdrop-filter: var(--optics);
+      backdrop-filter: var(--optics);
+    }
+  }
+}
+/* Give text a stable backing even when WebKit skips backdrop compositing. */
+@supports (-webkit-appearance: -apple-pay-button) {
+  .site-header[data-liquid] {
+    --pane: rgba(244, 248, 255, .76);
+    --optics: blur(8px) saturate(1.55);
+  }
+  [data-theme=dark] .site-header[data-liquid] {
+    --pane: rgba(15, 22, 36, .76);
+    --optics: blur(8px) saturate(1.55);
+  }
+}
+/* WebKit parses URL filters but may discard the whole backdrop chain. */
+@supports (backdrop-filter: url(#nav-rim)) and (not (-webkit-appearance: -apple-pay-button)) and (not (-moz-appearance: none)) {
+  .site-header[data-liquid]::before { backdrop-filter: url(#nav-rim) var(--optics); }
+  .site-header[data-liquid] .liquid-indicator::before { backdrop-filter: url(#nav-lens) var(--magnify); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header[data-liquid] .liquid-indicator,
+  .site-header[data-liquid] .liquid-indicator::before,
+  .glass-nav-toggle span::after { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .site-header[data-liquid]::before,
+  .site-header[data-liquid] #site-main-menu.mobile-open,
+  .site-header[data-liquid] .liquid-indicator::before {
+    background: var(--popover);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    outline: 1px solid var(--text-secondary);
+  }
+}
