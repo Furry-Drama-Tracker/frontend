@@ -310,9 +310,9 @@ const ImageUploader = ({ value, onChange, label, aspectRatio, outputWidth, outpu
           <div style={{ padding: '8px 12px', marginTop: '8px', borderRadius: '6px', background: 'var(--destructive-bg)', color: 'var(--destructive-text)', border: '1px solid var(--destructive-border)', fontSize: '13px' }}>{cropError}</div>
         )}
         <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
-          <button className="btn" onClick={handleCropConfirm} disabled={cropLoading}>{cropLoading ? t('common.processing') : <><FontAwesomeIcon icon={faCheck} aria-hidden="true" /> {t('imageUploader.confirmCrop')}</>}</button>
-          <button className="btn btn-secondary" onClick={handleUseOriginal}>{t('imageUploader.useOriginal')}</button>
-          <button className="btn btn-secondary" onClick={handleCancelCrop}>{t('common.cancel')}</button>
+          <button type="button" className="btn" onClick={handleCropConfirm} disabled={cropLoading}>{cropLoading ? t('common.processing') : <><FontAwesomeIcon icon={faCheck} aria-hidden="true" /> {t('imageUploader.confirmCrop')}</>}</button>
+          <button type="button" className="btn btn-secondary" onClick={handleUseOriginal}>{t('imageUploader.useOriginal')}</button>
+          <button type="button" className="btn btn-secondary" onClick={handleCancelCrop}>{t('common.cancel')}</button>
         </div>
       </div>
     );

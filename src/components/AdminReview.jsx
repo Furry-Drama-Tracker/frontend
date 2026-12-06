@@ -110,13 +110,19 @@ const AdminReview = () => {
   // handleApprove 携带 expectedUpdatedAt（管理员所看内容的 updatedAt 毫秒值）：
   // 后端据此做审批内容绑定校验——送审内容在查看后被创作者改写 → 409 REV0007，
   // 强制重新查看（见 backend ADR-022）。409 后刷新表格让管理员看到新内容。
+  const hasVideoReview = (episode) => Boolean(episode.pendingChanges?.extraVideos || episode.extraVideos?.length);
   const handleApprove = async (episode) => {
+    if (hasVideoReview(episode) && detailEpisode !== episode) {
+      setDetailEpisode(episode);
+      return;
+    }
+    setDetailEpisode(null);
     setError('');
     try {
       await customMutation({
         url: `/api/review/approve/${episode._id}`,
         method: 'put',
-        values: { note: reviewNote, expectedUpdatedAt: toEpochMs(episode.updatedAt) },
+        values: { mediaReview: true, note: reviewNote, expectedUpdatedAt: toEpochMs(episode.updatedAt) },
       });
       setReviewNote('');
       refreshTables();
@@ -184,6 +190,7 @@ const AdminReview = () => {
     { key: 'titleEn', label: t('adminEpisodes.englishName') },
     { key: 'description', label: t('adminEpisodes.descriptionLabel') },
     { key: 'descriptionEn', label: t('adminEpisodes.englishDescription') },
+    { key: 'extraVideos', label: t('episode.extras') },
     { key: 'coverImage', label: t('adminEpisodes.coverImage') },
     { key: 'totalEpisodes', label: t('adminEpisodes.totalEpisodesLabel') },
     { key: 'currentEpisodes', label: t('adminReview.currentEpisodesLabel') },
@@ -198,8 +205,25 @@ const AdminReview = () => {
     { key: 'qqGroupNumber', label: t('adminEpisodes.qqGroupNumberLabel') },
   ];
 
+  const renderMediaCover = (url) => url ? (
+    <div style={{ marginBottom: 6, overflowWrap: 'anywhere', whiteSpace: 'normal' }}>
+      <img src={assetUrl(url)} alt={t('adminEpisodes.videoCover')} loading="lazy"
+        style={{ display: 'block', maxWidth: '100%', width: 160, objectFit: 'contain', borderRadius: 6 }} />
+      <bdi dir="ltr">{url}</bdi>
+    </div>
+  ) : null;
+
   const renderPendingValue = (field, value) => {
     if (value === undefined) return '-';
+    if (field === 'extraVideos') {
+      return value?.length ? value.map((video, index) => (
+        <div key={index} style={{ overflowWrap: 'anywhere', whiteSpace: 'normal', marginBlock: 8 }}>
+          <strong>{t(`episode.${video.kind}`)} · {video.title}</strong>
+          {renderMediaCover(video.coverImage)}
+          <div><bdi dir="ltr">{video.url}</bdi></div>
+        </div>
+      )) : '—';
+    }
     if (field === 'coverImage') {
       if (!value) return '-';
       return <img src={assetUrl(value)} alt="" style={{ width: 50, height: 75, objectFit: 'cover', borderRadius: 4, display: 'block' }} />;
@@ -390,7 +414,7 @@ const AdminReview = () => {
       await customMutation({
         url: `/api/review/single-links/${single._id}`,
         method: 'put',
-        values: { revision: single.linkReview.revision, status, note: note.trim() },
+        values: { mediaReview: true, revision: single.linkReview.revision, status, note: note.trim() },
       });
       if (linkTable.result.data.length === 1 && linkTable.currentPage > 1) {
         linkTable.setCurrentPage(linkTable.currentPage - 1);
@@ -414,9 +438,18 @@ const AdminReview = () => {
     { title: t('adminReview.title'), render: (_, row) => (
       <div><strong>{row.seriesTitle}</strong><br />{row.episodeLabel || row.episodeNumber} · {row.title}</div>
     ) },
-    { title: t('adminReview.currentLabel'), render: (_, row) => renderLinks(row.platformLinks, '—') },
-    { title: t('adminReview.newLabel'), render: (_, row) => renderLinks(row.linkReview.links,
-      <Tag color="red">{t('adminReview.removeLinks')}</Tag>) },
+    { title: t('adminReview.currentLabel'), render: (_, row) => (
+      <>{renderMediaCover(row.coverImage)}{renderLinks(row.platformLinks, '—')}</>
+    ) },
+    { title: t('adminReview.newLabel'), render: (_, row) => (
+      <>
+        {row.linkReview.coverImage === ''
+          ? <Tag color="red">{t('adminReview.removeCover')}</Tag>
+          : renderMediaCover(row.linkReview.coverImage ?? row.coverImage)}
+        {renderLinks(row.linkReview.links, Object.keys(row.platformLinks || {}).length
+          ? <Tag color="red">{t('adminReview.removeLinks')}</Tag> : '—')}
+      </>
+    ) },
     { title: t('adminReview.actions'), width: 220, render: (_, row) => (
       <LinkReviewActions
         key={row.linkReview.revision}
@@ -591,6 +624,12 @@ const AdminReview = () => {
               <p><strong>{t('adminReview.reviewStatus')}</strong><ReviewStatusBadge status={detailEpisode.reviewStatus} /></p>
             </div>
 
+            {!!detailEpisode.extraVideos?.length && !detailEpisode.pendingChanges?.extraVideos && (
+              <section>
+                <h4>{t('episode.extras')}</h4>
+                {renderPendingValue('extraVideos', detailEpisode.extraVideos)}
+              </section>
+            )}
             {detailEpisode.hasPendingChanges && detailEpisode.pendingChanges && (
               <div
                 style={{
@@ -623,6 +662,9 @@ const AdminReview = () => {
               </div>
             )}
 
+            {hasVideoReview(detailEpisode) && (detailEpisode.hasPendingChanges || detailEpisode.reviewStatus === 'pending') && (
+              <Button type="primary" onClick={() => handleApprove(detailEpisode)}>{t('adminReview.approve')}</Button>
+            )}
             {detailEpisode.reviewNote && (
               <p style={{ fontSize: 13, color: 'var(--color-text-2)', marginTop: 12 }}>
                 <strong>{t('adminReview.reviewNoteLabel')}</strong>{detailEpisode.reviewNote}

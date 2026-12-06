@@ -17,6 +17,7 @@ import {
 } from '@arco-design/web-react';
 import AdminResponsiveTable from './AdminResponsiveTable';
 import AdminSearchInput from './AdminSearchInput';
+import { assetUrl } from '../utils/apiBase';
 import ImageUploader from './ImageUploader';
 import { useI18n } from '../contexts/I18nContext';
 import EpisodeVersionHistory from './EpisodeVersionHistory';
@@ -25,12 +26,18 @@ import useMediaQuery from '../hooks/useMediaQuery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBell, faFilm, faGripVertical } from '@fortawesome/free-solid-svg-icons';
 
+// Keep uploads attached to their row if another video is removed mid-upload.
+let nextVideoKey = 0;
+const videoRow = video => ({ ...video, rowKey: ++nextVideoKey });
+const videoValues = rows => rows.map(({ kind, title, url, coverImage }) => ({ kind, title, url, coverImage }));
+
 const EMPTY_EPISODE = {
   title: '',
   titleEn: '',
   description: '',
   descriptionEn: '',
   coverImage: '',
+  extraVideos: [],
   totalEpisodes: 0,
   unknownTotalEpisodes: false,
   status: 'ongoing',
@@ -47,6 +54,7 @@ const EMPTY_EPISODE = {
 };
 
 const EMPTY_SINGLE_EPISODE = {
+  coverImage: '',
   episodeNumber: 1,
   episodeLabel: '',
   title: '',
@@ -206,6 +214,7 @@ const AdminEpisodes = () => {
         description: newEpisode.description,
         descriptionEn: newEpisode.descriptionEn || '',
         coverImage: newEpisode.coverImage,
+        ...(newEpisode.extraVideos.length ? { extraVideos: videoValues(newEpisode.extraVideos) } : {}),
         totalEpisodes: newEpisode.unknownTotalEpisodes ? null : newEpisode.totalEpisodes,
         currentEpisodes: 0,
         status: newEpisode.status,
@@ -236,6 +245,7 @@ const AdminEpisodes = () => {
           description: created.description,
           descriptionEn: created.descriptionEn || '',
           coverImage: created.coverImage,
+          extraVideos: (created.extraVideos || []).map(videoRow),
           totalEpisodes: created.totalEpisodes || 0,
           unknownTotalEpisodes: created.totalEpisodes === null,
           status: created.status,
@@ -276,6 +286,7 @@ const AdminEpisodes = () => {
       description: pick('description', episode.description),
       descriptionEn: pick('descriptionEn', episode.descriptionEn || ''),
       coverImage: pick('coverImage', episode.coverImage),
+      extraVideos: (pick('extraVideos', episode.extraVideos) || []).map(videoRow),
       totalEpisodes: totalEpisodes || 0,
       unknownTotalEpisodes: totalEpisodes === null,
       status,
@@ -321,6 +332,15 @@ const AdminEpisodes = () => {
         changeSummary: newEpisode.changeSummary || '',
       };
 
+      const extraVideos = videoValues(newEpisode.extraVideos);
+      if (editingEpisode.pendingChanges?.extraVideos
+          || JSON.stringify(editingEpisode.extraVideos || []) !== JSON.stringify(extraVideos)) {
+        if (!singleEpisodeResult?.episodeMediaEnabled) {
+          setError(t('adminEpisodes.mediaUnavailable'));
+          return;
+        }
+        episodeData.extraVideos = extraVideos;
+      }
       await updateEpisode({
         resource: 'episodes',
         id: editingEpisode._id,
@@ -382,6 +402,12 @@ const AdminEpisodes = () => {
           : (newSingleEpisode.releaseDate ? new Date(newSingleEpisode.releaseDate).toISOString() : null),
       };
       delete submitData.platformLinksList;
+      if (submitData.coverImage === editableCover(editingSingleEpisode)) {
+        delete submitData.coverImage;
+      } else if (!singleEpisodeResult?.episodeMediaEnabled) {
+        setError(t('adminEpisodes.mediaUnavailable'));
+        return;
+      }
       const rows = newSingleEpisode.platformLinksList.filter(({ name, url }) => name.trim() || url.trim());
       if (rows.some(({ name, url }) => !name.trim() || !url.trim())
           || Object.keys(submitData.platformLinks).length !== rows.length) {
@@ -392,7 +418,8 @@ const AdminEpisodes = () => {
         const original = linksListToObj(toLinksList(editableLinks(editingSingleEpisode)));
         if (JSON.stringify(original) === JSON.stringify(submitData.platformLinks)) {
           delete submitData.platformLinks;
-        } else if (isCreator) {
+        }
+        if (isCreator && (submitData.platformLinks || submitData.coverImage !== undefined)) {
           submitData.linkReviewRevision = editingSingleEpisode.linkReview?.revision || '';
         }
       }
@@ -428,6 +455,9 @@ const AdminEpisodes = () => {
     }
   };
 
+  const editableCover = (single) =>
+    (isCreator ? single?.linkReview?.coverImage : undefined) ?? single?.coverImage ?? '';
+
   const editableLinks = (single) => isCreator && single.linkReview
     ? single.linkReview.links
     : single.platformLinks;
@@ -441,6 +471,7 @@ const AdminEpisodes = () => {
       episodeLabel: customLabel || singleEpisode.episodeLabel || formatEpisodeLabel(singleEpisode.episodeNumber),
       title: singleEpisode.title,
       duration: singleEpisode.duration,
+      coverImage: editableCover(singleEpisode),
       platformLinksList: toLinksList(editableLinks(singleEpisode)),
       scheduledDate: singleEpisode.scheduledDate
         ? new Date(singleEpisode.scheduledDate).toISOString().slice(0, 16)
@@ -549,6 +580,13 @@ const AdminEpisodes = () => {
     resetEpisodeForm();
   };
 
+  const updateVideo = (key, field, value) => {
+    setNewEpisode(prev => ({
+      ...prev,
+      extraVideos: prev.extraVideos.map(video => video.rowKey === key ? { ...video, [field]: value } : video),
+    }));
+  };
+
   const renderEpisodeForm = (isEdit) => (
     <Form layout="vertical" onSubmit={isEdit ? handleUpdateEpisode : handleAddEpisode}>
       <Form.Item label={t('adminEpisodes.titleLabel')} required>
@@ -577,6 +615,36 @@ const AdminEpisodes = () => {
           outputHeight={600}
           uploadEndpoint="/api/episodes/upload"
         />
+      </Form.Item>
+      <Form.Item label={t('episode.extras')}>
+        <Space direction="vertical" style={{ width: '100%' }}>
+          {newEpisode.extraVideos.map((video, index) => (
+            <div key={video.rowKey} style={{ display: 'grid', gap: 10, padding: 12, border: '1px solid var(--color-border-2)', borderRadius: 8 }}>
+              <Space wrap>
+                <Select value={video.kind} aria-label={t('episode.extras')} style={{ width: 148 }}
+                  onChange={value => updateVideo(video.rowKey, 'kind', value)}>
+                  <Select.Option value="trailer">{t('episode.trailer')}</Select.Option>
+                  <Select.Option value="behind">{t('episode.behind')}</Select.Option>
+                </Select>
+                <Button size="small" status="danger"
+                  onClick={() => updateEpisodeField('extraVideos', newEpisode.extraVideos.filter((_, i) => index !== i))}>
+                  {t('adminEpisodes.deleteBtn')}
+                </Button>
+              </Space>
+              <Input placeholder={t('adminEpisodes.videoTitle')} aria-label={t('adminEpisodes.videoTitle')}
+                maxLength={120} value={video.title} onChange={value => updateVideo(video.rowKey, 'title', value)} />
+              <Input placeholder={t('adminEpisodes.videoAddress')} aria-label={t('adminEpisodes.videoAddress')}
+                value={video.url} onChange={value => updateVideo(video.rowKey, 'url', value)} />
+              <ImageUploader label={t('adminEpisodes.videoCover')} value={video.coverImage}
+                onChange={url => updateVideo(video.rowKey, 'coverImage', url)}
+                aspectRatio={16 / 9} outputWidth={960} outputHeight={540} uploadEndpoint="/api/episodes/upload" />
+            </div>
+          ))}
+          <Button disabled={newEpisode.extraVideos.length >= 50} onClick={() =>
+            updateEpisodeField('extraVideos', [...newEpisode.extraVideos, videoRow({ kind: 'trailer', title: '', url: '', coverImage: '' })])}>
+            {t('adminEpisodes.addVideo')}
+          </Button>
+        </Space>
       </Form.Item>
       <Form.Item label={t('adminEpisodes.totalEpisodesLabel')} required={!newEpisode.unknownTotalEpisodes}>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -808,6 +876,11 @@ const AdminEpisodes = () => {
           </div>
         )}
       </div>
+      <Form.Item label={t('adminEpisodes.singleCover')}>
+        <ImageUploader value={newSingleEpisode.coverImage} label=""
+          onChange={url => updateSingleField('coverImage', url)}
+          aspectRatio={16 / 9} outputWidth={960} outputHeight={540} uploadEndpoint="/api/episodes/upload" />
+      </Form.Item>
       <Form.Item label={t('adminEpisodes.videoUrl')}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {newSingleEpisode.platformLinksList.map((item, index) => (
@@ -1021,12 +1094,14 @@ const AdminEpisodes = () => {
                 ),
               },
               {
-                title: t('adminEpisodes.videoUrl'),
+                title: t('adminReview.singleLinks'),
                 dataIndex: 'platformLinks',
                 render: (value, single) => {
                   const links = Object.entries(toPlainObject(value));
-                  return links.length || single.linkReview ? (
+                  return links.length || single.coverImage || single.linkReview ? (
                     <Space size="mini" wrap>
+                      {single.coverImage && <img src={assetUrl(single.coverImage)} loading="lazy" alt=""
+                        style={{ width: 72, height: 41, objectFit: 'cover', borderRadius: 5 }} />}
                       {single.linkReview && <ReviewStatusBadge status={single.linkReview.status} />}
                       {single.linkReview?.note && <span>{single.linkReview.note}</span>}
                       {links.map(([platform, url]) => (
