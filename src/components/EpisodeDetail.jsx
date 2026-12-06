@@ -15,7 +15,7 @@ import { assetUrl } from '../utils/apiBase';
 import useScrollReveal from '../hooks/useScrollReveal';
 import ScrollProgress from './ScrollProgress';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowDown, faArrowUp, faArrowUpRightFromSquare, faBullseye, faCalendarDays, faEye, faFilm, faFlag, faFloppyDisk, faFolder, faFolderOpen, faLink, faMobileScreenButton, faPlay, faSpinner, faStar, faStopwatch, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faArrowDown, faArrowUp, faArrowUpRightFromSquare, faBullseye, faCalendarDays, faEye, faFilm, faFlag, faFloppyDisk, faFolder, faFolderOpen, faLink, faPlay, faSpinner, faStar, faStopwatch, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { faStar as faStarRegular } from '@fortawesome/free-regular-svg-icons';
 import { SiBilibili, SiNiconico, SiX, SiYoutube } from '@icons-pack/react-simple-icons';
 
@@ -197,7 +197,7 @@ const EpisodeDetail = ({ user }) => {
         const bvMatch = url.match(/\/(BV[\w]+)/);
         const aidMatch = url.match(/\/av(\d+)/);
         const page = urlObj.searchParams.get('p');
-        const pageParam = page ? `&page=${page}` : '';
+        const pageParam = /^[1-9]\d*$/.test(page) ? `&p=${page}` : '';
         if (bvMatch) return `https://player.bilibili.com/player.html?bvid=${bvMatch[1]}&autoplay=0&high_quality=1${pageParam}`;
         if (aidMatch) return `https://player.bilibili.com/player.html?aid=${aidMatch[1]}&autoplay=0&high_quality=1${pageParam}`;
       }
@@ -858,13 +858,7 @@ const EpisodeDetail = ({ user }) => {
                       display: 'flex', alignItems: 'center', justifyContent: 'center'
                     }}>
                       {embedUrl ? (
-                        (typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && embedUrl.includes('player.bilibili.com')) ? (
-                          <div style={{textAlign: 'center', color: 'var(--text-secondary)', padding: '20px 16px'}}>
-                            <div style={{fontSize: '40px', marginBottom: '12px', lineHeight: 1}} aria-hidden="true"><FontAwesomeIcon icon={faMobileScreenButton} style={{ fontSize: 40 }} aria-hidden="true" /></div>
-                            <p style={{fontSize: '15px', fontWeight: 600, color: 'var(--foreground)', marginBottom: '6px'}}>{t('episode.mobileEmbedUnsupported')}</p>
-                            <p style={{fontSize: '13px', margin: 0}}>{t('episode.mobileEmbedUnsupportedHint')}</p>
-                          </div>
-                        ) : iframeReady ? (
+                        iframeReady ? (
                           <iframe
                             src={embedUrl}
                             style={{width: '100%', height: '100%', border: 'none'}}
