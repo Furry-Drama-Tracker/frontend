@@ -40,6 +40,11 @@ const RESOURCES = {
     clientSide: true,
     fetchAll: true,
   },
+  'review-single-links': {
+    list: '/api/review/single-links',
+    listKey: 'list',
+    serverPagination: true,
+  },
   'review-pending': {
     list: '/api/review/pending',
     listKey: 'list',

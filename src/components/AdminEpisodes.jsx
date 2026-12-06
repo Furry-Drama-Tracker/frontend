@@ -105,6 +105,7 @@ const AdminEpisodes = () => {
   const { query: singleEpisodeQuery, result: singleEpisodeResult } = useOne({
     resource: 'episodes',
     id: editingEpisode?._id,
+    meta: { endpoint: `/api/episodes/${editingEpisode?._id}?manage=1`, viewer: admin?._id },
     queryOptions: { enabled: !!editingEpisode?._id },
   });
 
@@ -381,10 +382,28 @@ const AdminEpisodes = () => {
           : (newSingleEpisode.releaseDate ? new Date(newSingleEpisode.releaseDate).toISOString() : null),
       };
       delete submitData.platformLinksList;
-      // 创作者不得提交单集播放链接（后端 403 EPS0039，链接由管理员审核设置，
-      // 见 backend ADR-022）。省略字段 = $set 语义下保持原值：编辑既有带链接的
-      // 单集时，表单预填的旧链接也不会被回传。
-      if (isCreator) delete submitData.platformLinks;
+      const rows = newSingleEpisode.platformLinksList.filter(({ name, url }) => name.trim() || url.trim());
+      if (rows.some(({ name, url }) => !name.trim() || !url.trim())
+          || Object.keys(submitData.platformLinks).length !== rows.length) {
+        setError(t('adminEpisodes.invalidLinkRows'));
+        return;
+      }
+      if (editingSingleEpisode) {
+        const original = linksListToObj(toLinksList(editableLinks(editingSingleEpisode)));
+        if (JSON.stringify(original) === JSON.stringify(submitData.platformLinks)) {
+          delete submitData.platformLinks;
+        } else if (isCreator) {
+          submitData.linkReviewRevision = editingSingleEpisode.linkReview?.revision || '';
+        }
+      }
+
+      if (isCreator && submitData.platformLinks && !singleEpisodeResult?.singleLinkReviewEnabled) {
+        if (editingSingleEpisode || rows.length) {
+          setError(t('adminEpisodes.linksReviewUnavailable'));
+          return;
+        }
+        delete submitData.platformLinks;
+      }
 
       if (editingSingleEpisode) {
         await runCustomMutation({
@@ -409,6 +428,10 @@ const AdminEpisodes = () => {
     }
   };
 
+  const editableLinks = (single) => isCreator && single.linkReview
+    ? single.linkReview.links
+    : single.platformLinks;
+
   const handleEditSingleEpisode = (singleEpisode) => {
     setShowSingleEpisodeForm(false);
     setEditingSingleEpisode(singleEpisode);
@@ -418,7 +441,7 @@ const AdminEpisodes = () => {
       episodeLabel: customLabel || singleEpisode.episodeLabel || formatEpisodeLabel(singleEpisode.episodeNumber),
       title: singleEpisode.title,
       duration: singleEpisode.duration,
-      platformLinksList: toLinksList(singleEpisode.platformLinks),
+      platformLinksList: toLinksList(editableLinks(singleEpisode)),
       scheduledDate: singleEpisode.scheduledDate
         ? new Date(singleEpisode.scheduledDate).toISOString().slice(0, 16)
         : '',
@@ -785,9 +808,6 @@ const AdminEpisodes = () => {
           </div>
         )}
       </div>
-      {/* 单集播放链接由管理员审核设置（后端 EPS0039）：创作者不展示编辑器，
-          仅提示联系管理员；已设置的链接在提交时保持不变。 */}
-      {!isCreator ? (
       <Form.Item label={t('adminEpisodes.videoUrl')}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {newSingleEpisode.platformLinksList.map((item, index) => (
@@ -835,12 +855,11 @@ const AdminEpisodes = () => {
           </Button>
         </div>
         <p style={{ fontSize: 12, color: 'var(--color-text-2)', marginTop: 6 }}>{t('adminEpisodes.platformHint')}</p>
+        {isCreator && <Alert type="info" content={t('adminEpisodes.linksReviewHint')} />}
+        {!isCreator && editingSingleEpisode?.linkReview && (
+          <Alert type="warning" content={t('adminEpisodes.linksOverrideHint')} />
+        )}
       </Form.Item>
-      ) : (
-      <Form.Item label={t('adminEpisodes.videoUrl')}>
-        <p style={{ fontSize: 12, color: 'var(--color-text-3)', margin: 0 }}>{t('adminEpisodes.linksAdminOnly')}</p>
-      </Form.Item>
-      )}
       <Space>
         <Button type="primary" htmlType="submit" loading={customMutationState.isPending}>
           {editingSingleEpisode ? t('adminEpisodes.updateBtn') : t('adminEpisodes.addBtn')}
@@ -1004,10 +1023,12 @@ const AdminEpisodes = () => {
               {
                 title: t('adminEpisodes.videoUrl'),
                 dataIndex: 'platformLinks',
-                render: (value) => {
+                render: (value, single) => {
                   const links = Object.entries(toPlainObject(value));
-                  return links.length > 0 ? (
+                  return links.length || single.linkReview ? (
                     <Space size="mini" wrap>
+                      {single.linkReview && <ReviewStatusBadge status={single.linkReview.status} />}
+                      {single.linkReview?.note && <span>{single.linkReview.note}</span>}
                       {links.map(([platform, url]) => (
                         <a key={platform} href={url} target="_blank" rel="noopener noreferrer">
                           <Tag color="arcoblue">{platform}</Tag>

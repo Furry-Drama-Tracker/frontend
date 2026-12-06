@@ -9,6 +9,7 @@ import {
   Input,
   Modal,
   Pagination,
+  Popconfirm,
   Select,
   Space,
   Tabs,
@@ -20,6 +21,24 @@ import { useI18n } from '../contexts/I18nContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFilm } from '@fortawesome/free-solid-svg-icons';
 import ReviewStatusBadge from './ReviewStatusBadge';
+
+const LinkReviewActions = ({ busy, onDecision }) => {
+  const { t } = useI18n();
+  const [note, setNote] = useState('');
+  return (
+    <Space direction="vertical">
+      <Input value={note} onChange={setNote} placeholder={t('adminReview.reviewNotePlaceholder')} />
+      <Space>
+        <Popconfirm title={t('adminReview.publishLinks')} onOk={() => onDecision('approved', note)}>
+          <Button type="primary" disabled={busy}>{t('adminReview.approve')}</Button>
+        </Popconfirm>
+        <Button status="danger" disabled={busy || !note.trim()} onClick={() => onDecision('rejected', note)}>
+          {t('adminReview.reject')}
+        </Button>
+      </Space>
+    </Space>
+  );
+};
 
 const AdminReview = () => {
   const { admin } = useOutletContext();
@@ -42,6 +61,12 @@ const AdminReview = () => {
     resource: 'review-pending',
     pagination: { currentPage: 1, pageSize: 20, mode: 'server' },
     queryOptions: { enabled: activeTab === 'pending' },
+  });
+
+  const linkTable = useTable({
+    resource: 'review-single-links',
+    pagination: { currentPage: 1, pageSize: 20, mode: 'server' },
+    queryOptions: { enabled: admin.role === 'admin' || admin.role === 'superadmin' },
   });
 
   const allTable = useTable({
@@ -359,9 +384,50 @@ const AdminReview = () => {
       }))
     : [];
 
-  const queryError = activeTab === 'pending'
-    ? (pendingTable.tableQuery.isError ? formatApiError(pendingTable.tableQuery.error, '') : '')
-    : (allTable.tableQuery.isError ? formatApiError(allTable.tableQuery.error, '') : '');
+  const decideLinks = async (single, status, note) => {
+    setError('');
+    try {
+      await customMutation({
+        url: `/api/review/single-links/${single._id}`,
+        method: 'put',
+        values: { revision: single.linkReview.revision, status, note: note.trim() },
+      });
+      if (linkTable.result.data.length === 1 && linkTable.currentPage > 1) {
+        linkTable.setCurrentPage(linkTable.currentPage - 1);
+      }
+    } catch (err) {
+      setError(formatApiError(err, t('adminReview.reviewFailed')));
+    } finally {
+      linkTable.tableQuery.refetch();
+    }
+  };
+
+  const renderLinks = (links, empty) => Object.keys(links || {}).length
+    ? Object.entries(links).map(([name, url]) => (
+      <div key={name} style={{ overflowWrap: 'anywhere', whiteSpace: 'normal' }}>
+        <strong>{name}</strong><br /><bdi dir="ltr">{String(url)}</bdi>
+      </div>
+    ))
+    : empty;
+
+  const linkColumns = [
+    { title: t('adminReview.title'), render: (_, row) => (
+      <div><strong>{row.seriesTitle}</strong><br />{row.episodeLabel || row.episodeNumber} · {row.title}</div>
+    ) },
+    { title: t('adminReview.currentLabel'), render: (_, row) => renderLinks(row.platformLinks, '—') },
+    { title: t('adminReview.newLabel'), render: (_, row) => renderLinks(row.linkReview.links,
+      <Tag color="red">{t('adminReview.removeLinks')}</Tag>) },
+    { title: t('adminReview.actions'), width: 220, render: (_, row) => (
+      <LinkReviewActions
+        key={row.linkReview.revision}
+        busy={customMutationState.isPending}
+        onDecision={(status, note) => decideLinks(row, status, note)}
+      />
+    ) },
+  ];
+
+  const currentQuery = (activeTab === 'links' ? linkTable : activeTab === 'pending' ? pendingTable : allTable).tableQuery;
+  const queryError = currentQuery.isError ? formatApiError(currentQuery.error, '') : '';
 
   return (
     <div>
@@ -373,6 +439,7 @@ const AdminReview = () => {
 
       <Tabs activeTab={activeTab} onChange={setActiveTab} className="admin-tabs">
         <Tabs.TabPane key="pending" title={`${t('adminReview.pendingReview')} (${pendingTable.result.total || 0})`} />
+        <Tabs.TabPane key="links" title={`${t('adminReview.singleLinks')} (${linkTable.result.total || 0})`} />
         <Tabs.TabPane key="all" title={t('adminReview.allEpisodes')} />
         <Tabs.TabPane key="assign" title={t('adminReview.permissionAssignment')} />
       </Tabs>
@@ -385,6 +452,25 @@ const AdminReview = () => {
           onClose={() => setError('')}
           style={{ marginBottom: 16 }}
         />
+      )}
+
+      {activeTab === 'links' && (
+        <>
+          <AdminResponsiveTable
+            columns={linkColumns}
+            data={linkTable.result.data || []}
+            loading={linkTable.tableQuery.isLoading}
+            pagination={false}
+          />
+          {linkTable.result.total > linkTable.pageSize && (
+            <Pagination
+              current={linkTable.currentPage}
+              pageSize={linkTable.pageSize}
+              total={linkTable.result.total}
+              onChange={linkTable.setCurrentPage}
+            />
+          )}
+        </>
       )}
 
       {activeTab === 'pending' && (
