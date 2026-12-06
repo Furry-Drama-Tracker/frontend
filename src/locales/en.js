@@ -1937,6 +1937,11 @@ export default {
   },
   // ===== Bottom-left appearance panel =====
   colorPicker: {
+    appleGlass: 'Global Liquid Glass',
+    includedNav: 'Glass navigation (included)',
+    enableGlassTitle: 'Enable Liquid Glass Beta?',
+    glassPerformance: 'Applies Apple-style controls and glass effects across the new site. Live refraction and blur may increase battery use and slow scrolling. Not recommended for low-powered devices.',
+    enableGlass: 'Enable',
     glassNavigation: 'Liquid Glass navigation',
     tabColor: 'Color',
     tabAppearance: 'Look',

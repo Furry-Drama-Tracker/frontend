@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useLayoutEffect } from 'react';
 
 const ThemeContext = createContext();
 
@@ -388,16 +388,30 @@ export const ThemeProvider = ({ children }) => {
     return getSystemTheme();
   });
   const [glassNavigation, setGlassNavigation] = useState(() => localStorage.getItem('glassNavigation') === 'true');
+  const [appleGlass, setAppleGlassState] = useState(() => localStorage.getItem('appleGlassBeta') === 'true');
+  const setAppleGlass = (enabled) => {
+    localStorage.setItem('appleGlassBeta', String(enabled));
+    setAppleGlassState(enabled);
+  };
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.toggleAttribute('data-apple-glass', appleGlass);
+    return () => root.removeAttribute('data-apple-glass');
+  }, [appleGlass]);
+
   const [themeMode, setThemeMode] = useState(() => {
     const saved = localStorage.getItem('theme');
     if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
     return 'system';
   });
-  const [accentColor, setAccentColorState] = useState(() => {
+  const [customAccent, setAccentColorState] = useState(() => {
     const saved = localStorage.getItem('accent_color');
     if (saved && /^#[0-9a-fA-F]{6}$/.test(saved)) return saved;
-    return '#6366f1';
+    return null;
   });
+  const glassAccent = theme === 'dark' ? '#71b5ff' : '#0066cc';
+  const accentColor = customAccent || (appleGlass ? glassAccent : '#6366f1');
 
   useEffect(() => {
     const root = document.documentElement;
@@ -438,7 +452,7 @@ export const ThemeProvider = ({ children }) => {
   };
 
   return (
-    <ThemeContext.Provider value={{ glassNavigation, setGlassNavigation, theme, themeMode, setThemeModeTo, accentColor, setAccentColor, presetColors: PRESET_COLORS }}>
+    <ThemeContext.Provider value={{ appleGlass, setAppleGlass, glassNavigation: appleGlass || glassNavigation, setGlassNavigation, theme, themeMode, setThemeModeTo, accentColor, setAccentColor, presetColors: PRESET_COLORS }}>
       {children}
     </ThemeContext.Provider>
   );
