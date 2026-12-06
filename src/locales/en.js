@@ -1199,7 +1199,6 @@ export default {
   },
   adminEpisodes: {
     coverRequired: 'Please upload or enter cover image',
-    captchaRequired: 'Please complete the human verification first',
     titleRequired: 'Please enter a title',
     descriptionRequired: 'Please enter a description',
     totalEpisodesRequired: 'Total episodes must be greater than 0',

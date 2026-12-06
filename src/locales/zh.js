@@ -1199,7 +1199,6 @@ export default {
   },
   adminEpisodes: {
     coverRequired: '请上传或输入封面图片',
-    captchaRequired: '请先完成人机验证',
     titleRequired: '请输入标题',
     descriptionRequired: '请输入描述',
     totalEpisodesRequired: '总集数必须大于0',
