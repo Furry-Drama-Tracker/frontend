@@ -1,0 +1,226 @@
+/* The opt-in and confirmation are also visible before the material is active. */
+.appearance-picker .apple-glass-toggle {
+  flex: none;
+  min-height: 46px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--hover-bg);
+}
+.apple-glass-toggle strong { font-weight: 600; }
+.apple-glass-toggle small {
+  margin-inline-start: 3px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--primary-bg);
+  color: var(--link-color);
+}
+.glass-nav-toggle span { flex: none; }
+.glass-nav-toggle:disabled { color: var(--text-secondary); cursor: default; }
+.glass-nav-toggle:disabled span { opacity: .55; }
+.modal-content.apple-glass-confirm { border-radius: 24px; padding: 24px; }
+.apple-glass-confirm h3 { font-size: 19px; margin: 0 0 10px; }
+.apple-glass-confirm p { font-size: 15px; line-height: 1.6; color: var(--text-secondary); }
+.glass-confirm-actions { display: flex; gap: 10px; margin-top: 22px; }
+.glass-confirm-actions button { flex: 1; min-height: 44px; }
+
+/* Override the inherited palette below the inline theme tokens. */
+html[data-apple-glass] body {
+  --background: #eef1f7;
+  --foreground: #1c1c1e;
+  --text-secondary: #525661;
+  --text-tertiary: #606573;
+  --card: #fff;
+  --popover: #fbfcff;
+  --border: #25283b20;
+  --hover-bg: #3843620e;
+  --hover-bg-strong: #3843621b;
+  --ag-paper: #ffffffd9;
+  --ag-clear: #ffffff70;
+  --ag-edge: #ffffffed;
+  --ag-base: #43587c26;
+  --ag-wave: #c2d4f2;
+  --ag-sea: #ccebfa;
+  --ag-rim: inset 1px 1px 1px var(--ag-edge), inset -1px -1px 1px #c5e4ff50,
+    inset 0 -4px 7px -6px var(--ag-base), 0 0 0 .7px var(--ag-base);
+  --ag-lift: 0 3px 8px -5px var(--ag-base), 0 14px 36px -21px var(--ag-base);
+  --ag-sheen: linear-gradient(142deg, #ffffff38, transparent 42%, transparent 72%, #c2e4ff19);
+  --ag-lens: none;
+  --glass-bg: var(--popover);
+  --glass-border: var(--border);
+  --glass-backdrop: none;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+  --panel-depth: var(--ag-lift);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+html[data-apple-glass][data-theme=dark] body {
+  --background: #121419;
+  --foreground: #f5f5f7;
+  --text-secondary: #c1c5cf;
+  --text-tertiary: #a9afbc;
+  --card: #24262d;
+  --popover: #292c33;
+  --border: #dce5ff27;
+  --hover-bg: #e0ebff10;
+  --hover-bg-strong: #e0ebff20;
+  --ag-paper: #21252ee0;
+  --ag-clear: #20263394;
+  --ag-edge: #e4f4ff52;
+  --ag-base: #03061766;
+  --ag-wave: #253a65;
+  --ag-sea: #174452;
+  --ag-sheen: linear-gradient(142deg, #f2f9ff16, transparent 42%, transparent 72%, #bbe0ff0b);
+}
+html[data-apple-glass]:not([data-custom-bg]) body {
+  background-image:
+    radial-gradient(ellipse 116% 75% at -19% -25%, var(--ag-sea) 60%, transparent 99%),
+    radial-gradient(ellipse 125% 84% at 102% -35%, var(--ag-wave) 72%, transparent 99%),
+    radial-gradient(ellipse 88% 60% at 105% 110%, var(--primary-bg), transparent);
+  background-attachment: fixed;
+}
+html[data-apple-glass][data-custom-bg][data-theme] #main-content {
+  --card: var(--ag-paper);
+  --glass-bg: var(--ag-paper);
+  --glass-border: var(--border);
+  --glass-backdrop: inherit;
+}
+[data-apple-glass] :is(button, input, select, textarea, .bc-welcome-title) { font-family: inherit; }
+[data-apple-glass] .auth-form::before { content: none; }
+[data-apple-glass] :is(h1, h2, h3) { letter-spacing: -.02em; }
+[data-apple-glass] :is(.catalog-home, .bc-wrap) { --sun: #fff; }
+[data-apple-glass] .bc-greeting { letter-spacing: 0; opacity: .86; }
+[data-apple-glass] .bc-wrap {
+  border-radius: clamp(22px, 3vw, 36px);
+  box-shadow: var(--ag-lift);
+}
+[data-apple-glass] .bc-welcome a.bc-register {
+  padding: 6px 16px;
+  border-radius: 99px;
+  background: #fff;
+  color: #19191c;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* Keep the reading layer quiet. Only the floating controls bend the backdrop. */
+html[data-apple-glass][data-theme] #main-content :is(.episode-detail, .catalog-tools, .episode-card,
+  .user-profile, .auth-form, .timeline-event, .shelf-card, .shelf-empty, .schedule-header) {
+  background: var(--ag-paper);
+  border-color: var(--border);
+  border-radius: clamp(19px, 2vw, 28px);
+  box-shadow: inset 0 1px var(--ag-edge), var(--ag-lift);
+}
+html[data-apple-glass][data-theme] #main-content :is(.episode-card, .shelf-card, .timeline-event) {
+  border-radius: 19px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-apple-glass] .episode-card :is(.ec-status, .ec-eps) {
+  background: #15171dd6;
+  box-shadow: inset 0 0 0 1px #ffffff38;
+  border-radius: 99px;
+}
+[data-apple-glass] .episode-overview > img { border-radius: 18px; box-shadow: 0 8px 24px var(--ag-base); }
+[data-apple-glass] #main-content :is(.episode-item:hover, .timeline-event:hover) {
+  background-color: var(--card);
+  box-shadow: var(--ag-rim);
+}
+html[data-apple-glass] #main-content .auth-form > h2:first-child {
+  background: none;
+  color: var(--foreground);
+  border: 0;
+  text-align: center;
+  padding-bottom: 0;
+}
+html[data-apple-glass] #main-content .schedule-header :is(h2, .schedule-period, span) { color: var(--foreground); }
+html[data-apple-glass] #main-content .schedule-header h2 svg,
+html[data-apple-glass] #main-content .schedule-controls button:not([class]) { color: var(--link-color) !important; }
+[data-apple-glass] #main-content :is(.form-group, .auth-form) :is(input:not([type=checkbox]), textarea, select),
+[data-apple-glass] .catalog-search-input {
+  background-color: var(--hover-bg);
+  border-color: var(--border);
+  box-shadow: inset 0 1px 2px var(--hover-bg);
+}
+[data-apple-glass] #main-content :is(.auth-form button[type=submit], .btn),
+[data-apple-glass] .modal-content .btn {
+  border-radius: 99px;
+  box-shadow: inset 0 1px 1px #ffffff40, 0 2px 5px -3px var(--ag-base);
+}
+[data-apple-glass] #main-content :is(.schedule-month-card, .favorites-sidebar, div:has(> .settings-item)) {
+  border-radius: 20px !important;
+  box-shadow: var(--ag-lift);
+}
+[data-apple-glass] #main-content :is(.profile-tabs, .timeline-filters, .site-version, .ef-sort),
+[data-apple-glass] .appearance-picker > button {
+  background: var(--ag-sheen), var(--glass-bg);
+  border-radius: 24px;
+  border-color: transparent;
+  box-shadow: var(--ag-rim), var(--ag-lift);
+  -webkit-backdrop-filter: var(--ag-lens);
+  backdrop-filter: var(--ag-lens);
+}
+[data-apple-glass] #main-content .ef-sort { padding: 3px; max-width: 100%; }
+[data-apple-glass] #main-content .ef-sort .ef-pill--active::after { content: none; }
+html[data-apple-glass] #main-content :is(.profile-tabs, .timeline-filters, .site-version) button[aria-pressed=true],
+html[data-apple-glass] #main-content .ef-sort .ef-pill--active {
+  background: var(--ag-sheen), var(--card);
+  border-color: transparent;
+  border-radius: 21px;
+  color: var(--link-color);
+  box-shadow: var(--ag-rim), 0 2px 6px var(--ag-base);
+}
+[data-apple-glass] .catalog-tools .ef-pill--active {
+  background: var(--primary);
+  color: var(--btn-text);
+  border-radius: 99px;
+}
+[data-apple-glass] .bc-transport {
+  background: linear-gradient(150deg, #ffffff25, transparent), #171920a8;
+  border-color: transparent;
+  box-shadow: inset 1px 1px 1px #ffffff80, inset -1px -1px 1px #bbe3ff4a;
+  -webkit-backdrop-filter: var(--ag-lens);
+  backdrop-filter: var(--ag-lens);
+}
+[data-apple-glass] .appearance-picker > button { opacity: 1 !important; }
+[data-apple-glass] :is(.modal-content, .appearance-picker-panel, .more-dropdown, .catalog-search-results) {
+  background: var(--ag-sheen), var(--ag-paper) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--ag-rim), 0 16px 48px var(--ag-base) !important;
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+}
+[data-apple-glass] .appearance-picker .apple-glass-toggle { background: var(--primary-bg); }
+[data-apple-glass] :focus-visible { outline: 2px solid var(--link-color); outline-offset: 3px; }
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  html[data-apple-glass] body {
+    --glass-bg: var(--ag-clear);
+    --glass-backdrop: blur(22px) saturate(1.45);
+    --ag-lens: blur(8px) saturate(1.55);
+  }
+}
+/* WebKit and Firefox can parse URL chains without rendering their backdrop. */
+@supports (backdrop-filter: url(#nav-lens)) and (not (-webkit-appearance: -apple-pay-button)) and (not (-moz-appearance: none)) {
+  html[data-apple-glass] body { --ag-lens: url(#nav-lens) blur(3px) saturate(1.55); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html[data-apple-glass][data-theme] body {
+    --ag-paper: var(--popover);
+    --glass-bg: var(--popover);
+    --ag-sheen: none;
+    --glass-backdrop: none;
+    --ag-lens: none;
+  }
+  [data-apple-glass] .bc-transport { background: #171920; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-apple-glass] :is(.site-version, .profile-tabs, .timeline-filters) button,
+  [data-apple-glass] .appearance-picker > button {
+    transition: transform .32s cubic-bezier(.2, 1.65, .42, 1), box-shadow .18s;
+  }
+  [data-apple-glass] :is(.site-version, .profile-tabs, .timeline-filters) button:active,
+  [data-apple-glass] .appearance-picker > button:active { transform: scale(.96); }
+}

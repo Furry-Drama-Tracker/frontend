@@ -1937,6 +1937,11 @@ export default {
   },
   // ===== 左下角外观面板 =====
   colorPicker: {
+    appleGlass: '全局 Liquid Glass',
+    includedNav: '液态玻璃导航（随全局开启）',
+    enableGlassTitle: '开启 Liquid Glass Beta？',
+    glassPerformance: '新版所有页面将使用苹果风格和液态玻璃效果。实时折射和模糊会增加耗电，可能导致滚动卡顿。性能较弱的设备不建议开启。',
+    enableGlass: '开启',
     glassNavigation: '液态玻璃导航',
     tabColor: '主题色',
     tabAppearance: '外观',

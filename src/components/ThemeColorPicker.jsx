@@ -12,6 +12,7 @@ import {
   faDesktop, faImage, faMoon, faPalette, faSpinner, faStar, faSun,
   faTriangleExclamation, faUser, faXmark,
 } from '@fortawesome/free-solid-svg-icons';
+import Modal from './Modal';
 import { formatApiError } from '../utils/errorMeta';
 
 /**
@@ -24,9 +25,10 @@ import { formatApiError } from '../utils/errorMeta';
 const ThemeColorPicker = () => {
   const { t } = useI18n();
   const { user, updateUser } = useAuth();
-  const { glassNavigation, setGlassNavigation, accentColor, setAccentColor, presetColors, themeMode, setThemeModeTo, theme } = useTheme();
+  const { appleGlass, setAppleGlass, glassNavigation, setGlassNavigation, accentColor, setAccentColor, presetColors, themeMode, setThemeModeTo, theme } = useTheme();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  const [confirmGlass, setConfirmGlass] = useState(false);
   const [activeTab, setActiveTab] = useState('appearance'); // appearance / theme
   const pickerRef = useRef(null);
   const triggerRef = useRef(null);
@@ -41,6 +43,7 @@ const ThemeColorPicker = () => {
   const [bgSaving, setBgSaving] = useState(false);
 
   useEffect(() => {
+    if (confirmGlass) return;
     const handleClickOutside = (e) => {
       if (pickerRef.current && !pickerRef.current.contains(e.target)) {
         setIsOpen(false);
@@ -48,7 +51,7 @@ const ThemeColorPicker = () => {
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, [confirmGlass]);
 
   // 打开主题 tab 时拉取系统主题 + 我的主题（登录）与当前选择。
   const fetchThemes = useCallback(async () => {
@@ -176,7 +179,7 @@ const ThemeColorPicker = () => {
 
   return (
     <div ref={pickerRef} className="appearance-picker" onKeyDown={(event) => {
-      if (event.key === 'Escape' && isOpen) {
+      if (event.key === 'Escape' && isOpen && !confirmGlass) {
         event.stopPropagation();
         setIsOpen(false);
         triggerRef.current?.focus();
@@ -229,6 +232,15 @@ const ThemeColorPicker = () => {
             ))}
           </div>
 
+          <button
+            type="button" className="glass-nav-toggle apple-glass-toggle"
+            role="switch" aria-checked={appleGlass}
+            onClick={() => appleGlass ? setAppleGlass(false) : setConfirmGlass(true)}
+          >
+            <strong>{t('colorPicker.appleGlass')} <small>Beta</small></strong>
+            <span aria-hidden="true" />
+          </button>
+
           {/* 外观 tab：深浅模式 + 主题色两节 */}
           {activeTab === 'appearance' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '2px' }}>
@@ -253,12 +265,12 @@ const ThemeColorPicker = () => {
                   );
                 })}
               </div>
-              <button type="button" className="glass-nav-toggle" role="switch" aria-checked={glassNavigation}
+              <button type="button" className="glass-nav-toggle" role="switch" aria-checked={glassNavigation} disabled={appleGlass}
                 onClick={() => {
                   localStorage.setItem('glassNavigation', String(!glassNavigation));
                   setGlassNavigation(!glassNavigation);
                 }}>
-                {t('colorPicker.glassNavigation')}<span aria-hidden="true" />
+                {t(appleGlass ? 'colorPicker.includedNav' : 'colorPicker.glassNavigation')}<span aria-hidden="true" />
               </button>
               {/* 主题色小节 */}
               <div style={{ borderTop: '1px solid var(--border)', paddingTop: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -310,10 +322,10 @@ const ThemeColorPicker = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span style={{
                     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                    minWidth: '54px', height: '24px', padding: '0 10px',
+                    flexShrink: 0, minWidth: '54px', height: '24px', padding: '0 10px',
                     borderRadius: '6px', background: accentColor,
                     color: onPrimaryText, fontSize: '11px', fontWeight: 600,
-                  }}>示例 Aa</span>
+                  }}>Aa</span>
                   <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>
                     {t('colorPicker.accentAutoText', {
                       color: onPrimaryText === '#ffffff'
@@ -512,6 +524,22 @@ const ThemeColorPicker = () => {
           )}
         </div>
       )}
+      <Modal isOpen={confirmGlass} onClose={() => setConfirmGlass(false)}
+        maxWidth="360px" contentClassName="apple-glass-confirm">
+        <h3>{t('colorPicker.enableGlassTitle')}</h3>
+        <p>{t('colorPicker.glassPerformance')}</p>
+        <div className="glass-confirm-actions">
+          <button type="button" className="btn btn-secondary" onClick={() => setConfirmGlass(false)}>
+            {t('common.cancel')}
+          </button>
+          <button type="button" className="btn" onClick={() => {
+            setAppleGlass(true);
+            setConfirmGlass(false);
+          }}>
+            {t('colorPicker.enableGlass')}
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 };
