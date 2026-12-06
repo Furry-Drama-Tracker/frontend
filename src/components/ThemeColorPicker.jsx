@@ -24,7 +24,7 @@ import { formatApiError } from '../utils/errorMeta';
 const ThemeColorPicker = () => {
   const { t } = useI18n();
   const { user, updateUser } = useAuth();
-  const { accentColor, setAccentColor, presetColors, themeMode, setThemeModeTo, theme } = useTheme();
+  const { glassNavigation, setGlassNavigation, accentColor, setAccentColor, presetColors, themeMode, setThemeModeTo, theme } = useTheme();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('appearance'); // appearance / theme
@@ -253,6 +253,13 @@ const ThemeColorPicker = () => {
                   );
                 })}
               </div>
+              <button type="button" className="glass-nav-toggle" role="switch" aria-checked={glassNavigation}
+                onClick={() => {
+                  localStorage.setItem('glassNavigation', String(!glassNavigation));
+                  setGlassNavigation(!glassNavigation);
+                }}>
+                {t('colorPicker.glassNavigation')}<span aria-hidden="true" />
+              </button>
               {/* 主题色小节 */}
               <div style={{ borderTop: '1px solid var(--border)', paddingTop: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)' }}><FontAwesomeIcon icon={faPalette} aria-hidden="true" /> {t('colorPicker.tabColor')}</div>

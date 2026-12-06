@@ -387,6 +387,7 @@ export const ThemeProvider = ({ children }) => {
     if (saved === 'light' || saved === 'dark') return saved;
     return getSystemTheme();
   });
+  const [glassNavigation, setGlassNavigation] = useState(() => localStorage.getItem('glassNavigation') === 'true');
   const [themeMode, setThemeMode] = useState(() => {
     const saved = localStorage.getItem('theme');
     if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
@@ -437,7 +438,7 @@ export const ThemeProvider = ({ children }) => {
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, themeMode, setThemeModeTo, accentColor, setAccentColor, presetColors: PRESET_COLORS }}>
+    <ThemeContext.Provider value={{ glassNavigation, setGlassNavigation, theme, themeMode, setThemeModeTo, accentColor, setAccentColor, presetColors: PRESET_COLORS }}>
       {children}
     </ThemeContext.Provider>
   );
