@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useI18n } from '../contexts/I18nContext';
 import { useAuth } from '../contexts/AuthContext';
 import PasswordToggle from './PasswordToggle';
+import CaptchaWidget from './CaptchaWidget';
 import API from '../utils/apiEndpoints';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faEnvelope } from '@fortawesome/free-solid-svg-icons';
@@ -19,6 +20,9 @@ const ChangeEmail = ({ user }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  // altcha PoW：后端 RequestEmailChange 强制校验，页面必须真的把 payload 带上
+  // （FDT-04：此前只提交 password/newEmail，被服务端一律 400）。
+  const [altchaPayload, setAltchaPayload] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -36,11 +40,19 @@ const ChangeEmail = ({ user }) => {
       return;
     }
 
+    // 没解出验证结果就地提示，不要白发一次注定 400 的请求；
+    // 已填的密码和新邮箱保留，用户补完验证码后可直接重提。
+    if (!altchaPayload) {
+      setError(t('auth.captchaRequired'));
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await axios.post(API.AUTH.REQUEST_EMAIL_CHANGE, {
         password,
-        newEmail
+        newEmail,
+        altcha: altchaPayload
       }, { headers: getAuthHeaders() });
       setSuccess(res.data.message);
     } catch (err) {
@@ -101,6 +113,9 @@ const ChangeEmail = ({ user }) => {
               placeholder={t('auth.enterNewEmail')}
               required
             />
+          </div>
+          <div className="form-group">
+            <CaptchaWidget onPayload={setAltchaPayload} />
           </div>
           <div className="form-group" style={{display: 'flex', gap: '10px'}}>
             <button type="submit" disabled={loading || !password || !newEmail}>
