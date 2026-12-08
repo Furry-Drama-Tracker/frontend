@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import axios from 'axios';
 import { useI18n } from '../contexts/I18nContext';
 import Modal from './Modal';
@@ -14,21 +14,12 @@ const FeedbackModal = ({ show, onClose, user }) => {
   const [submitting, setSubmitting] = useState(false);
   const [msg, setMsg] = useState('');
   const [msgIsSuccess, setMsgIsSuccess] = useState(false);
-  // altcha PoW：floating 样式，挂载即自动求解，statechange 回传 payload；
+  // altcha PoW：floating 样式，挂载即自动求解，payload 由 CaptchaWidget 通过 onPayload 回传。
+  // 监听放在子组件里：本组件在 App 里常驻挂载，而 Modal 关闭时不渲染子树，
+  // 在父组件 effect 里抓 ref 会拿到 null 且永不重跑（FDT-08）。
   // 提交成功后 bump captchaKey 强制重挂载换取新挑战（旧 payload 已消耗语义）。
   const [altchaPayload, setAltchaPayload] = useState(null);
-  const altchaRef = useRef(null);
   const [captchaKey, setCaptchaKey] = useState(0);
-
-  useEffect(() => {
-    const el = altchaRef.current;
-    if (!el) return;
-    const handler = (ev) => {
-      if (ev.detail?.payload) setAltchaPayload(ev.detail.payload);
-    };
-    el.addEventListener('statechange', handler);
-    return () => el.removeEventListener('statechange', handler);
-  }, [captchaKey]);
 
   const handleSubmit = async () => {
     if (!content.trim()) return;
@@ -78,7 +69,7 @@ const FeedbackModal = ({ show, onClose, user }) => {
           ))}
         </div>
         <textarea value={content} onChange={e => setContent(e.target.value)} placeholder={t('feedback.placeholder')} rows={5} style={{ width: '100%', padding: '12px', borderRadius: '8px', background: 'var(--input)', color: 'var(--foreground)', border: '1px solid var(--border)', fontSize: '14px', lineHeight: 1.6, resize: 'vertical', boxSizing: 'border-box' }} />
-        <CaptchaWidget key={captchaKey} ref={altchaRef} floating="auto" />
+        <CaptchaWidget key={captchaKey} floating="auto" onPayload={setAltchaPayload} />
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px' }}>
           <button className="btn btn-secondary" onClick={onClose}>{t('common.cancel')}</button>
           <button className="btn" onClick={handleSubmit} disabled={!content.trim() || submitting}>{submitting ? t('common.processing') : t('feedback.submit')}</button>
