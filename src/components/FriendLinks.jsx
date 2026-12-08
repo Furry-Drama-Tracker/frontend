@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import CaptchaWidget from './CaptchaWidget';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -24,8 +24,12 @@ const FriendLinks = () => {
   const [applyMsgType, setApplyMsgType] = useState('');
   const [activeTab, setActiveTab] = useState('links');
   const [myApplications, setMyApplications] = useState([]);
+  // altcha PoW：payload 由 CaptchaWidget 通过 onPayload 回传（监听放在子组件内）。
+  // 申请表单在 Modal 里，Modal 关闭时不渲染子树；父组件挂载时 ref 还是 null，
+  // 且 effect 依赖为空不会重跑，在父组件里绑监听会永远绑不上（FDT-08）。
   const [altchaPayload, setAltchaPayload] = useState(null);
-  const altchaRef = useRef(null);
+  // 申请成功后 bump 一次，强制重挂载验证码换取新挑战（旧 payload 已消耗语义）。
+  const [captchaKey, setCaptchaKey] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -46,16 +50,6 @@ const FriendLinks = () => {
       }
     }
   }, [activeTab]);
-
-  useEffect(() => {
-    const el = altchaRef.current;
-    if (!el) return;
-    const handler = (ev) => {
-      if (ev.detail?.payload) setAltchaPayload(ev.detail.payload);
-    };
-    el.addEventListener('statechange', handler);
-    return () => el.removeEventListener('statechange', handler);
-  }, []);
 
   const handleApply = async (e) => {
     e.preventDefault();
@@ -80,6 +74,8 @@ const FriendLinks = () => {
       setApplyMsg(t('friendLink.applySuccess'));
       setApplyMsgType('success');
       setApplyForm({ name: '', url: '', logo: '', description: '' });
+      setAltchaPayload(null);
+      setCaptchaKey((k) => k + 1);
       setTimeout(() => {
         setShowApplyModal(false);
         setApplyMsg('');
@@ -313,7 +309,7 @@ const FriendLinks = () => {
                 <label style={{ display: 'block', fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '6px', fontWeight: 500 }}>
                   {t('friendLink.captchaLabel')} <span style={{ color: 'var(--destructive-text)' }}>*</span>
                 </label>
-                <CaptchaWidget ref={altchaRef} />
+                <CaptchaWidget key={captchaKey} onPayload={setAltchaPayload} />
               </div>
 
               {applyMsg && (

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import axios from 'axios';
 import { useI18n } from '../contexts/I18nContext';
 import Modal from './Modal';
@@ -14,21 +14,12 @@ const ReportModal = ({ show, onClose, targetType, targetId, targetName }) => {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
-  // altcha PoW：floating 样式，挂载即自动求解，statechange 回传 payload；
+  // altcha PoW：floating 样式，挂载即自动求解，payload 由 CaptchaWidget 通过 onPayload 回传。
+  // 监听放在子组件里：举报弹窗关闭时不渲染子树，父组件挂载时 ref 还是 null，
+  // 且 effect 依赖为空不会重跑，监听永远绑不上（FDT-08）。
   // 提交成功后 bump captchaKey 强制重挂载换取新挑战（旧 payload 已消耗语义）。
   const [altchaPayload, setAltchaPayload] = useState(null);
-  const altchaRef = useRef(null);
   const [captchaKey, setCaptchaKey] = useState(0);
-
-  useEffect(() => {
-    const el = altchaRef.current;
-    if (!el) return;
-    const handler = (ev) => {
-      if (ev.detail?.payload) setAltchaPayload(ev.detail.payload);
-    };
-    el.addEventListener('statechange', handler);
-    return () => el.removeEventListener('statechange', handler);
-  }, [captchaKey]);
 
   const reasons = [
     { value: 'inappropriate', label: t('report.inappropriate') },
@@ -109,7 +100,7 @@ const ReportModal = ({ show, onClose, targetType, targetId, targetName }) => {
                   color: 'var(--foreground)', fontSize: '14px', resize: 'vertical'
                 }} />
             </div>
-            <CaptchaWidget key={captchaKey} ref={altchaRef} floating="auto" />
+            <CaptchaWidget key={captchaKey} floating="auto" onPayload={setAltchaPayload} />
             {error && <p style={{ color: 'var(--destructive-text)', fontSize: '14px', marginBottom: '12px' }}>{error}</p>}
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
               <button type="button" onClick={onClose} className="btn btn-secondary">{t('common.cancel')}</button>
