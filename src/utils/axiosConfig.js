@@ -51,6 +51,12 @@ axios.interceptors.response.use(
   async (error) => {
     if (error.response?.status === 401) {
       const originalRequest = error.config;
+      // 访客（本地没有任何会话迹象）本来就没有 refresh cookie，刷新必然 401，
+      // 只是白白消耗同出口 IP 的刷新配额 —— 正是把额度打穿的主因之一（FDT-05）。
+      // 直接拒绝即可：访客本来就没登录，也无需走"下线"广播。
+      if (!hasSessionHint()) {
+        return Promise.reject(error);
+      }
       // 主因修复：access cookie 可能因 maxAge(15min) 被浏览器丢弃，后端返回 401(noToken) 而非 419。
       // 收到 401 先用 refresh token 恢复会话，刷新成功重试原请求，失败才真正登出。
       if (originalRequest && !originalRequest._isRetry && !shouldSkipAutoRefresh(originalRequest)) {
@@ -90,7 +96,12 @@ axios.interceptors.response.use(
           return axios(originalRequest);
         }
         onRefreshFailed();
-        // 刷新失败：落入下方登出逻辑
+        // 429：刷新被限流，会话很可能仍然有效。保留登录态、不跳登录页，
+        // 只把错误交给调用方去展示（FDT-05）。
+        if (result.rateLimited) {
+          return Promise.reject(error);
+        }
+        // 真正的刷新失败：落入下方登出逻辑
       }
       if (isHandling401) {
         return Promise.reject(error);
@@ -179,6 +190,31 @@ const shouldSkipAutoRefresh = (config) => {
     || url.includes('/api/csrf-token');
 };
 
+// 本地是否有会话迹象：登录成功后 AuthContext 会写入 localStorage.user（仅作启动提示）。
+// 访客没有这一项，也就不可能持有 refresh cookie —— 见 FDT-05。
+const hasSessionHint = () => {
+  try {
+    return !!localStorage.getItem('user');
+  } catch {
+    return false;
+  }
+};
+
+// 刷新接口 429 = 同一出口 IP 的刷新配额被耗尽（大量访客页面的 401 也会走到这里），
+// 而会话本身仍然有效。按 Retry-After 重试一次，但设上限，
+// 避免把请求挂死在很长的等待上。
+const RETRY_AFTER_MAX_MS = 3000;
+const parseRetryAfterMs = (error) => {
+  // AxiosHeaders 用 .get() 取（大小写不敏感）；普通对象兜底直接取键。
+  const headers = error?.response?.headers;
+  const raw = headers?.get?.('retry-after') ?? headers?.['retry-after'];
+  if (!raw) return 0;
+  const seconds = Number(raw);
+  const ms = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(raw) - Date.now();
+  if (!Number.isFinite(ms) || ms <= 0) return 0;
+  return Math.min(ms, RETRY_AFTER_MAX_MS);
+};
+
 const refreshAccessToken = async () => {
   try {
     const res = await axios.post('/api/auth/refresh', {}, { skipRedirect: true, _isRetry: true });
@@ -188,6 +224,25 @@ const refreshAccessToken = async () => {
     // 无需再刷新，返回成功让调用方重试原请求（会自动带上新 access cookie）
     if (e.response?.status === 409) {
       return { ok: true, user: null };
+    }
+    // 429：刷新配额被同出口 IP 的其他请求耗尽（访客页面也会刷新）。
+    // 这不是"会话失效"：等 Retry-After（有上限）再试一次；仍被限流就明确上报
+    // rateLimited，由调用方保留登录态，而不是把人踢回登录页（FDT-05）。
+    if (e.response?.status === 429) {
+      const waitMs = parseRetryAfterMs(e);
+      if (waitMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+        try {
+          const res = await axios.post('/api/auth/refresh', {}, { skipRedirect: true, _isRetry: true });
+          return { ok: true, user: res.data };
+        } catch (retryErr) {
+          if (retryErr.response?.status === 429) {
+            return { ok: false, rateLimited: true, error: retryErr };
+          }
+          return { ok: false, error: retryErr };
+        }
+      }
+      return { ok: false, rateLimited: true, error: e };
     }
     // CSRF token 可能过期/丢失导致 403，重新获取后重试一次
     if (e.response?.status === 403) {
@@ -255,6 +310,10 @@ axios.interceptors.response.use(
         } catch {}
         // access token 在 httpOnly cookie 中自动携带，直接重试原请求
         return axios(originalRequest);
+      } else if (result.rateLimited) {
+        // 429：配额被耗尽，不是会话失效。保留登录态，只把错误抛给调用方（FDT-05）。
+        onRefreshFailed();
+        return Promise.reject(result.error || error);
       } else {
         onRefreshFailed();
         // refresh 失败：触发 401 流程
