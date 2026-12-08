@@ -64,8 +64,19 @@ export const AuthProvider = ({ children }) => {
             console.error('Session creation retry failed:', retryErr?.response?.data || retryErr?.message);
           }
         }
-      } catch {
+      } catch (err) {
         if (controller.signal.aborted) return;
+        // 429：请求被限流，会话本身可能完全有效。不能据此清本地登录态——
+        // 否则刷新配额被打穿时，有效会话会被"本地登出"（审计 FDT-05）。
+        // 继续沿用 localStorage 里的用户快照，等下次请求再校准。
+        if (err?.response?.status === 429) {
+          try {
+            if (storedUser) setUser(JSON.parse(storedUser));
+          } catch {
+            // 快照损坏就维持未登录，不做额外处理
+          }
+          return;
+        }
         localStorage.removeItem('user');
         setUser(null);
       } finally {
