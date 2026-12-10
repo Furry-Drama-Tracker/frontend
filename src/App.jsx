@@ -182,12 +182,31 @@ const AdminGuard = ({ children, roles }) => {
   return children;
 };
 
+// 后端提交号：同一页面生命周期内只需取一次（页脚重挂载不重复请求）。
+// 探测失败保留 unknown 且不重试：后端不可用时页脚应显示 b:unknown，而不是反复打接口。
+let backendCommitPromise = null;
+const fetchBackendCommit = () => {
+  if (!backendCommitPromise) {
+    backendCommitPromise = axios.get('/api/version', { skipRedirect: true })
+      .then(res => res.data?.commit || 'unknown')
+      .catch(() => 'unknown');
+  }
+  return backendCommitPromise;
+};
+
 const FooterBeian = () => {
   const { t } = useI18n();
   const { getLocalizedContent } = useTranslation();
   const [aboutData, setAboutData] = useState(null);
   const [showGithubModal, setShowGithubModal] = useState(false);
   const [hasCustomBg, setHasCustomBg] = useState(false);
+  const [backendCommit, setBackendCommit] = useState('…');
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchBackendCommit().then(commit => { if (!cancelled) setBackendCommit(commit); });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     axios.get('/api/site-content/about')
@@ -211,13 +230,11 @@ const FooterBeian = () => {
     return () => observer.disconnect();
   }, []);
 
+  // 版本标签恒有值（构建期注入 __APP_COMMIT__），不再用"关于内容是否为空"决定是否渲染页脚。
   if (!aboutData) return null;
 
   const copyright = getLocalizedContent(aboutData, 'copyright') || aboutData.copyright || '';
   const aiDisclaimer = getLocalizedContent(aboutData, 'aiDisclaimer') || aboutData.aiDisclaimer || '';
-
-  // version 也算有效内容：即便备案/版权全空，右下角版本号仍需显示。
-  if (!aboutData.icp && !aboutData.policeRecord && !copyright && !aiDisclaimer && !aboutData.version) return null;
 
   return (
     <div className="site-footer-meta" style={{
@@ -371,13 +388,12 @@ const FooterBeian = () => {
           </div>
         </div>
       </Modal>
-      {(aboutData.version || __APP_VERSION__) && (
-        <span style={{ color: 'var(--text-tertiary)' }}>
-          {aboutData.version ? `v${aboutData.version}` : ''}
-          {aboutData.version && __APP_VERSION__ ? ' · ' : ''}
-          {__APP_VERSION__ || ''}
-        </span>
-      )}
+      <span
+        style={{ color: 'var(--text-tertiary)' }}
+        title={`v${__APP_VERSION__} · f:${__APP_COMMIT__} b:${backendCommit}`}
+      >
+        {`f:${__APP_COMMIT__} b:${backendCommit}`}
+      </span>
     </div>
   );
 };

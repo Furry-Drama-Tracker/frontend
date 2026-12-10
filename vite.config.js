@@ -4,17 +4,23 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-// index.html 里的 __API_BASE_URL__ 是构建期占位符：CSP connect-src、RSS 链接、
-// 启动遮罩里的备案号请求都需要提前知道 API 源站（跨域部署时不能再用相对路径）。
+// index.html 里的构建期占位符替换：
+//   __API_BASE_URL__   CSP connect-src、RSS 链接、启动遮罩里的备案号请求都需要提前
+//                      知道 API 源站（跨域部署时不能再用相对路径）。
+//   __APP_VERSION__    SemVer（0.0.1+<提交号前 8 位>），写进 <meta name="app-version">，
+//                      便于线上直接查看部署的确切版本。
 // 生产构建默认使用内置的后端源站，与 src/utils/apiBase.js 的 DEFAULT_API_BASE_URL 保持一致；
 // 显式设置 VITE_API_BASE_URL 时以该值为准（空字符串表示同源相对路径）。
 const DEFAULT_API_BASE_URL = 'https://fdt-api.xiedada.net';
 
-function htmlApiBasePlugin(apiBase) {
+function htmlPlaceholdersPlugin(values) {
   return {
-    name: 'html-api-base',
+    name: 'html-placeholders',
     transformIndexHtml(html) {
-      return html.replaceAll('__API_BASE_URL__', apiBase)
+      return Object.entries(values).reduce(
+        (out, [key, value]) => out.replaceAll(`__${key}__`, value),
+        html,
+      )
     },
   }
 }
@@ -47,6 +53,10 @@ function classicGraph() {
   }
 }
 
+// 版本号约定（与后端 GET /api/version 成对）：
+//   - SemVer 恒为 <package.json version>+<Git 提交号前 8 位>，如 0.0.1+6e2d795e；
+//     版本号主体固定，构建元数据（+ 之后）只由提交号决定，因此同一次提交永远得到同一个版本号。
+//   - 页脚展示的双仓标签用 __APP_COMMIT__（本仓前 8 位）+ 后端 /api/version 的 commit。
 function getGitShortSha() {
   try {
     const gitDir = resolve(process.cwd(), '.git')
@@ -60,6 +70,12 @@ function getGitShortSha() {
   }
 }
 
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+const gitShortSha = getGitShortSha()
+// SemVer 主体固定为 package.json 的 version（0.0.1），build metadata 为提交号；
+// 拿不到提交号（非 Git 环境构建）时退化为 +unknown，保证版本号仍是合法 SemVer。
+const appVersion = `${pkg.version}+${gitShortSha || 'unknown'}`
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   const configured = env.VITE_API_BASE_URL
@@ -70,12 +86,13 @@ export default defineConfig(({ mode }) => {
 
   return {
     define: {
-      __APP_VERSION__: JSON.stringify(getGitShortSha() || 'dev'),
+      __APP_VERSION__: JSON.stringify(appVersion),
+      __APP_COMMIT__: JSON.stringify(gitShortSha || 'unknown'),
     },
     plugins: [
       classicGraph(),
       react(),
-      htmlApiBasePlugin(apiBase),
+      htmlPlaceholdersPlugin({ API_BASE_URL: apiBase, APP_VERSION: appVersion }),
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['apple-touch-icon.png'],
