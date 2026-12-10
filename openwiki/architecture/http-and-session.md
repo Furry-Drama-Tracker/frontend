@@ -1,7 +1,7 @@
 ---
 type: architecture
 title: HTTP 层、CSRF 与双 Token 刷新
-description: src/utils/axiosConfig.js 的全局 axios 单例与拦截器链：CSRF 预热与 X-XSRF-TOKEN 注入、419 与 401 两条刷新路径的并发合并与 409/403 补救、刷新后的用户快照合并与全局事件派发，以及绕过 axios 的 fetch/EventSource 必须自行承担的边界。
+description: src/utils/axiosConfig.js 的全局 axios 单例与拦截器链：CSRF 预热与 X-XSRF-TOKEN 注入、419 与 401 两条刷新路径的并发合并与 409/403 补救、429 限流保留登录态与访客跳过刷新、刷新后的用户快照合并与全局事件派发，以及绕过 axios 的 fetch/EventSource 必须自行承担的边界。
 tags: [http-client, axios-interceptors, csrf, token-refresh, session-expiry]
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
@@ -36,10 +36,10 @@ sources:
     resource: repo://src/utils/errorMeta.js
   - id: openwiki-source-091078cd4f585582a9efba7a
     resource: repo://src/utils/offlineQueue.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:11:17.720Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-09T18:11:17.720Z
 ---
 
 # HTTP 层、CSRF 与双 Token 刷新
@@ -114,7 +114,7 @@ axios 按**注册顺序（FIFO）**串接响应拦截器，所以本文件里的
 前端把两种状态码当作同一个问题的两种表现：
 
 - **`419`** = access token 过期（后端约定的过期语义），走双 token 刷新。
-- **`401`** = access **cookie 可能已因 `maxAge`（约 15 分钟）被浏览器丢弃**，后端回 `noToken`。代码注释明确写着这是「主因修复」：收到 `401` 也先尝试 refresh 恢复会话，**只有刷新失败才真正登出**。
+- **`401`** = access **cookie 可能已因 `maxAge`（约 15 分钟）被浏览器丢弃**，后端回 `noToken`。代码注释明确写着这是「主因修复」：收到 `401` 也先尝试 refresh 恢复会话，**只有刷新失败才真正登出**。但 2026-12 增加了一道前置闸门 `hasSessionHint()`：本地没有 `localStorage.user`（即访客）时直接 `reject`，连 refresh 都不发——访客本就没有 refresh cookie，刷新只会白白消耗同出口 IP 的刷新配额（FDT-05）。
 
 两条路径共用一个 `isRefreshing` 标志、一个 `refreshSubscribers` 数组和同一个 `refreshAccessToken()`，唯一的差别是触发条件，所以「并发合并」对两种状态码是统一的。刷新端点是 `axiosConfig.js` 里的硬编码字面量 `/api/auth/refresh`，不在 `apiEndpoints.js` 的映射表内；后端各端点与状态码的完整对照见[后端 API 地图](../integrations/backend-api-map.md)。
 
@@ -163,10 +163,11 @@ sequenceDiagram
 | --- | --- | --- |
 | 2xx | `{ ok: true, user: res.data }` | 正常轮换，`res.data` 被当作最新用户快照 |
 | `409` | `{ ok: true, user: null }` | **并发刷新冲突**：另一个标签页刚轮换了同一枚 refresh token，同浏览器的 cookie 已更新为新值。无需再刷新，按成功处理让调用方带新 cookie 重试 |
+| `429` | 按 `Retry-After`（解析后封顶 `RETRY_AFTER_MAX_MS = 3000`）等待并重试一次；仍被限流则返回 `{ ok: false, rateLimited: true, error }` | **刷新配额被同出口 IP 耗尽，会话本身仍有效**。不是会话终结：两条刷新链都据此保留登录态、只把错误交给调用方，不登出、不跳登录页（FDT-05） |
 | `403` | 先 `GET /api/csrf-token` 覆盖内存 token，再重试 refresh 一次；仍失败则 `{ ok: false }` | CSRF token 过期/丢失导致刷新请求本身被拒 |
 | 其他（含 5xx） | `{ ok: false, error }` | 视为会话终结 |
 
-两条边界：`403` 补救只重试**一次**；而**任何其它失败（包括后端 5xx）都会被当成会话过期**：刷新端点 500 时用户会被登出并跳到 `/login`，同时因为该 5xx 也经过第二段拦截器，还会额外弹一次「服务器不可用」提示。
+三条边界：`403` 补救只重试**一次**；`429` 也只重试一次且等待时间封顶 3 秒，仍限流走 `rateLimited` 保留登录态的分支；除此之外**任何失败（包括后端 5xx）都会被当成会话过期**：刷新端点 500 时用户会被登出并跳到 `/login`，同时因为该 5xx 也经过第二段拦截器，还会额外弹一次「服务器不可用」提示。`parseRetryAfterMs()` 兼容 `AxiosHeaders.get('retry-after')` 与普通对象两种取法，非法/非正值按 0 处理（即不再等待，直接返回 `rateLimited`）。
 
 ### 并发合并：一个屏障 + 一个订阅数组
 
@@ -284,6 +285,9 @@ get: (url, config = {}) => axios.get(url, { ...config }),
 5. CSRF 是 fail-open 设计：`csrfReady` 失败也会 resolve。若把它改成 fail-closed，必须同时给所有非 GET 调用方加超时与错误 UI，否则页面会挂死。
 6. 任何新的非 axios 客户端（`fetch`、`EventSource`、`sendBeacon`、第三方 SDK）必须自行处理 CSRF 与会话失效，并在文档里写清这点。
 7. `skipRedirect: true` 表示「不要整页跳转」，**不表示**「不要登出」；把它用在静默轮询上仍会清快照并派发事件。
+8. `hasSessionHint()` 是访客保护闸门：没有 `localStorage.user` 的 401 直接 reject，不发 refresh。若改成对所有 401 都刷新，访客页面会持续打穿同出口 IP 的刷新配额（FDT-05）。
+9. `429` 表示限流而非会话失效：401 与 419 两条链命中 `result.rateLimited` 时都必须保留登录态、只 `reject`，不得落入清快照/派发 `auth:session-expired`/跳登录页的登出逻辑。`Retry-After` 等待有 3 秒上限，避免把请求挂死。
+10. `CaptchaWidget` 的 `statechange` 监听在控件自身的 effect 中，父组件通过 `onPayload` 取 payload；换绑邮箱（`ChangeEmail`）等非登录表单也要提交 `altcha` 字段，否则后端一律 400。
 
 ## 验证与排障
 
@@ -295,4 +299,5 @@ get: (url, config = {}) => axios.get(url, { ...config }),
 - **并发合并**：一次触发多个并行请求（例如管理端仪表盘）后让会话过期，Network 面板中 `POST /api/auth/refresh` 只应出现**一次**。
 - **409 语义**：开两个标签页并同时让会话过期，其中一个的刷新会撞上 409；预期表现是照常重试成功，此时不应出现登出跳转。
 - **403 补救**：删除 XSRF cookie 后触发刷新，应看到 `GET /api/csrf-token` + 重试 refresh 的补救序列。
+- **429 限流**：让 `/api/auth/refresh` 返回 429（带 `Retry-After`）后，应最多重试一次且等待不超过 3 秒，最终用户仍保持登录态、不跳 `/login`；访客（无 `localStorage.user`）触发 401 时 Network 面板不应出现任何 `/api/auth/refresh`。
 - **事件副作用**：在 DevTools console 里 `window.addEventListener('auth:session-expired', e => console.log(e.detail))`，可确认一次会话失效只派发一次、且 419 失败时带 `reason: 'refresh-failed'`。

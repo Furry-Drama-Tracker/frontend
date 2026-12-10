@@ -62,10 +62,10 @@ sources:
     resource: repo://src/utils/apiBase.js
   - id: openwiki-source-56ece19ff58ff888bdcfad24
     resource: repo://src/utils/refineDataProvider.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:11:17.720Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-09T18:11:17.720Z
 ---
 
 # 领域模型与术语表
@@ -123,6 +123,7 @@ erDiagram
 | `qqGroupLink` / `qqGroupNumber` | string | 交流群链接与群号，纯展示与表单字段 |
 | `reviewStatus` 等审核字段 | 见下节 | 内容是否对外可见的开关 |
 | `episodes` | 单集数组 | 详情接口 `GET /api/episodes/:id` 直接内联返回，前端不再单独拉列表 |
+| `extraVideos` | `{ kind, title, url, coverImage }[]` | 花絮 / 预告等附加视频，最多 50 条；`kind` 为 `trailer` 或 `behind`，封面按 16:9、960×540 上传；仅当单集查询返回的 `episodeMediaEnabled` 为真时才能写入 |
 
 几条容易踩的约定：
 
@@ -145,6 +146,7 @@ erDiagram
 
 | 字段 | 类型 | 语义 |
 | --- | --- | --- |
+| `coverImage` | url | 单集预览封面，按 16:9、960×540 裁剪上传到 `/api/episodes/upload`；编辑时若未变化则省略该字段，变化时受 `episodeMediaEnabled` 开关约束 |
 | `episodeNumber` | number | 集号，是「已看集数」「新集提示」的全部比较基准 |
 | `episodeLabel` | string（≤40 字符） | **自定义显示序号**（如「1（上）」「番外」），选填；留空时展示回退 `episodeNumber`。编辑表单的读取回退链是 `episodeLabelCustom ?? episodeLabel ?? ''`（`episodeLabelCustom` 是后端给创作者留的自定义值字段），所有展示位统一按 `episodeLabel || episodeNumber` 渲染 |
 | `title` / `titleEn` | string | 集标题；多语言回退同剧集。转正时的更新请求还会把已有的 `titleJa` 原样透传，表单本身不编辑它 |
@@ -157,7 +159,9 @@ erDiagram
 
 **`isScheduled` 决定 `scheduledDate` 与 `releaseDate` 互斥**：提交时若 `isScheduled` 为真，`releaseDate` 一律置 `null`，`scheduledDate` 在勾选「不设预告日期」时也置 `null`；若为假，则 `scheduledDate` 置 `null`、`releaseDate` 取表单值（空则 `null`）。破坏这条互斥会让同一条单集同时带有「预告」与「已发布」两套时间语义。
 
-**单集写入现在要过人机校验，且创作者不得携带播放链接。** `AdminEpisodes` 的新增与修改请求体都带 `altcha: <payload>`（由页面里 `floating="auto"` 的 `CaptchaWidget` 提供），提交前没有 payload 就直接报 `adminEpisodes.captchaRequired` 而不发请求，对应后端的 `EPS0040`/`EPS0041`/`EPS0042`（写路由的 Altcha 门禁）。另一条与角色绑定的规则：`admin.role === 'creator'` 时前端在提交前 `delete submitData.platformLinks`（后端 `EPS0039`，播放链接由管理员审核设置，见后端 ADR-022）；由于单集更新走 `$set` 语义，省略该字段等于保持原值，编辑一条既有带链接的单集不会把旧链接清空。
+**剧集 / 单集写入已移除人机校验，改为媒体开关与创作者链接审核。** `AdminEpisodes` 编辑页不再挂载 `CaptchaWidget`，剧集与单集的增改请求体都不再带 `altcha` payload（前端也不再先挡 `adminEpisodes.captchaRequired`）；换绑邮箱等表单仍会用 CAPTCHA。媒体写入受服务端开关约束：单集查询 `GET /api/episodes/:id?manage=1`（带 `viewer=admin._id`）返回的 `episodeMediaEnabled` 为真时才能改 `extraVideos` 或单集 `coverImage`，否则前端报 `adminEpisodes.mediaUnavailable`；剧集的 `extraVideos` 变化（含 `pendingChanges.extraVideos`）同样过这道开关。
+
+**创作者提交的单集封面与播放链接走审核。** `admin.role === 'creator'` 提交 `platformLinks` 或新 `coverImage` 时，会附带 `linkReviewRevision`（取 `linkReview.revision`），新值先进 `linkReview`（含 `revision`/`status`/`note`）而非直接生效，由管理员在「单集链接」审核页决定；若服务端未返回 `singleLinkReviewEnabled`，创作者带链接提交会被前端拦为 `adminEpisodes.linksReviewUnavailable`。由于单集更新走 `$set` 语义，省略未变化的字段等于保持原值：`coverImage` 未变时前端 `delete submitData.coverImage`，`platformLinks` 未变时也会 `delete`，编辑既有单集不会把旧值清空，也不会误把待审值当正文。管理员直接改链接则立即生效，若该单集有 `linkReview` 会提示覆盖审核值。
 
 「一键转正预告集」是前端能观察到的最重要副作用：`SingleEpisodeManager` 的发布按钮把 `isScheduled` 置 `false`、`releaseDate` 置当前时间后调用 `PUT /api/episodes/single/:id`。该组件的注释记录了后端的连锁反应：`isUpcoming` 由 `true` 变 `false` 时把 `currentEpisodes` 加一，并向追番用户发通知；注意请求体本身并**不显式发送 `isUpcoming`**，转正判定是后端根据这次更新推断的。因此**单集操作会改动剧集级别的计数与通知**，不是纯子文档写入。
 
@@ -183,7 +187,7 @@ stateDiagram-v2
 图示：剧集审核态的流转；`approved` 之后的新修改不直接改写正文，而是另存为待审修改。
 
 - **徽章组件对未知值有兜底**：`ReviewStatusBadge` 用 `statusStyles[status] || statusStyles.pending` 取配色，`statusLabelKeys` 命中才翻译，否则直接显示原始字符串。所以拼错的状态值不会报错，只会静默变成黄色待审样式。
-- **「待审修改」是独立于 `reviewStatus` 的第二层状态**：已通过的剧集被再次编辑时，后端把改动放进 `pendingChanges` 并置 `hasPendingChanges`，原审核通过的字段继续对外展示；`changeSummary`（`pendingChangeSummary`）记录这轮改动说明，同时写入剧集版本历史。创作者再次编辑时，表单优先加载 `pendingChanges` 而不是正文，避免覆盖已上线内容。
+- **「待审修改」是独立于 `reviewStatus` 的第二层状态**：已通过的剧集被再次编辑时，后端把改动放进 `pendingChanges` 并置 `hasPendingChanges`，原审核通过的字段继续对外展示；`changeSummary`（`pendingChangeSummary`）记录这轮改动说明，同时写入剧集版本历史。创作者再次编辑时，表单用 `pick(field, fallback)` 优先加载 `pendingChanges` 而不是正文（含 `extraVideos`），避免覆盖已上线内容。审核差异表 `PENDING_DIFF_FIELDS` 也包含 `extraVideos`。
 - **驳回重提**走 `POST /api/episodes/:id/resubmit`，把 `rejected` 拉回 `pending`。
 - **兜底不一致**：详情页的 noindex 判定写作 `episode.reviewStatus && episode.reviewStatus !== 'approved'`，即**缺失 `reviewStatus` 视为可收录**；而审核列表用 `ep.reviewStatus || 'pending'`、创作者档案列表用 `reviewStatus || 'approved'`。历史数据里没有 `reviewStatus` 的剧集因此在三处得到不同默认值。
 - 创作者（`role === 'creator'`）在后台只看到自己的剧集：列表走 `GET /api/creator/my-episodes`（fetchAll，`limit=200` 循环拉全量）；其他后台角色走 `/api/episodes` 的 server 分页（`page/limit=20`，`sort=latest`），两者由 `refineDataProvider.js` 的 `my-episodes`/`episodes` 资源映射承载。
@@ -354,6 +358,9 @@ stateDiagram-v2
 | 剧集 | Episode | `episode`、`/api/episodes` | — |
 | 单集 | Single episode | `episodeNumber`、`/api/episodes/:id/episodes` | `singleEpisode.title` |
 | 显示序号 | Custom episode label | `episodeLabel`、`episodeLabelCustom`（读取回退链） | `singleEpisode.episodeLabel`、`adminEpisodes.episodeLabelLabel` |
+| 花絮 / 预告 | Extra video (trailer / behind) | `extraVideos`、`kind`、`episodeMediaEnabled` | `episode.extras`、`episode.trailer`、`episode.behind` |
+| 单集预览封面 | Episode cover image | `coverImage`（单集与 extraVideos 共用字段） | `adminEpisodes.singleCover`、`adminEpisodes.videoCover` |
+| 单集链接审核 | Single-link review | `linkReview`（`revision`/`status`/`note`）、`linkReviewRevision`、`singleLinkReviewEnabled` | `adminReview.singleLinks` |
 | 预告集 / 转正 | Preview episode / publish | `isScheduled`、`isUpcoming`、`scheduledDate` | `singleEpisode.setPreview`、`markPublished` |
 | 连载中 / 已完结 / 即将上映 | Ongoing / Completed / Upcoming | `status` | `home.statusOngoing`、`statusCompleted`、`statusUpcoming` |
 | 总集数未知 | Unknown total episodes | `totalEpisodes: null` | `adminEpisodes.unknownTotalEpisodes` |
@@ -381,7 +388,7 @@ stateDiagram-v2
 ## 改动这几处时要连带检查什么
 
 - 改剧集字段：`AdminEpisodes` 表单、`EpisodeDetail` 展示、`EpisodeCard` 摘要、审核差异表 `PENDING_DIFF_FIELDS`、审核列表展示五处都要动；`EpisodeFormModal` 与 `useEpisodeForm` 目前是死代码。
-- 改剧集/单集写路由的入参：记得同时照顾 `altcha` payload（缺了前端会先自己挡下）与 `admin.role === 'creator'` 时被 `delete` 掉的 `platformLinks`。这两处不是通用表单逻辑，只写在 `AdminEpisodes` 的提交分支里。
+- 改剧集/单集写路由的入参：记得同时照顾 `episodeMediaEnabled` / `singleLinkReviewEnabled` 两个服务端开关、`extraVideos` 与单集 `coverImage` 的「未变化则 delete」逻辑，以及创作者提交时附加的 `linkReviewRevision`。这些不是通用表单逻辑，只写在 `AdminEpisodes` 的提交分支里；剧集/单集写入已无 `altcha` payload。
 - 改审核取值：`ReviewStatusBadge` 的样式/标签映射、`AdminReview` 的 tab、`EpisodeDetail` 的 noindex 判定，以及上文提到的三处默认值分歧。
 - 改收藏/文件夹：`Profile`（增删改、移动、计数本地增减）与 `EpisodeDetail`（收藏按钮 + 文件夹选择器）是两条独立实现，容易只改一处。
 - 改站点内容结构：`AdminSiteContent` 的编辑器、`SitePage` 的宽松解析、`SiteSettingsContext` 的缓存 TTL 三者要一起评估，否则会出现「后台已保存、前台仍旧值」。

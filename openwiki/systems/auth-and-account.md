@@ -50,17 +50,17 @@ sources:
     resource: repo://src/utils/clearClientData.js
   - id: openwiki-source-4846c3b27b770d3975fb2c4e
     resource: repo://src/utils/deviceInfo.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:11:17.720Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-09T18:11:17.720Z
 ---
 
 # 认证与账号体系
 
 这一页覆盖用户侧账号的全部前端行为。先给出最重要的立场：**登录态的真相在 httpOnly cookie 与服务端，前端只持有一份可丢弃的快照**。所有「已登录」判断（`user` 非空）都是体验层的，真正的准入由后端按 cookie 会话判定；cookie、CSRF 与 401/419 刷新重试的机制在[HTTP 请求与会话生命周期](../architecture/http-and-session.md)，本页只讲账号流程如何消费它们。路由层的分区与守卫（谁能进入 `/profile`、`/admin`）见[路由分区与访问守卫](../architecture/routing-and-guards.md)。
 
-2026-11 用户系统重构后，本页的主线变化是：登录标识符改为 `identifier`（用户名或邮箱，含 `@` 按邮箱分流）；登录第一因素支持 **Passkey 单因素登录**（即使账号开启 2FA 也不再挑战第二因素）；新增 **QQ 互联登录**（取授权地址 → 整页跳转 → 回调页换会话）；2FA 第二因素来自登录响应的 `twoFactorMethods`（`totp`/`emailOtp`）并渲染成方法页签；原设备验证码链（`/verify-device`、`needDeviceVerify`）整体移除，新设备登录只发提醒邮件；`/two-factor` 页面扩展为 2FA 管理 + Passkey 凭据管理 + 备份码面板；管理员未开启 2FA 时被全局 `Force2FASetup` 模态拦截；`Profile` 展示 UID 并支持用户名改名。人机校验这一轮也扩了面：`CaptchaWidget` 统一承载 altcha 组件与 Cupcake 主题，除注册/登录/找回/重发外，反馈、举报与后台剧集写路由也都要过它。
+2026-11 用户系统重构后，本页的主线变化是：登录标识符改为 `identifier`（用户名或邮箱，含 `@` 按邮箱分流）；登录第一因素支持 **Passkey 单因素登录**（即使账号开启 2FA 也不再挑战第二因素）；新增 **QQ 互联登录**（取授权地址 → 整页跳转 → 回调页换会话）；2FA 第二因素来自登录响应的 `twoFactorMethods`（`totp`/`emailOtp`）并渲染成方法页签；原设备验证码链（`/verify-device`、`needDeviceVerify`）整体移除，新设备登录只发提醒邮件；`/two-factor` 页面扩展为 2FA 管理 + Passkey 凭据管理 + 备份码面板；管理员未开启 2FA 时被全局 `Force2FASetup` 模态拦截；`Profile` 展示 UID 并支持用户名改名。人机校验这一轮也扩了面：`CaptchaWidget` 统一承载 altcha 组件与 Cupcake 主题，除注册/登录/找回/重发外，反馈、举报与换绑邮箱表单也要过它；后台剧集写路由的 CAPTCHA 已在 2026-12 移除。会话侧新增两处保护：刷新被 429 限流时保留登录态、访客的无会话 401 不再发起无效刷新（FDT-05）。
 
 ## 页面地图
 
@@ -136,6 +136,7 @@ flowchart TD
 - **`params: { _t: Date.now() }`** 是为了绕开浏览器与中间层缓存；`skipRedirect: true` 让匿名访客收到 401 时既不跳转也不弹提示，直接落到「未登录」。
 - **会话创建的重试是 1 次、间隔 1 秒**，第二次失败只 `console.error`，不影响登录态。载荷是 `{ screenWidth, screenHeight, language }`（直接读 `window.screen` 与 `navigator.language`），与登录时的 `deviceInfo` 是两套字段来源。
 - **`user-sessions/create` 在每次应用启动（含刷新）都会随 `me` 成功再发一次**，因此「我的设备」的粒度是「每个通过 `me` 校验的浏览器启动」，仅凭 cookie 的回访启动同样会计入。
+- **429 是会话有效的例外**：`/api/auth/me` 返回 429 时（刷新配额被同出口 IP 打穿），`AuthContext.initAuth` 不清快照、不置 `user=null`，而是把已有 `storedUser` 回填（快照损坏则维持未登录）后直接结束初始化（FDT-05）；刷新端点的 429 也只把错误交给调用方，不触发本地登出。
 
 ## 心跳与回前台同步
 
@@ -170,14 +171,14 @@ flowchart TD
 三个细节都是踩过坑之后定下来的：
 
 - **主题走容器选择器，不走 `theme` 属性**。altcha v3 启动时会清空组件自身的属性，`theme="cupcake"` 挂不住；`altcha/themes/cupcake.css` 是按 `[data-altcha-theme]` 容器选择器写的，所以外层 `div` 才是主题的落点。该 CSS 在 `src/main.jsx` 里全局导入（见[启动链与全局 Provider 树](../architecture/boot-and-providers.md)），组件本身不导入样式。
-- **`floating` 只在需要的地方开**。传 `"auto"` 时挑战以浮动气泡呈现（聚焦/提交时弹出），不再占表单内联空间，反馈弹窗、举报弹窗与 `AdminEpisodes` 的单集/剧集表单用这个；登录、注册、邮箱重发、友链申请保持内联。
+- **`floating` 只在需要的地方开**。传 `"auto"` 时挑战以浮动气泡呈现（聚焦/提交时弹出），不再占表单内联空间，反馈弹窗、举报弹窗用这个；登录、注册、邮箱重发、换绑邮箱、友链申请保持内联。`AdminEpisodes` 编辑页已移除 CAPTCHA。
 - **挑战地址显式补源站**：`challenge={apiUrl('/api/auth/captcha')}`。跨域直连是默认部署形态，Web Component 不会自己相对前端域名解析这个路径；调用方可以传自己的 `challenge` 覆盖。
 
-payload 只能从 `statechange` 事件拿：监听器读 `ev.detail.payload` 存进组件 state，提交时作为 `altcha` 字段随请求发送。`Login` 用 callback ref 实现（元素切换时先解绑旧监听、清空 payload 再绑新的），因为同一组件会在「登录表单」和「忘记密码表单」两个分支里各渲染一次；其余调用方多用普通 `useRef` + 一次性 `useEffect`，弹窗类还会用 `key={captchaKey}` 强制重建以重置挑战。
+payload 只能从 `statechange` 事件的 `ev.detail.payload` 获得。现在 `CaptchaWidget` **自己在内部 effect 里绑定 `statechange`**，解得 payload 后通过新增的 `onPayload` 回调交给父组件（FDT-08）：监听必须留在控件内部，因为父组件挂载时常驻 Modal 未渲染、`ref.current` 仍是 null，父组件自己的 effect 若依赖空数组会永远绑不上，表现为控件算出 payload 却一直提示 `captchaRequired`。回调用 `payloadHandlerRef` 持有最新值，监听只绑一次；旧的 `ref` 转发仍保留，`Login`/`Register`/`VerifyEmail` 的原用法继续可用。
 
-**缺 payload 现在是显式报错，不是静默吞掉。** `Login.handleSubmit`、`Register` 的提交、`FeedbackModal`、`ReportModal` 与 `AdminEpisodes` 都以 `if (!altchaPayload) { setError(t('…captchaRequired')); return; }` 开头，用户点提交会看到「请先完成人机校验」。只有 `VerifyEmail` 把 `!altchaPayload` 用在按钮 `disabled` 上，连点击都点不下去。
+**缺 payload 现在是显式报错，不是静默吞掉。** `Login.handleSubmit`、`Register` 的提交、`FeedbackModal`、`ReportModal` 与 `ChangeEmail` 都以 `if (!altchaPayload) { setError(t('…captchaRequired')); return; }` 开头，用户点提交会看到「请先完成人机校验」。只有 `VerifyEmail` 把 `!altchaPayload` 用在按钮 `disabled` 上，连点击都点不下去。
 
-当前使用点共 7 处：`Login`、`Register`、`VerifyEmail`（按邮箱重发）、`FriendLinks`（申请友链）、`FeedbackModal`、`ReportModal`、`AdminEpisodes`（剧集与单集写路由）。后端对应错误码分别是 `FBK0014`（反馈）、`RPT0007`（举报）、`EPS0040`/`EPS0041`/`EPS0042`（剧集写路由）。
+当前使用点共 7 处：`Login`、`Register`、`VerifyEmail`（按邮箱重发）、`FriendLinks`（申请友链）、`FeedbackModal`、`ReportModal`、`ChangeEmail`（换绑邮箱，FDT-04：此前漏传 altcha 会被后端一律 400）。`AdminEpisodes` 已移除 CAPTCHA。后端对应错误码包括 `FBK0014`（反馈）、`RPT0007`（举报）。
 
 仓库里**没有任何源码引用 `public/altcha.js`**，`index.html` 也没有指向它的 `<script>`。它是随包发布的离线兜底/历史副本，与 `package.json` 的 `altcha` 依赖并列存在；改动验证码接入方式时不要误以为改那个文件就会生效。
 
@@ -328,7 +329,7 @@ Passkey 是**单因素登录**：即使账号开启 2FA 也不再挑战第二因
 | 独立验证/重发 | `VerifyEmail` | `verify-email`、`resend-verification-by-email` | 依赖 `?email=`，重发需 altcha |
 | 变更邮箱 | `ChangeEmail` → `VerifyEmailChange` | `request-email-change` → `verify-email-change` | 双确认：旧密码发起，新邮箱收信确认 |
 
-`ChangeEmail` 只负责第一步：提交当前密码 + 新邮箱，`POST /api/auth/request-email-change` 成功后渲染「邮件已发送」，**页面上不显示新邮箱已生效**，真正的切换发生在 `VerifyEmailChange` 里，后者在 `/verify-email-change?token=…` 挂载时立刻 `POST /api/auth/verify-email-change`，用 `verifying`/`success`/`error` 三态展示结果并显示新邮箱，最后跳回 `/profile`。
+`ChangeEmail` 只负责第一步：提交当前密码 + 新邮箱 + **altcha payload**（`CaptchaWidget` 的 `onPayload` 提供，FDT-04：漏传会被后端一律 400），`POST /api/auth/request-email-change` 成功后渲染「邮件已发送」，**页面上不显示新邮箱已生效**，真正的切换发生在 `VerifyEmailChange` 里，后者在 `/verify-email-change?token=…` 挂载时立刻 `POST /api/auth/verify-email-change`，用 `verifying`/`success`/`error` 三态展示结果并显示新邮箱，最后跳回 `/profile`。
 
 ### 强制改邮箱拦截
 
@@ -384,6 +385,8 @@ Passkey 是**单因素登录**：即使账号开启 2FA 也不再挑战第二因
 | 登录成功固定回首页 | `Login` | 受保护页面的深链体验丢失 |
 | `AUTH.QQ_STATUS` 已登记但无人调用 | `apiEndpoints.js` | 登录页无条件渲染 QQ 按钮，不先问后端「是否启用」，于是未配置 QQ 的部署上按钮仍在、点击才报 501 |
 | `TwoFactorAuth.jsx` 已删除 | —— | 旧陷阱消失：改 2FA 界面只改 `TwoFactorPage.jsx` |
+| 后台剧集写路由已移除 CAPTCHA | `AdminEpisodes` | 不要再给剧集/单集写入补 `altcha` payload；换绑邮箱等表单仍必须带 |
+| 429 限流不清登录态 | `AuthContext` / `axiosConfig` | `/api/auth/me` 或刷新返回 429 时保留快照与 `user`，否则配额被打穿会把有效会话误登出（FDT-05） |
 
 改动账号相关代码时，按此顺序自查：**先确认端点契约**（响应标志位与状态码是前后端唯一协议，见[后端 API 地图](../integrations/backend-api-map.md)）→ **再确认凭据路径**（不要在组件里加 `Authorization`，会话续命交给拦截器）→ **最后补路由、i18n 与判空**。
 

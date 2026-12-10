@@ -1,10 +1,9 @@
 ---
-type: "参考"
+type: reference
 title: "后端契约地图（API 分组与错误语义）"
+description: "以 src/utils/apiEndpoints.js 为索引的前端消费面清单：认证、剧集、用户内容库、通知 SSE、主题、站点内容、后台 Refine 资源映射与错误码语义，并标注 429 限流、剧集媒体开关与单集链接审核等 2026-12 新增契约。"
+tags: [api-contract, endpoints, error-semantics, csrf, refine, media-review]
 openwiki_generated: true
-verified:
-  - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
 sources:
   - id: openwiki-source-b60ceaf48fd6cd2af5937725
     resource: repo://esa.jsonc
@@ -24,8 +23,6 @@ sources:
     resource: repo://src/components/AdminEmailSettings.jsx
   - id: openwiki-source-602012ce5f31c1a198602c86
     resource: repo://src/components/AdminEpisodes.jsx
-  - id: openwiki-source-05007d2cfef63d4d4aef807e
-    resource: repo://src/components/AdminEpisodeTrash.jsx
   - id: openwiki-source-d0c941a46f54372af2fc3ea2
     resource: repo://src/components/AdminFeedback.jsx
   - id: openwiki-source-11c92b2033df029713925335
@@ -42,8 +39,6 @@ sources:
     resource: repo://src/components/DeleteAccount.jsx
   - id: openwiki-source-8e2cf47532f4659008db992a
     resource: repo://src/components/EpisodeDetail.jsx
-  - id: openwiki-source-515cac064a539c5de93abe92
-    resource: repo://src/components/EpisodeVersionHistory.jsx
   - id: openwiki-source-a66c99cb4af007aef4a2b7ca
     resource: repo://src/components/FolderShareModal.jsx
   - id: openwiki-source-1d160b0a5a99aa918edefd21
@@ -56,6 +51,8 @@ sources:
     resource: repo://src/components/Profile.jsx
   - id: openwiki-source-d3a55d81ddd0837a36ac0285
     resource: repo://src/components/SharedFolder.jsx
+  - id: openwiki-source-30bd62f5fd6623d324513d0d
+    resource: repo://src/components/SingleEpisodeManager.jsx
   - id: openwiki-source-7e928ce9bc440cb586b778ee
     resource: repo://src/components/ThemeColorPicker.jsx
   - id: openwiki-source-60afaaf20197f317d132c4b1
@@ -98,7 +95,10 @@ sources:
     resource: repo://src/utils/refineDataProvider.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:11:17.720Z" }
+verified:
+  - by: openwiki/0.7.2
+    at: 2026-12-09T18:11:17.720Z
 ---
 
 
@@ -230,7 +230,9 @@ flowchart TD
 
 `GET /api/episodes/:id` 还有一个**响应头契约**：待审核/未通过的剧集，后端返回 `X-Robots-Tag`，前端同时动态插入 `<meta name="robots" content="noindex, nofollow">` 作为 SPA 端兜底（`EpisodeDetail` 注释明确"后端同样对该情形返回响应头"）。
 
-**写路由现在要带 Altcha 载荷。** `POST /api/episodes`、`PUT /api/episodes/:id`、`POST /api/episodes/:id/episodes`、`PUT /api/episodes/single/:id` 的请求体都含 `altcha: <payload>`（由 `AdminEpisodes` 里那个 `floating="auto"` 的 `CaptchaWidget` 提供）；payload 为空时前端直接拦下报 `adminEpisodes.captchaRequired`，不发请求。后端对应错误码是 `EPS0040` / `EPS0041` / `EPS0042`，三者在校验链里的位置并不一致（`EPS0042` 排在业务校验之后）。另有一条角色规则：`admin.role === 'creator'` 时前端提交前 `delete submitData.platformLinks`（后端 `EPS0039`，播放链接由管理员审核设置），由于更新是 `$set` 语义，省略字段等于保持原值。
+**剧集 / 单集写入已移除 Altcha 载荷，改为媒体开关与链接审核。** `POST /api/episodes`、`PUT /api/episodes/:id`、`POST /api/episodes/:id/episodes`、`PUT /api/episodes/single/:id` 的请求体不再带 `altcha`，`AdminEpisodes` 编辑页也不再挂载 `CaptchaWidget`；登录、注册、反馈、举报、换绑邮箱等表单仍保留 CAPTCHA。媒体写入受单集查询 `GET /api/episodes/:id?manage=1`（带 `viewer=admin._id`）返回的 `episodeMediaEnabled` 开关约束：为真才能写 `extraVideos`（花絮/预告）与单集 `coverImage`（16:9、960×540 上传），否则前端报 `adminEpisodes.mediaUnavailable`。
+
+创作者提交单集播放链接或新封面走审核而非立即生效：请求体带 `linkReviewRevision`（取 `linkReview.revision`），新值进 `linkReview`（`revision`/`status`/`note`），由管理员通过新增的 Refine 资源 `review-single-links` 在「单集链接」页签审核（`PUT /api/review/single-links/:id`，体含 `mediaReview: true`、`revision`、`status`、`note`，驳回必须填 note）；服务端未返回 `singleLinkReviewEnabled` 时创作者带链接提交会被前端拦为 `adminEpisodes.linksReviewUnavailable`。管理员直接改链接立即生效，若该单集有 `linkReview` 会提示覆盖审核值。更新走 `$set` 语义，未变化的 `coverImage` / `platformLinks` 会被前端省略以保持原值。
 
 ### 用户内容库：收藏、文件夹、历史、关注、评分
 
@@ -347,6 +349,7 @@ flowchart LR
 | `my-episodes` | `/api/creator/my-episodes` | `{list,...}`，fetchAll `limit=200` |
 | `episode-trash` | `/api/episode-trash` + `DELETE :id` | `{list,...}`，server 分页 |
 | `review-pending` / `review-all` | `/api/review/pending|all` | `{list,...}`，server 分页 |
+| `review-single-links` | `/api/review/single-links` | `{list,...}`，server 分页；供AdminReview「单集链接」页签审核创作者提交的单集封面与播放链接 |
 | `review-all-full` | `/api/review/all` | 同上但 fetchAll，供权限分配下拉拉全量 |
 | `friend-links` | `/api/friend-links(/all)` | 数组，client 过滤/分页 |
 | `creators` | `/api/admin/creators` | 数组 |
@@ -365,7 +368,7 @@ flowchart LR
 | 待办 | `GET /api/admin/pending-counts` → `{ episodes, friendLinks, themes, feedbacks, reports }` 等徽标计数 |
 | 用户 | `POST /api/admin/register`、`DELETE /api/admin/users/:id`、`PUT /api/admin/role/:id`、`PUT /api/admin/user-admin-access/:id`（迁移页的写操作经 `meta.endpoint` 直达） |
 | 剧集与创作者 | `GET /api/admin/creators`、`POST /api/episodes/upload`、`PUT /api/admin/creator-profiles/:id/approve`、`PUT /api/admin/creator-profiles/:id/reject`、`GET·PUT /api/creator-profile/my-profile`、`GET /api/creator-profile/by-creator/:id` |
-| 审核 | `PUT /api/review/approve/:id`（体 `{ note, expectedUpdatedAt? }`：后者是审核人所看内容的 `updatedAt` 毫秒值，供后端做审批内容绑定校验，内容被改写时返回 409 REV0007）、`PUT /api/review/reject/:id`（体 `{ note }`）、`PUT /api/review/assign-editor/:id`、`PUT /api/review/remove-editor/:id`（体 `{ editorId }`） |
+| 审核 | `PUT /api/review/approve/:id`（体 `{ mediaReview: true, note, expectedUpdatedAt? }`：`mediaReview` 用于含 `extraVideos` 的媒体审核，含媒体且未查看详情时前端先跳到详情再审批；`expectedUpdatedAt` 是审核人所看内容的 `updatedAt` 毫秒值，供后端做审批内容绑定校验，内容被改写时返回 409 REV0007）、`PUT /api/review/single-links/:id`（体 `{ mediaReview: true, revision, status, note }`，驳回必须填 note）、`PUT /api/review/reject/:id`（体 `{ note }`）、`PUT /api/review/assign-editor/:id`、`PUT /api/review/remove-editor/:id`（体 `{ editorId }`） |
 | 分类/轮播 | 与"内容读取"一节同一组端点，后台以管理身份调用增删改接口 |
 | 站点内容与邮件 | 见上一节；后台超管专属（非超管被 `navigate('/admin/dashboard')` 挡回） |
 | 公告 | `GET·POST /api/announcements`、`PUT·DELETE /api/announcements/:id`、`POST /api/announcements/:id/send-email`、`POST /api/announcements/:id/send-notification`；用户侧读 `GET /api/announcements/active?channel=banner` 或 `?channel=popup` |
@@ -413,7 +416,8 @@ flowchart LR
 
 | 状态 / 条件 | 归属 | 前台效果 |
 | --- | --- | --- |
-| `401` | 响应拦截器 1 | 先 `POST /api/auth/refresh` 并重试一次原请求；刷新失败或命中跳过名单才清 `localStorage.user`、派发 `auth:session-expired`、必要时整页跳 `/login`。代码注释说明后端在 access cookie 被浏览器按 `maxAge` 丢弃时返回 `401(noToken)` |
+| `401` | 响应拦截器 1 | 先由 `hasSessionHint()` 判断本地有无 `localStorage.user`：访客直接 reject 不发 refresh（避免打穿出口 IP 配额，FDT-05）；有会话则 `POST /api/auth/refresh` 并重试一次原请求；刷新失败或命中跳过名单才清 `localStorage.user`、派发 `auth:session-expired`、必要时整页跳 `/login`。代码注释说明后端在 access cookie 被浏览器按 `maxAge` 丢弃时返回 `401(noToken)` |
+| `429`（仅刷新端点） | `refreshAccessToken` | 刷新配额被同出口 IP 耗尽，**会话本身仍有效**：按 `Retry-After`（封顶 3 秒）等待并重试一次，仍限流返回 `rateLimited`，401/419 两条链据此保留登录态、只把错误交给调用方，不登出、不跳登录页（FDT-05） |
 | `419` | 响应拦截器 3 | 视为 access token 过期，同样刷新并重试；失败时**自行**复制一份登出逻辑（链尾拿不到前一段收尾），并 `reject` 刷新请求的错误 |
 | `403` + body `forceEmailChange` | 响应拦截器 1 | 不登出，只把 `forceEmailChange` 写入快照并派发 `auth:force-email-change`，`App` 弹出不可关闭的强制改邮箱 Modal（调用 `PUT /api/auth/change-email`，成功后建议登出） |
 | `409`（仅刷新端点） | `refreshAccessToken` | 当作**成功**：另一标签页刚轮换了同一枚 refresh token，浏览器 cookie 已更新，直接重试原请求 |
@@ -456,7 +460,7 @@ flowchart LR
 - **新增**：优先登记到 `API`（按领域分组，带参数用工厂函数），再在组件里引用；不要把新字面量写进组件，除非它确实是特殊通道（如 `EventSource`）。
 - **改路径**：全仓库搜索字面量（含模板字符串）与注册表两侧；同时检查第 5、6 条的耦合点（缓存正则、离线队列、静态 `index.html`、`/uploads` 校验）。
 - **改响应**：先确认前端是否有双形态兼容分支（列表、verify、通知列表），再决定是否保留旧字段；`content` 是 JSON 字符串的端点要同时改 `JSON.parse` 一侧。
-- **改状态码语义**：`401`/`419`/`409`/`403+forceEmailChange`/`5xx` 五个语义点是被拦截器写死的，改动会直接影响登录态存续与全局提示；相关流程细节见[HTTP 层、CSRF 与双 Token 刷新](../architecture/http-and-session.md)。
+- **改状态码语义**：`401`/`419`/`429`/`409`/`403+forceEmailChange`/`5xx` 六个语义点是被拦截器写死的，改动会直接影响登录态存续与全局提示；`429` 表示限流而非会话失效，必须保留登录态；相关流程细节见[HTTP 层、CSRF 与双 Token 刷新](../architecture/http-and-session.md)。
 - **新增后台页**：沿用 `adminApi` + `GET /api/admin/verify` 的鉴权模型（cookie），不要引入 `Authorization` 头；角色可见性仍由后端最终判定，前端只做体验层，详见[管理后台：布局、角色可见性与待办](../systems/admin-console.md)。
 
 ## 验证

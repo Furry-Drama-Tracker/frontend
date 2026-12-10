@@ -1,7 +1,7 @@
 ---
 type: system
 title: 管理后台：布局、角色可见性与待办
-description: 归纳 /admin/* 管理后台的外壳与校验链（AdminLayout 二次 verify、心跳、登出、useOutletContext 传 admin）、仪表盘按 creator/admin/superadmin 分层的入口与 pending-counts 红色 Tag 徽章、各管理页按职责域的边界，以及 adminApi + Refine + AdminResponsiveTable（桌面表格／移动卡片）的共用模式与新增后台页的同步清单。
+description: 归纳 /admin/* 管理后台的外壳与校验链（AdminLayout 二次 verify、心跳、登出、useOutletContext 传 admin）、仪表盘按 creator/admin/superadmin 分层的入口与 pending-counts 红色 Tag 徽章、各管理页按职责域的边界，以及 adminApi + Refine（含 review-single-links 单集链接审核）+ AdminResponsiveTable（桌面表格／移动卡片）的共用模式与新增后台页的同步清单。
 tags: [admin-console, role-visibility, pending-counts, admin-layout, react-router]
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
@@ -70,10 +70,10 @@ sources:
     resource: repo://src/utils/clearClientData.js
   - id: openwiki-source-56ece19ff58ff888bdcfad24
     resource: repo://src/utils/refineDataProvider.js
-generated: { by: "workbuddy", at: "2026-12-02T06:01:58.390Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:11:17.720Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-02T06:01:58.390Z
+    at: 2026-12-09T18:11:17.720Z
 ---
 
 # 管理后台：布局、角色可见性与待办
@@ -229,14 +229,14 @@ flowchart TD
 | 页面 | 职责 | 主要接口 |
 | --- | --- | --- |
 | `AdminEpisodes` | 剧集与单集的全量增删改、封面/图片上传、版本历史 | `/api/episodes`、`/api/episodes/single/*`、`/api/episodes/upload`、`/api/episodes/:id/resubmit` |
-| `AdminReview` | 待审队列、审批/驳回、授权编辑人 | `/api/review/pending`、`/api/review/all`、`/api/review/approve/:id`、`/api/review/reject/:id`、`/api/review/assign-editor/:id` |
+| `AdminReview` | 待审队列、剧集与媒体（extraVideos）审批/驳回、单集封面与播放链接审核、授权编辑人 | `/api/review/pending`、`/api/review/all`、`/api/review/single-links`、`/api/review/approve/:id`、`/api/review/single-links/:id`、`/api/review/reject/:id`、`/api/review/assign-editor/:id` |
 | `AdminEpisodeTrash` | 被删除/被拒剧集的收容、版本快照、恢复与彻底删除 | `/api/episode-trash`、`/api/episode-trash/:id/versions`、`/api/episode-trash/:id/restore` |
 | `AdminCreatorProfile` | 创作者编辑自己的展示主页（含待审内容回填） | `/api/creator-profile/my-profile` |
 | `AdminCreatorProfiles` | 超管管理所有创作者主页并审批其修改 | `/api/admin/creator-profiles`、`/:id/approve`、`/:id/reject` |
 
-这一组的分工对应剧集从创作、送审、上架到删除的生命周期；审核状态语义（`pending`/`approved`/`rejected`）通过共享的 `ReviewStatusBadge` 组件统一呈现。`AdminReview` 的审批请求自 2026-11 起携带**乐观并发绑定**：approve 请求体带上审核人所看内容的 `updatedAt` 毫秒值（`expectedUpdatedAt`，非法输入在序列化时剔除），送审内容在查看后被创作者改写时后端回 409 REV0007，前端失败路径也会刷新表格让审核人看到新内容。剧集审核与版本变更的完整流程见 [剧集发布与审核](../workflows/episode-publishing-and-review.md)。
+这一组的分工对应剧集从创作、送审、上架到删除的生命周期；审核状态语义（`pending`/`approved`/`rejected`）通过共享的 `ReviewStatusBadge` 组件统一呈现。`AdminReview` 的审批请求自 2026-11 起携带**乐观并发绑定**：approve 请求体带上审核人所看内容的 `updatedAt` 毫秒值（`expectedUpdatedAt`，非法输入在序列化时剔除）与 `mediaReview: true`；含 `extraVideos` 的剧集需先查看详情再审批，送审内容在查看后被创作者改写时后端回 409 REV0007，前端失败路径也会刷新表格让审核人看到新内容。新增的「单集链接」页签用 `review-single-links` 资源列出待审的封面/链接变更，通过 `PUT /api/review/single-links/:id` 审批（驳回必须填 note）。剧集审核与版本变更的完整流程见 [剧集发布与审核](../workflows/episode-publishing-and-review.md)。
 
-`AdminEpisodes` 是唯一按角色分裂数据源与列的页面：creator 走 refine 资源 `my-episodes`（`GET /api/creator/my-episodes`，fetchAll `limit=200` 循环拉全量）、其他角色走资源 `episodes`（`GET /api/episodes`，server 分页 `page/limit=20`、`sort=latest`，仅返回 approved），搜索为客户端过滤（creator 视图）或服务端 `search` 参数（admin 视图）；creator 视图把"审核状态"列换入、隐藏"创建者"与"授权编辑"列、没有删除按钮，且仅在 `reviewStatus === 'rejected'` 时出现"重新提交"按钮（`POST /api/episodes/:id/resubmit`）。单集管理表单的「显示序号」字段（`episodeLabel`）改为**必填并自动预填「第N集」**（`formatEpisodeLabel(n)`，空提交被 `episodeLabelRequired` 拦截），编辑读取回退链 `episodeLabelCustom ?? episodeLabel ?? formatEpisodeLabel(episodeNumber)`；单集「标题」同样是提交前手动校验的必填项：`Form.Item` 的 `required` 只渲染星号、没有 `rules`，空标题会被 `titleRequired` 在后端 400 之前拦下。创作者的**单集播放链接是角色门禁**：表单对 creator 不渲染链接编辑器（只显示"链接由管理员审核后设置，如需修改联系管理员"提示，`linksAdminOnly`），提交时直接从请求体剔除 `platformLinks`，后端对创作者提交链接返回 403 EPS0039（链接由管理员审核设置，见 backend ADR-022）；省略字段在 `$set` 语义下保持原值，因此编辑既有带链接的单集时，表单预填的旧链接也不会被回传。单集列表新增**排序序号列**（按当前数组顺序渲染 `index + 1`，与 `episodeLabel` 的显示序号解耦），排序有两条入口、共用同一段保存逻辑：桌面是**拖拽**（`handleSingleDrop` 用 `dataTransfer` 里的 id 定位源行与目标行），窄屏（`useMediaQuery('(max-width: 768px)')` 命中）时在每张卡片操作列渲染「上移 / 下移」按钮（`moveSingleEpisode(id, ±1)`，首行禁用上移、末行禁用下移），两者都先在前端数组内 splice 重排、再交给 `persistSingleEpisodeOrder` 重排 `episodeNumber` 并按并发 5 批量保存（只提交有变化的行，携带未改动的 `episodeLabel`，因此自定义显示序号不随排序漂移）；列表下方的提示文案也随之切换 `adminEpisodes.mobileReorderHint` / `reorderHint`。剧集标签输入支持中英文逗号混排（`split(/[,，]/)` 后逐项 trim 去空）。删除操作本身是软删除，记录进入回收站，由 `AdminEpisodeTrash` 承接恢复或彻底清除。
+`AdminEpisodes` 是唯一按角色分裂数据源与列的页面：creator 走 refine 资源 `my-episodes`（`GET /api/creator/my-episodes`，fetchAll `limit=200` 循环拉全量）、其他角色走资源 `episodes`（`GET /api/episodes`，server 分页 `page/limit=20`、`sort=latest`，仅返回 approved），搜索为客户端过滤（creator 视图）或服务端 `search` 参数（admin 视图）；creator 视图把"审核状态"列换入、隐藏"创建者"与"授权编辑"列、没有删除按钮，且仅在 `reviewStatus === 'rejected'` 时出现"重新提交"按钮（`POST /api/episodes/:id/resubmit`）。单集管理表单的「显示序号」字段（`episodeLabel`）改为**必填并自动预填「第N集」**（`formatEpisodeLabel(n)`，空提交被 `episodeLabelRequired` 拦截），编辑读取回退链 `episodeLabelCustom ?? episodeLabel ?? formatEpisodeLabel(episodeNumber)`；单集「标题」同样是提交前手动校验的必填项：`Form.Item` 的 `required` 只渲染星号、没有 `rules`，空标题会被 `titleRequired` 在后端 400 之前拦下。创作者的**单集封面与播放链接走审核而非角色门禁**：表单现在允许 creator 编辑 `platformLinks` 与 `coverImage`，提交时附加 `linkReviewRevision`（取 `linkReview.revision`），新值进 `linkReview` 待管理员在「单集链接」页签审核（若服务端未返回 `singleLinkReviewEnabled` 则前端拦为 `linksReviewUnavailable`）；管理员编辑页若遇到 `linkReview` 会提示覆盖审核值。更新仍走 `$set` 语义，未变化的 `coverImage` / `platformLinks` 会被前端剔除以保持原值。剧集编辑页还新增 `extraVideos`（花絮/预告，最多 50 条，含封面上传）与单集预览封面，写入受 `episodeMediaEnabled` 开关约束；剧集编辑页的 CAPTCHA 已移除。单集列表新增**排序序号列**（按当前数组顺序渲染 `index + 1`，与 `episodeLabel` 的显示序号解耦），排序有两条入口、共用同一段保存逻辑：桌面是**拖拽**（`handleSingleDrop` 用 `dataTransfer` 里的 id 定位源行与目标行），窄屏（`useMediaQuery('(max-width: 768px)')` 命中）时在每张卡片操作列渲染「上移 / 下移」按钮（`moveSingleEpisode(id, ±1)`，首行禁用上移、末行禁用下移），两者都先在前端数组内 splice 重排、再交给 `persistSingleEpisodeOrder` 重排 `episodeNumber` 并按并发 5 批量保存（只提交有变化的行，携带未改动的 `episodeLabel`，因此自定义显示序号不随排序漂移）；列表下方的提示文案也随之切换 `adminEpisodes.mobileReorderHint` / `reorderHint`。剧集标签输入支持中英文逗号混排（`split(/[,，]/)` 后逐项 trim 去空）。删除操作本身是软删除，记录进入回收站，由 `AdminEpisodeTrash` 承接恢复或彻底清除。
 
 ### 站点外观与内容
 
@@ -283,7 +283,7 @@ flowchart TD
 后台页面在实现上高度同构，改动时按这些共同点定位能少走很多弯路：
 
 - **传输层：`adminApi`**。`src/utils/adminApi.js` 只是 `axios` 的五个方法别名，刻意不加任何 `Authorization` 头，认证完全依赖 httpOnly cookie。因此所有后台请求都会经过 `src/utils/axiosConfig.js` 的全局拦截器：请求侧为写操作挂 `X-XSRF-TOKEN`；响应侧遇到 `401` 先尝试 `/api/auth/refresh` 再重试，最终失败时因为路径以 `/admin` 开头会**整页跳转** `/login`；遇到 `419` 走同一套刷新逻辑；遇到 `403` 且带 `forceEmailChange` 则触发强制改邮箱流程。对后台的直接后果是：任何一次权限失效都会导致整页卸载重载，页面上未提交的编辑内容随之丢失。
-- **列表与数据层**：15 个列表/CRUD 页走 Refine（`useTable`/`useList`/`useCreate`/`useUpdate`/`useDelete`/`useCustomMutation`），表格用 Arco `Table`（**必须用 `columns` props 传列，`<Table.Column>` children API 在当前版本渲染为空**），分页条用 Arco `Pagination` 且渲染条件按 `result.total > 0`（按当前页数据判空会让空页的分页条消失、把用户卡死）。分页模式：client（`AdminUsers`、`AdminFriendLinks`、`AdminEpisodes` creator 视图；provider 返回全量、refine 内部切片，**dataProvider 不得再切片，否则双重分页第 2 页起为空**）与 server（`episodes`/`episode-trash`/`review-*`/`reports`/`feedback`/`audit-logs`）并存；fetchAll 类资源（`admin-users`/`my-episodes`/`review-all-full`）按 `limit=200` 循环依赖 `totalPages`。其余 8 个手写页保持 `adminApi` + 原生按钮组。
+- **列表与数据层**：15 个列表/CRUD 页走 Refine（`useTable`/`useList`/`useCreate`/`useUpdate`/`useDelete`/`useCustomMutation`），表格用 Arco `Table`（**必须用 `columns` props 传列，`<Table.Column>` children API 在当前版本渲染为空**），分页条用 Arco `Pagination` 且渲染条件按 `result.total > 0`（按当前页数据判空会让空页的分页条消失、把用户卡死）。分页模式：client（`AdminUsers`、`AdminFriendLinks`、`AdminEpisodes` creator 视图；provider 返回全量、refine 内部切片，**dataProvider 不得再切片，否则双重分页第 2 页起为空**）与 server（`episodes`/`episode-trash`/`review-*`/`reports`/`feedback`/`audit-logs`）并存；fetchAll 类资源（`admin-users`/`my-episodes`/`review-all-full`）按 `limit=200` 循环依赖 `totalPages`；新增的 `review-single-links` 走 server 分页。其余 8 个手写页保持 `adminApi` + 原生按钮组。
 - **窄屏列表：`AdminResponsiveTable`**。它是 Arco `Table` 的响应式包装：桌面直接透传 `columns`/`data`/`rowKey`/`expandedRowRender` 等全部 props，移动端（`useMediaQuery('(max-width: 768px)')`）把每行渲染成一张卡片：第一个数据列当卡片标题、最后一列当操作行、其余列变成「标签 / 值」对，空值显示 `-`。列可用 `mobile: 'title' | 'actions' | 'hidden'` 覆盖默认分派，`mobileActions={false}` 可关掉「末列即操作行」的推断；加载态是一个居中的 `<Spin>`，空态优先用调用方传入的 `noDataElement`。当前 **7 个页面**用了它：`AdminEpisodes`、`AdminUsers`、`AdminCategories`、`AdminReview`、`AdminEpisodeTrash`、`AdminAuditLogs`、`AdminFriendLinks`；样式在 `src/styles/admin.css` 的 `.admin-mobile-card*` 一组，断点 768px 在 JS 常量与 CSS `@media` 两处各写一遍，改一处不会带动另一处。其余后台页仍在用裸 `Table`，所以后台的移动端体验并不统一，新增列表页应直接用 `AdminResponsiveTable`。**移动端专属操作**的现成范例是 `AdminEpisodes` 单集卡片上的「上移 / 下移」（`isMobile &&` 条件渲染在操作列里），因为 HTML5 拖拽在触摸设备上不可用，这类交互必须另给按钮。
 - **页面头部**。规范是项目自有 `admin.css` 的 `.admin-page-header`（左 `.admin-page-title`/`.admin-page-desc`、右 `.admin-page-actions`）骨架，覆盖全部后台页面：标题不带 emoji、配色走 CSS 变量。新后台页直接沿用该骨架，不要再手写 flex + `<h2>` 头部。
 - **内容编辑表单**。剧集新增/编辑与管理员新增账号是整页表单；迁移后的分类、轮播图、友链、创作者主页等用 Arco `Modal` + Arco `Form`（layout vertical，提交走 refine mutations）。两种形态并存：重表单（多字段+上传+裁剪）用整页，轻表单用 Modal。
@@ -324,6 +324,6 @@ flowchart TD
 
 ## 验证与运维
 
-仓库没有配置测试运行器（`AGENTS.md` 明确"No test runner is configured"），后台改动的验证依赖 `npm run lint`（`--max-warnings 0`）、`npm run build` 与手工走查。手工走查最小路径：用三种角色分别登录后台，确认仪表盘卡片集合与上表一致；对每个组件内角色门页面直接输入 URL，确认重定向到 `/admin/dashboard`；确认 `pending-counts` 各字段为 0 时无徽章、非 0 时红色徽章出现在正确卡片上。本地联调可接真实后端（Vite 将 `/api` 与 `/uploads` 代理到 `localhost:5000`），或用仓库根 `mock/server.mjs`（忠实复刻后端契约：错误信封、CSRF 三态、各端点信封差异、三角色演示账号），`node mock/server.mjs` 后即可无 MongoDB 走查全部页面。
+仓库没有配置测试运行器（`AGENTS.md` 明确"No test runner is configured"），后台改动的验证依赖 `npm run lint`（`--max-warnings 0`）、`npm run build` 与手工走查。手工走查最小路径：用三种角色分别登录后台，确认仪表盘卡片集合与上表一致；对每个组件内角色门页面直接输入 URL，确认重定向到 `/admin/dashboard`；确认 `pending-counts` 各字段为 0 时无徽章、非 0 时红色徽章出现在正确卡片上。本地联调必须接真实后端（Vite 将 `/api` 与 `/uploads` 代理到 `localhost:5000`）；旧文档提到的仓库根 `mock/server.mjs` 已删除（`mock/` 目录整体不存在），不要再按旧说明去 `node mock/server.mjs`。
 
 相关阅读：[路由与守卫](../architecture/routing-and-guards.md)、[后端接口地图](../integrations/backend-api-map.md)、[剧集发布与审核](../workflows/episode-publishing-and-review.md)、[站点设置与公告](./site-settings-and-announcements.md)、[主题与图标](./theming-and-icons.md)。

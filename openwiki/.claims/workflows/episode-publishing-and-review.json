@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ff5f6810289a1d726387b1e2cea9b042f02d77c0d4178f7d4a5fc1ef92475fd3",
+  "pageVersion": "sha256:e7405da3d0dce0a0e9d974290958975ec45ee4f7d4fcb1c83b718a8d3b8e7c9a",
   "claims": [
     {
       "id": "claim_f80e697a40fd4c19ab80f0e133e9549e",
       "statement": "AdminEpisodes 按 admin.role 分裂读数据源：页面只算 episodesResource = isCreator ? 'my-episodes' : 'episodes' 并把 useTable 的 pagination.mode 设为 client/server；my-episodes 在 RESOURCES 里是 clientSide + fetchAll（provider 以 limit=200 循环、读 totalPages、硬上限 100 页），episodes 是 serverPagination（page/limit=20、sort=latest）；两者响应形状由 extractList 按 listKey 提取（episodes→episodes，my-episodes→list），包装字段写错不会报错、只会静默空列表。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L94-L107",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L86-L99",
           "version": "repo-lines-v1:sha256:db7c5e81c01056656315c7d8714713db3ce5fad199de42b6f282dd2df20deb2e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxN2VhNDA4YjAyZDNjZmUyYzQyMjJhMjdkYzM3ZTY3M2RkZDBjNWE2MDAxMmY4MDdjY2YwMTI0MGY5OWUxZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3YzkwZWRlMTk3MjgwNDQ0ODllODIzMzRiOThiMmIyM2IzNzE4NmY2ZTY5MTMxNWFmMjdkZWI3YTM5NmM4OGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxM2JlOGM1ZTIzNzk1ZDRlM2IyMjZmNjY4OGMyYWExOTJjMGYwNDk2YTBjYzY1YTE1ODhjMDJkMTQ2ZjRmM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlMTc3MTc0NzA0YzgxOTVjZDVmMDUzNzBjNjg0NmI5ZmVkODQwNDE2ODhhNzZmMzIzMGViODk5ZWEzZThmZjgifQ"
         },
         {
-          "resource": "repo://src/utils/refineDataProvider.js#L289-L310",
+          "resource": "repo://src/utils/refineDataProvider.js#L294-L315",
           "version": "repo-lines-v1:sha256:3489e0f4d6c845b6760765d4d50571adb7a399b4dad02ac6da21923291f2f0bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1MmY0MWNmNTU4MmJlNjM0YmJmMjk2OTNkZjNmMjAyZDAxM2YwN2ExZmI0NjA2MTRmNmU1ODhjYThmZGM0NDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxYmY3NzdmNzYwNmQ3ZjU0Zjk4MWFmNTYyM2E1MjBhN2ZiMGExZDUwOWY5Y2RmMjk5MGM3MGMwNDkzNzAxNDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhNTE5ODAzZTcyMGYxNjdmNWM4MGRjYmEzMDkwMDhmNmJiYzU1MjdmN2VjZWM1NjJiZTQ2NjA3NTQ1NWFmNmIifQ"
         },
         {
@@ -22,11 +22,15 @@
     },
     {
       "id": "claim_9c811976a2594b0a91270f8f1187eb94",
-      "statement": "剧集写入路径不按角色分支：新建 POST /api/episodes（仅校验封面/标题/描述/总集数，不带 altcha）、编辑 PUT /api/episodes/:id（必须带 altcha，否则本地报 captchaRequired 不发请求；creator 提交进 pendingChanges、admin 直接落库由后端按角色分流）由同一份代码对所有后台角色发出，创建者与授权编辑（allowedEditors）的权限判定完全在后端；删除由管理侧专门按钮发出且不带 altcha。",
+      "statement": "剧集写入路径不按角色分支：新建 POST /api/episodes（校验封面/标题/描述/总集数、非空 extraVideos 一并提交，不带 altcha）、编辑 PUT /api/episodes/:id（only 校验封面，extraVideos 有改动时要求 episodeMediaEnabled 否则 mediaUnavailable；creator 提交进 pendingChanges、admin 直接落库由后端按角色分流）由同一份代码对所有后台角色发出；创建者与授权编辑（allowedEditors）的权限判定完全在后端；删除由管理侧专门按钮发出。剧集写入已移除 ALTCHA payload。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L311-L357",
-          "version": "repo-lines-v1:sha256:62cb052b461f3c7d22caaa5121e9509b0d2559924726dc3bb004417b4a7c661d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlZmU3ZWE5YTM0M2M5MDI5ZjAxNjJhMzAyOGZjZWMzYTc3ZGQ5YzFhZDhhZDVmMmU2N2ViYjcxNmM4NzQ5OTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhMGNkODE0M2I1MDNkNmU5ZDk3YWFiYjJkM2YyOTE1M2RkYTYzNzdkMWY4OWE5MGI2NzA1ZTgxYjFkYTIzMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjOWE1MmY3MjFjMmFmZjQ0NDA3NGRiZDdhMzYzZTE2NWFhYTI3NGY0NzBkMGI0MjA4YzgzOGE5NWQ1MGU3M2YifQ"
+          "resource": "repo://src/components/AdminEpisodes.jsx#L192-L266",
+          "version": "repo-lines-v1:sha256:d8dc2febe235ae6e5418e4d495c976511ec6ec4719dd38217fbad3748c8bff02:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyYjA0YTg4ZDY2MjZjMzU3MjBhYzM5N2EwZTM5MjgyOGM2ZTMxZTVjNGQ4ZjFhMzE1NjhiYzQxZWY0ZTcxNzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYTk1MGFhMjcxNTc5ZWI2ODI0OGQzOTAzZTJhMWU2ZTAyYmY0MjViMTlhMDgxZWVkYzc1MTI0NGRhZDQyOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmYzE3MTA0N2E2YWI4YTAyNTY5NjZkMzEwNGE2MWVhNmI5NDk4YzY1MDMyZDhmOWY0N2RmMmUyNzNiMzhiMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0MmU1YjJkY2JjMDI5YzhiZmVlZmJjN2UwZDA1MmJmOTE2NjE2NmQ0NTQwOGM0MDA4MzI3ZjcxNzc4OGMyM2YifQ"
+        },
+        {
+          "resource": "repo://src/components/AdminEpisodes.jsx#L276-L352",
+          "version": "repo-lines-v1:sha256:5b9bb83788de96359fa40bfe1e433a1cf51776ee54db576a046f768d8f37e13b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNDQzMWJjYzUyZTJiYTkzZTc1ZjllZjJmN2Q0ODNiMjg5YWZkYWQwN2Q0NTRkMmU0MjQ1NzAxZTc4NTNjNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxYjlhNjZmNWU0MDliYmVkZDFjY2Q1ZDdjNDA3YzIyNjU5NDNjZjAwNWY2ZDhlZTdhZjdiMTlkMjVmNjc4YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZTM3MjVkYTAwMmI0NmVkOGI0ZGU4ODAwM2FkOTcxMGRjYWYxOGQ1N2M0NzAxZGMzYmVmZjBiMmM1Y2IxM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlZjQxZTU4ZmU1NjYxZTYxODM0YmM4M2I0MDYyOTE1ZjU0ZmVkZjI5ZGQwOWNlY2U3NTZmZGE2NDE2MTQ1ZjQifQ"
         }
       ]
     },
@@ -39,19 +43,19 @@
           "version": "repo-lines-v1:sha256:45286bad5a118301ea4ac792fec89a4f0ea192a1291d327e3da54cd39e087770:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwZjNkMTVkNDM3ZTFkZmQ3ZTQwYTU5Njg1ZDVmZjk2YjY5NjVkNWM1MmVhYjJlZjUwN2E4OGJmMzU5YjhhMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwNGFlODhiMTM0ZjZjZGM2ODJhOTc1MWU1NjI1N2JlZDc2YzliYmM1NzdkN2FkYzA3NjZkZTYwNTQ2ODQxOWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmZWNmM2QzZmE0ZGFmNDJkMmQyMzJkYjMwNDAyNGEyMWEwNjhmNzY0MjQ3NWU4NGI0YWE2MjhhNjgwMWE2MWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyYzM4OTZkZjY3ZDU2MmNhZDc0YmYwNTI4NWI5Mzk3ZmJmYzE1NTc5OGFhM2RlNjZlM2Y5ZTViODkxNTZkMTAifQ"
         },
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L1237-L1254",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L1300-L1317",
           "version": "repo-lines-v1:sha256:2076f846f071998657ec1ccf4626273d3989540bd1b5097ca00e202bd2e37ca5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYTk1NzdiZWJjMmI5NjRjYjk1ZDBjZThkMjlkMGM0Y2Y4ZmFiNWRiYTZhN2Q3MWJlOWExNTVjMzdlNzE3OGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkYTU5M2ViODNjNzlmZTljNmQyNjhkMWMxYjg3ODdhMDkyODEwODYyYjIxZmU4YTFkMTYyZjRmMWQxZjMxMWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmMjRmYWNhZjgwNWJiNmVkNzY1ZjhmMjc4ZGQwY2I0MTI2OTgxZTY4MGZiYjk0NzUxNzRkYjU3NzZlMmJiODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5OWJiNmQyOTM2ODEyYjJlYzYxMzVlMWUyOTkyMTk3NWRiMDY5ZDkwZTFmMDkwOTVmZmNmMGRhMTRlZWYyY2QifQ"
         },
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L140-L142",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L133-L135",
           "version": "repo-lines-v1:sha256:d505e9497074d04658681be8816e3904c8f1c6389f76d704d5fbd3fc17170e5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTk2NmZiZmE4ODk5OGRhNzQ2NTZjNTAxOTQ5NTZjMjVmMDg0OTQ1NzY2MGMwMDlmZTYzZDFlOWZhOWRjOTMxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODY4YzVhZDVjMDJmZGMyZmU2OTg0MWE3YjIzYjAyNmU1N2ZiZmYwNGFiMTNkYWEyOTUyMzhhZjBhYmQxZmEwNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzk5ZDNhZGE0MDBkOTBhOWM1OGRmMzFiMWYyMzJiMzkxOWY5YTA4NjczNmNhZDMxNjA1OGJiZmI3N2IxZDRmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjhjZTkxYjZiNjk3NTEwMDYwY2Y0N2RjOTI5MGRlN2YxZWFiODQ2MDI4MTAyNzM5OTU5Yzc2Njc2MTk0ZDdiYiJ9"
         },
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L94-L108",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L86-L100",
           "version": "repo-lines-v1:sha256:b8fbf66a61a9fd290495ea17bac86f4011c4f4be108f58d3ac435a943bb41451:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxN2VhNDA4YjAyZDNjZmUyYzQyMjJhMjdkYzM3ZTY3M2RkZDBjNWE2MDAxMmY4MDdjY2YwMTI0MGY5OWUxZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1MmIxOTIyMWUyMjYwMTVkMWEzN2VjNGM5ZTlhNjNjMGNjZDUyMTZmMjJiNDc3ZGI0YjBiNDgzZDYxOTg0NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxYWRjZjFjNWFmNTU0NWUzNzM4NDk3NzE0MDBlODMyNzk1NzYzNWU1OTMyNzk4ODRiZjBmODA5OTY5YjI1MDYifQ"
         },
         {
-          "resource": "repo://src/utils/refineDataProvider.js#L293-L304",
+          "resource": "repo://src/utils/refineDataProvider.js#L298-L309",
           "version": "repo-lines-v1:sha256:d81134f01b3b614568eec63416737d5fe8fd701537e30a67d4cc80a69e41b81a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkYjAzOTk4M2YzNTJiYTBmMmE4YzBjOWQyMmZmMTZiZTUwZGRlMTdjYzVlODg1NzBmYTQ2Zjc3NWZlYzg5ZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ZjkyNDVlMjNjZjVkODk2MjJjYzMxYzVkYTI3YWE3OTkwNmVlN2ZiOWE2NjNlN2E5MmU2YTY0YzRiM2U2OTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0OTk2YzQzZWVlZTQ4NjZhN2Y5YjA3ODRmM2JkYmM1ZGZhNDU3NDRjZTU0ZjQyOGExNzdlOGI1NDQyNmY2NmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2ZTcxYzZiODU1MGVjN2E1NmE3MTM2MjQxMGRmZWJjMDU1NTJmY2ZkMjY4MDA4MmEwNjdkMTA0M2RkYWRiZmEifQ"
         }
       ]
@@ -61,7 +65,7 @@
       "statement": "AdminEpisodes 的列与操作按角色裁剪：creator 视图换入审核状态列（ReviewStatusBadge + reviewNote）、隐藏创建者与授权编辑列、不渲染删除操作；行内操作是 Arco Button（admin 侧为编辑/历史/删除，creator 侧为编辑/历史/必要时重新提交），不再是源力时代的 .action-link span。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L1142-L1232",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L1205-L1295",
           "version": "repo-lines-v1:sha256:79954c231ff4ee837352af1192dca230fca79e639f92b971770062acc7dbbd24:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5MmZkNDQ4NGM2ZDczOWJmMmRiNTUyNjFiZGYyYzI2NjVlN2ZjYmM1NTZlMjBkZDJlMmQzZWY0OTZhMjMxMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmMjE1ZmQwM2NmYzJiZWViZjgwNGExN2FjNWU5NDc5NTFmN2NkMmRjMDU2MDUyMjQ5OWM2MDZmZGJjZDcxODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiNTRjYWUxYzUwNDY4ZWUxMjg5N2JiMzM1MzAyZTc0NzFjMjRmZWE2MTBkM2U0NzAxNTgwMzE1MTY4ZWQ4MmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZDRlOTkwNzc4ZDIzNDVhYzkyYzM3NDZhNmVjY2MxZDU5MThmNmQzNDRiMTFiZjliZTJlYzc5N2MwNzhiOWQifQ"
         }
       ]
@@ -71,11 +75,11 @@
       "statement": "驳回后重提仅对 role=creator 且 episode.reviewStatus === 'rejected' 的行显示操作，经 useCustomMutation 调用 POST /api/episodes/:id/resubmit 后重拉列表，失败时把后端 message 或 resubmitFailed 写入页面级 error。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L1196-L1208",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L1259-L1271",
           "version": "repo-lines-v1:sha256:3935854a38f9a7a9447ec833f57e4ad42bf7491371087bcca9ca4dcfcc41e2af:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ODZmNzRjMTllOThlMDU0ZDg2ZDYwNzBhYTFmNjgwZTkzZDFiNjEzNDM1MTRlODFhOTU4NmUwYzIxNjFlM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2OWU3NmQxZWNhOTY1MzkzYzA5Y2ZlZWQ1N2JmZmMzYjlmZjBiZTUxYzk5MGVmMTMxMDQ0ZWYyZmFhOTczM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmYjRlMDMxZGMwMGZmNjVkZDYxYzlhNjJiYmRmN2VmM2QzY2ZjMzI3NzJiNzI3ZWU5ZjE1ZTAyOGJiOTRlNGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4NDhiNTkwYjc1M2EzMTBhOGIzMGUyYTI5NjQzMzk2ZDVlZWFiYzNkNDIzMDU1ZDIwNDg1NThkZDU3YmVhMjkifQ"
         },
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L369-L381",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L367-L379",
           "version": "repo-lines-v1:sha256:281bffba42a67bb8b988d9bfbbc2a4e08dc0ca4402c7e436b6a3cbd3965d0b5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMzdmNGNkNDhmMTk5NjhjZWExZTU2MmQ4YzVhM2VjZGRiNmM3ZGIyOWZlYjQzYzAzOGNlNjBmODIyODliNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZTM3MjVkYTAwMmI0NmVkOGI0ZGU4ODAwM2FkOTcxMGRjYWYxOGQ1N2M0NzAxZGMzYmVmZjBiMmM1Y2IxM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1NWQxM2VjZmUwYjkxNzFlMTlhMzY0YTcwNTE0Mjc2MDc5MmJkMWVjNzAzZGYyNTI0MzE5NDA4OGJlMzIyZTkifQ"
         }
       ]
@@ -85,26 +89,26 @@
       "statement": "changeSummary 输入框只在编辑一条 reviewStatus === 'approved' 的剧集时渲染，并随 PUT /api/episodes/:id 的请求体提交（空则传空串），作为本轮改动的版本说明供审核人阅读。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L303-L308",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L299-L304",
           "version": "repo-lines-v1:sha256:7b95e46a5d1bcd2f0cf94450e571e191c569824d9675c6aefe4ced56f4f5d045:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTYyMjY3MDQyMWQ4ZTdhYmZmODkzNmM2NTE3ODNiMjA1MmIyYTc5ZDllYjU3ZmZmNjcxOWIzM2NkMGIyOWJhZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk4MmZmYzVjNDJmMTA0MjZkZmMyMmY4YTljNTkzNWYyZDFjMjZlMDRiYzc5Mjk0ZDlkODY5Y2MyYzUyMjkzNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzQyNDg2NDlhMjEzM2MxZTgyOWJhZjc3ZGVjYzkxZDk5MDdiMWM0NTUzZTI5MGI4MDZmNDEzOTZiYzE4MjFiOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjE2YzdiZmNiNDI5MzRkZTQ2YmNhOWI1MTYyNmIzZTllOWIyMTJmMTk2YzQyNTAyOWE0NmU1MzQ5YWU4OTczMiJ9"
         },
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L721-L731",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L782-L792",
           "version": "repo-lines-v1:sha256:f1901a3431047c3a95865066e9ebd33313eef43e910579a3bd4c04128b08fd87:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmMjE1ZmQwM2NmYzJiZWViZjgwNGExN2FjNWU5NDc5NTFmN2NkMmRjMDU2MDUyMjQ5OWM2MDZmZGJjZDcxODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwN2NkN2Q0YzBhYThmNDlhYjliMGFkNzYxYWE0Njc1MDZjMWQyYTMzODZhZTYwOWVjOTA4ZTA2NTdmYjM2NTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1YzQyMzIwMTJlMjYwNzlmNGFlY2MzZWEwODgzMDBhMDkzZjQ5Nzg1OTE4ZjhlZTFlMDc4OTgxZDBiMGVjYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5ODA1OTJmMzQ3ZDc2Y2VlMmIzOGUwYmEyYjgxZTQ3ODkxZTBhMGNlNzAxODhjMGQ3YzlmNGMyODRiNjE5YTUifQ"
         }
       ]
     },
     {
       "id": "claim_ff818227dc36480cb38edb4aa4a7d811",
-      "statement": "编辑带待审修改的剧集时，表单用 pick(field, fallback) 优先回填 pendingChanges 各字段、changeSummary 取 pendingChangeSummary，并显示\"正在编辑已提交的待审核修改\"提示，从而保证已上线内容不被未审核草稿覆盖。",
+      "statement": "编辑带待审修改的剧集时，表单用 pick(field, fallback) 优先回填 pendingChanges 各字段（含 extraVideos）、changeSummary 取 pendingChangeSummary，并显示\"正在编辑已提交的待审核修改\"提示，从而保证已上线内容不被未审核草稿覆盖。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L283-L308",
-          "version": "repo-lines-v1:sha256:80cad0d08f785c63ede6f254199e04d9ace8ab8c423e58fcdef4027b59b773fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmNzY5NTdlNzdmNzFmOWNhZmQ3NjA1YjE1N2YxZmM2YmViNWI0NGEzOTViZTA1YTEwOWQxZjc1YjRhNzY5OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5ODJmZmM1YzQyZjEwNDI2ZGZjMjJmOGE5YzU5MzVmMmQxYzI2ZTA0YmM3OTI5NGQ5ZDg2OWNjMmM1MjI5MzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1NTdjZjdjYmViY2FkOTQyYTY1NDAzYTViNTc1ZDRhNWY1NzQ1ZTdkNzU0ZjI3MmZhN2FkOTJhMGNhYzVhNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxNmM3YmZjYjQyOTM0ZGU0NmJjYTliNTE2MjZiM2U5ZTliMjEyZjE5NmM0MjUwMjlhNDZlNTM0OWFlODk3MzIifQ"
+          "resource": "repo://src/components/AdminEpisodes.jsx#L276-L308",
+          "version": "repo-lines-v1:sha256:2181c20f0dde4680125c69503a38af9ac31bdceaa3d6d23a0d9e0eb4346533f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNDQzMWJjYzUyZTJiYTkzZTc1ZjllZjJmN2Q0ODNiMjg5YWZkYWQwN2Q0NTRkMmU0MjQ1NzAxZTc4NTNjNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1YzQzYmZiYmQ2OWNlNGNiZTI2MWY1ZmQwNjhiNTAwZDUyOWQ1NWVmMTFkNjQzNWJkYTBjNmVkZmRhMGU2MmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZTM3MjVkYTAwMmI0NmVkOGI0ZGU4ODAwM2FkOTcxMGRjYWYxOGQ1N2M0NzAxZGMzYmVmZjBiMmM1Y2IxM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0NmI0Yjc4OWRhNDE3Y2U2NzM5ZTM3ZjFlNDZkNzA3ZDNhNjU2N2M2YWUwOTg2MTRlNDk5NzhkZjBmM2VkZDcifQ"
         },
         {
           "resource": "repo://src/components/AdminEpisodes.jsx#L721-L731",
-          "version": "repo-lines-v1:sha256:f1901a3431047c3a95865066e9ebd33313eef43e910579a3bd4c04128b08fd87:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmMjE1ZmQwM2NmYzJiZWViZjgwNGExN2FjNWU5NDc5NTFmN2NkMmRjMDU2MDUyMjQ5OWM2MDZmZGJjZDcxODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwN2NkN2Q0YzBhYThmNDlhYjliMGFkNzYxYWE0Njc1MDZjMWQyYTMzODZhZTYwOWVjOTA4ZTA2NTdmYjM2NTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1YzQyMzIwMTJlMjYwNzlmNGFlY2MzZWEwODgzMDBhMDkzZjQ5Nzg1OTE4ZjhlZTFlMDc4OTgxZDBiMGVjYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5ODA1OTJmMzQ3ZDc2Y2VlMmIzOGUwYmEyYjgxZTQ3ODkxZTBhMGNlNzAxODhjMGQ3YzlmNGMyODRiNjE5YTUifQ"
+          "version": "repo-lines-v1:sha256:0011dcdc447ff541e1f175ddfdc002a75a630fb160079bc5d739be9fbe8eb2d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkZGE4MzFhOGI3NWVhYjgyMTczYmM1ODJhNDM2MDljMzcwNWM2NThlODEzMDBlYzU1MzMzYjFjMTJlNjhiMjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiMWEzY2UwNjhiODE4ZmI2ODBiMzIwOTEwMGM2YWUyMjE1MzM0ZDk4OTBiYzkxZmY0MTdiYjM4YmNjZTQ4Y2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4ZmI1MjdmNzI5ZmQxYmUzMWI2N2NkMDE4ODk4ZTcyZjA1ZDU4ZWE1ZjQ1Yjk3NDJmYjdiMTRiZjg2NDM2NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1YTY2MzkxNjZjNzYyZjBmMDhhNTc1YWRjM2NhOGMwNTlmMjRmNWQ5NWQwMmZlZjlkMjE1MTBkNTM4ZTU0MmEifQ"
         }
       ]
     },
@@ -113,30 +117,26 @@
       "statement": "新建剧集成功后不返回列表，而是用响应体回填编辑表单、进入整页编辑态、拉取该剧集单集并展开单集表单（集号默认 1、episodeLabel 默认 formatEpisodeLabel(1) 即「第1集」、标题取 adminEpisodes.episodePrefix 插值），形成\"建剧集 → 补单集\"的接力路径。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L211-L269",
-          "version": "repo-lines-v1:sha256:05413229e4918648b03c6c76a1eb8cb7893f9432b240cc41a2efd9be05d7d760:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3OTJmODQ3YmIyMWNiMjkyZGQwOWY3ZmE2ZTdjYWM0YThjMTRkOTdkMzg5NjMzYjNkMTUyMGVhMTRiNWIxZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyOWQ0MjUyOTgxZDhhMDQ0M2E0OThhMjAyYzZlZTFiZjhmZGU2Yjg5NGRiYjYyZWRmYTExMWRkYjMzYThlZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkMWZlMGU2MWI5ZGU5MjA3ZjUyN2RhMDkxYzgxMTdiMTMwNTdiZGQ3NTRmZTQ2YmZiZTc5MDgyM2NlODMzNTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzODY5ZDg3NzdhODYzNTFiYzk5MTQ3M2FkNDYyN2ViOGYxNDhhYzU0YzVlZmRlOWQ3ODY3Nzg3NzhkNWMxNjYifQ"
+          "resource": "repo://src/components/AdminEpisodes.jsx#L204-L264",
+          "version": "repo-lines-v1:sha256:5bae16d78fdace73ea8df03f9587534fbf1cb13afb495c0593141992dda8c01b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3OTJmODQ3YmIyMWNiMjkyZGQwOWY3ZmE2ZTdjYWM0YThjMTRkOTdkMzg5NjMzYjNkMTUyMGVhMTRiNWIxZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyOWQ0MjUyOTgxZDhhMDQ0M2E0OThhMjAyYzZlZTFiZjhmZGU2Yjg5NGRiYjYyZWRmYTExMWRkYjMzYThlZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkMWZlMGU2MWI5ZGU5MjA3ZjUyN2RhMDkxYzgxMTdiMTMwNTdiZGQ3NTRmZTQ2YmZiZTc5MDgyM2NlODMzNTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzODY5ZDg3NzdhODYzNTFiYzk5MTQ3M2FkNDYyN2ViOGYxNDhhYzU0YzVlZmRlOWQ3ODY3Nzg3NzhkNWMxNjYifQ"
         }
       ]
     },
     {
       "id": "claim_2a57999e03fb46829e0b5b5798b6859a",
-      "statement": "单集 CRUD 内联在 AdminEpisodes：新增 POST /api/episodes/:id/episodes、编辑 PUT 与删除 DELETE /api/episodes/single/:id，每次写入后同时刷新单集与剧集列表；新增/编辑必须带 altcha（缺则 captchaRequired），删除不带。提交前手动校验 episodeLabel（预填 formatEpisodeLabel(episodeNumber)，空则 episodeLabelRequired）与 title（空则 titleRequired）；编辑时读取回退链 episodeLabelCustom ?? episodeLabel ?? 预填；isScheduled 与 releaseDate/scheduledDate 互斥；creator 提交时剔除 platformLinks（后端 403 EPS0039）。排序有两条入口且共用 persistSingleEpisodeOrder（桌面 handleSingleDrop 拖拽、窄屏 moveSingleEpisode(id, ±1) 上移下移），重排后按并发 5 批量 PUT，只带 episodeNumber 与 episodeLabel（不带 altcha）。",
+      "statement": "单集 CRUD 内联在 AdminEpisodes：新增 POST /api/episodes/:id/episodes、编辑 PUT 与删除 DELETE /api/episodes/single/:id，每次写入后同时刷新单集与剧集列表；写入不带 altcha。新增/编辑校验 episodeLabel（预填 formatEpisodeLabel(episodeNumber)，空则 episodeLabelRequired）与 title（空则 titleRequired），编辑时读取回退链 episodeLabelCustom ?? episodeLabel ?? 预填；isScheduled 与 releaseDate/scheduledDate 互斥。单集 coverImage 与 extraVideos 改动受 episodeMediaEnabled 约束（否则 mediaUnavailable）；创作者改 platformLinks/coverImage 要带 linkReviewRevision 且受 singleLinkReviewEnabled 约束（否则 linksReviewUnavailable），管理员直接落库。排序有两条入口共用 persistSingleEpisodeOrder（桌面 handleSingleDrop 拖拽、窄屏 moveSingleEpisode(id, ±1)），重排后按并发 5 批量 PUT，只带 episodeNumber 与 episodeLabel。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L380-L438",
-          "version": "repo-lines-v1:sha256:2803fa9315b95fe7c8c24076d3153ea6f2760ed921eb2e2791d566933eeb0413:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2N2JlZDQ5MGVkZGVlZTgyYTk2N2YzZjUzZmZhMDYwOTdiY2M5ZGVhZGZjNjNjYTJiYWFlMzQ4NDMyNjBiYzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzYWU4ZGU5ZmE3ODRhMjgzYmQ2ZmE3NTNiOGY5ZTk4YTg4MWFmMTNlZTAxN2FjODMxNWVkY2RiZmFhMzNhYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxZTM3MjVkYTAwMmI0NmVkOGI0ZGU4ODAwM2FkOTcxMGRjYWYxOGQ1N2M0NzAxZGMzYmVmZjBiMmM1Y2IxM2YifQ"
+          "resource": "repo://src/components/AdminEpisodes.jsx#L380-L450",
+          "version": "repo-lines-v1:sha256:a3ac94b9428f56bb264ea5aebd196a91471cdbb4fe4b29d42b07005205ebc752:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmMDI0ZjIzZmVkMzliY2NmMzEyNDQxYTJkMTE2YWE4NjE2ZWIyOTVkZDI0OTk3NTAyMTQ1MGIzZmFlOTIyNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzZjVmY2UwZjhiMTMyNzk4ZjNjOTNiNjcyODA1MTQyZWVkOTkwMzlhMDZlOTA5ZDQ4NzliNDkzNWUwYmU3ZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZTM3MjVkYTAwMmI0NmVkOGI0ZGU4ODAwM2FkOTcxMGRjYWYxOGQ1N2M0NzAxZGMzYmVmZjBiMmM1Y2IxM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5ZWMzM2I0YWY5MTc5NmY2ZWQ1N2FkYTJkZGJjNDBjZTMzMjBlMGM3MGRmM2YwOGFhNTI0ZWNkYTgyYWJjZWMifQ"
         },
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L440-L462",
-          "version": "repo-lines-v1:sha256:bc144ca237d1375c208e48af683df652c4287d4cc170a11959de9f172d0d3850:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmMTllYzU1MDFmODg0ZjllOTU3NjY5OTE5MjY3MTY3NzZhMTlhMzRiNjg4YTZkYjBiNTFkYWRiOGFiN2U5ODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5YmZiOTM4ZDVjMTU0MGFlYmU2Yjg0NjkzNmNkMDNjYmYwYTI5OTExNjA1NmQwYjQ5ZjE2ZDRiMmFjZjU2OTcifQ"
-        },
-        {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L466-L479",
-          "version": "repo-lines-v1:sha256:f39fea3b6b7b56ad9905fdb18a94d4ed439db5fd5a9518c2b266f0e583490856:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmExYjY1YmQ4ODVjODkxYTZiZWQ5OWFiZWNmNDU4Y2I4ZjdlZDQ0YzJiNTZkYmQ4OGFhOTNhMGJjY2FjNzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5YmZiOTM4ZDVjMTU0MGFlYmU2Yjg0NjkzNmNkMDNjYmYwYTI5OTExNjA1NmQwYjQ5ZjE2ZDRiMmFjZjU2OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxZTM3MjVkYTAwMmI0NmVkOGI0ZGU4ODAwM2FkOTcxMGRjYWYxOGQ1N2M0NzAxZGMzYmVmZjBiMmM1Y2IxM2YifQ"
+          "resource": "repo://src/components/AdminEpisodes.jsx#L460-L479",
+          "version": "repo-lines-v1:sha256:1a16e3ef1291649a9872f46699fed310fb3ebbde954fd04d5dbff5f4a4ea05a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1ODFjYzE3YTkxYzkyYTI0NjAxYjQzMmVkZjBlZTIyYzJiYjdhNWU0MmZhZjE1MGIxYTdmZDgxMzMyMmQxMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhNDk5Mzk1ZGQ5NTY4ZGVlYzIzMGExNWM5ZGIxNjQ5YjM3NmRiM2NlODUzNjQzODVmMjgwNmJhMmNhMjA0NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyYmZjNTNlYjI4ODhhYmQ3MmRiOGY0N2I2MGM2ZWYyODdiYmQwNGUxODA3NTFiMzc2NzgzYTRiNmM3OWM4YzgifQ"
         },
         {
           "resource": "repo://src/components/AdminEpisodes.jsx#L504-L549",
-          "version": "repo-lines-v1:sha256:99161e7a681b3b4f0acb843189cac5eb038aae8c66b7e793cb4d1f5be0ed5484:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1MzRmNjlhOGYwMjcyMjYyODVhZDkyYzFkYmZmZDRlM2NjYTgxOGIxNGQ4NDkzMGRhMzUzNTU4NzA4MTMxMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0YzQ2ZmExZjg4NjI1ZTVjYjIyMjYwNWYzNjc5M2ViYzZjN2QxMTg5NWIxNWJiMDI4ZGI1MmFmMjczYWE5YmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzYTcyYjhhMjIxNmNkNmY2OTdiZGMwYjE0NmM1Yzc2ZGY3NTcxNDViYjIxOWUzYmZhZGIwMDA2MzQ4NWMwYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhZmFhMWU5NjU3ODQ5YTg2MDI5YzA1MzU4NjZlZWVlMjhkYTY3NmY1MDYwYjkwOWZmZmQyZWIyYjgwMjRkMWIifQ"
+          "version": "repo-lines-v1:sha256:ec43f44b4d7f1ad2ec6ee3d91615d00a7fdbb4cbd68a03b76b8fe457291bbf90:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhY2M0NzA5MGI0YjJlYWVlNDRjZGUxZmIxNmFmNzYxYmUwNGI5NzJjOWJiOTFiZWFlYjVlYjRjYzhlM2U3NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyNzkzNTM0MTFkYjliMzE2ZWU2ODc2NzM2Nzg5Nzk0ODA3YTk4NDAxMjAxNGZkOTc5N2I1ZTVjZjY1YTNjOGEifQ"
         }
       ]
     },
@@ -145,7 +145,7 @@
       "statement": "封面上传经 ImageUploader（uploadEndpoint=/api/episodes/upload，组件内部以 FormData 提交字段名 image），客户端可先校验 5MB 上限与图片白名单，成功后把返回 url 写入 coverImage。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L583-L587",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L614-L618",
           "version": "repo-lines-v1:sha256:b78e080bc635ca8b1d6074e2c4042ff37ff13c06adbd4a9fe9e198af42fcd3f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2EzOTg3ZTAzNDJlMzEwMjA1MWRmODRkNzExYzJjNzA2NDdlOTU3ZGNlYWVkYWQ5YjQzNWRmZWY2NzQ4YWQ5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGFjMjUxZjNjY2ZhMjBmN2E0NDgwMjRkM2ZiN2U1ZGRhNTJiZTdiMjE5Mjk5MWViMWNmMmRkMjQ2MTU0OWQ0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQ1MzA5YzUyOTcwMjA1NjNjYWI1Mjc5OTU3MGVjMDg1ZDU3YjRmZjYxYzQyZTNiNTEwNDAzMDQwZjY0MjZjYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODk3N2E3MDc0NzJlNmQwNGNlNzljODdhZmFkMjc4ZmI0ZWVmNzk3NWIzMGM0ZWVhOTU2Yzk5N2Y3Y2JlYTZlZSJ9"
         },
         {
@@ -156,29 +156,25 @@
     },
     {
       "id": "claim_c00c53671c694415b2997d0139fcbfe5",
-      "statement": "AdminReview 在组件内做角色门：admin.role 不是 admin 或 superadmin 时立即 navigate('/admin/dashboard', { replace: true })，否则按需拉取 /api/review/pending、/api/review/all（含 review-all-full 全量）、/api/admin/creators 三份数据。",
+      "statement": "AdminReview 在组件内做角色门：admin.role 不是 admin 或 superadmin 时立即 navigate('/admin/dashboard', { replace: true })，否则按页签需要拉取 review-pending、review-all、review-single-links（单集链接审核）与 admin/creators 数据。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminReview.jsx#L36-L40",
-          "version": "repo-lines-v1:sha256:13ab9916c01ade5ec1780a543ae17bc863e2c3e741e057d27b030a73a83df3a2:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDlhOThmZjg3N2NhYjdmM2E4OTQ3MTU2NGJkOGJkMjNlZTVlYmMyMDQwOGI1MzQ0YTY5MzMzODk4YWE1ODMwMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmUyMmNkY2FjNzExM2JjOWJjNzJlOTRmZGE4ZGJkZjBiMjU0N2U3ZDUxZGFiOTc1ZGZjNTcyY2RkNmQzYTUzMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzBlODI0YTdhYTE1NGZjYjZmMGYzMzU1MTZhY2U3YzVkZGUwMDFkZGIzNmU3MjdlMzQyOGNkOTQwZWY5ZWMwZSJ9"
-        },
-        {
-          "resource": "repo://src/components/AdminReview.jsx#L41-L75",
-          "version": "repo-lines-v1:sha256:49615327ab03458a06a1c54ae76ee3068e5ed7cf585e196f7a25edfa12fc5025:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiMzI4MzFiOGRlMzk4YmMxMDVlZGU5ZTkyYmIzZWRmZGI0NGU2NmIxZGYzMjg5MmYzMDczNjQ1MDZkZTM2NGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjY2RlMDJkM2IyZjgyNjdlMTkxZTA4N2RkYzcwODhmZTJhY2U2ZjU1NjA2ZjM2OTg3NjE4OTNiZDdiZjA3YzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4YmQ4NWY4MzgzYzZmZDYxZDk4Nzg0ZGM0NjE2YjM0NDg3ZjJlYTUxYThlMmJlYzNjNWM2YWMxMjJkZjVhMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljZjJkM2Y0M2M2N2Q5NWYyMjUyODI1ODZjNmNkNWE1ZjhmNzk1MjZkNTM5OGE0M2VjYTE1ZGE2NzE1ODhlNTgifQ"
+          "resource": "repo://src/components/AdminReview.jsx#L54-L75",
+          "version": "repo-lines-v1:sha256:a63f8f8768eecfee0ce11ac11f0aadbfc5aa0134588ffc1218ba8ff28b85edcd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4YTAwZTA0YzY3ZDI2OWI5ZDFiOWYyYjdkOTk1MTZjZDJlNDA3MzE0YmE0OGM4ZTA0ZjljZWM2OTRiZWI1ZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjNzc4ODExYzdhZDZmODg1MWY4MjVlNzdlY2FkYzljNzQ4OTllY2Y4OTU1ZGI1NDhhZDc2ZGZhMjE0MjJmMmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkNDJkZGZkMmQ3ZjBkZGJjNDNlNjI0YWM5N2I0OTc0OGQwOGYzNGJiYTEyMmM4MjlkNTc5YWZmMmE1YTA1ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4ZDA1Mzc0ODc5ZWNiOTFhMzAyMTliM2U5YTc2MGYzZTQwZDlhYzMxMDNkZTcyZjNhZDhmYzkyZTUxNDFhMzEifQ"
         }
       ]
     },
     {
       "id": "claim_7e12c8c8527d42bbb90497aca4370163",
-      "statement": "审核通过与驳回共用同一 note 字段：PUT /api/review/approve/:id 的请求体是 { note, expectedUpdatedAt? }——expectedUpdatedAt 是所看内容 updatedAt 的毫秒值（toEpochMs 转换，非法输入返回 undefined 并在序列化时剔除，后端对缺省跳过校验），内容在查看后被改写时后端回 409 REV0007 且 approve 的失败路径也重拉两个列表；PUT /api/review/reject/:id 在前端先校验 note.trim() 非空（否则报 rejectReasonRequired 且不发请求），成功后清空 reviewNote 并重拉待审队列与全量列表。",
+      "statement": "审核通过与驳回共用同一 note 字段：PUT /api/review/approve/:id 请求体是 { mediaReview: true, note, expectedUpdatedAt? }，expectedUpdatedAt 是所看内容 updatedAt 的毫秒值（toEpochMs 转换，非法输入返回 undefined 并在序列化时剔除），含 extraVideos 的剧集需先查看详情（hasVideoReview 详情闸）再审批，内容在查看后被改写时后端回 409 REV0007 且 approve 失败路径也重拉两个列表；PUT /api/review/reject/:id 在前端先校验 note.trim() 非空（否则报 rejectReasonRequired 且不发请求），成功后清空 reviewNote 并重拉待审队列与全量列表。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminReview.jsx#L104-L121",
-          "version": "repo-lines-v1:sha256:bacafb7eabc84e492a6bdd515254d7c58e0b063153ce3cd14c7c66113d77926b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMWI0ZDhkMWFkOGY2NjViMDQyNzRkZjJiOTQ5YTVjMzJlYWI0YmU4ZDUwMmIxYzA3YTQ0MjU1MmM5MDZlNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZTM3MjVkYTAwMmI0NmVkOGI0ZGU4ODAwM2FkOTcxMGRjYWYxOGQ1N2M0NzAxZGMzYmVmZjBiMmM1Y2IxM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1ZGJlZWRkNjM1OWMyNmFkMzhhMGU1YzI5MTY4MDVmODRkYjRjYTJkY2M2YjMxY2RkMzUyODNhM2JjYzQzZWQifQ"
+          "resource": "repo://src/components/AdminReview.jsx#L110-L128",
+          "version": "repo-lines-v1:sha256:552b75500930405b84ba41d47348639b5f70888a5763f76c6aba895925461755:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMDQ3NTc1MDQxZWRiZDNkMTU1MjJiMjIwYmJjODRmOWI2MzUyNDkxOWI3NGM5YjE5YjUzM2VmMmZmM2I1NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2Mjc5OGVlZjE3YWM5YWUwMzAzM2I2ODgwZjQ3MDJlNzE1YWNkYzk0ZjcyNTlkZDUzZjM2ZDYxZjM3ZWYzODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4OTU1MDdmYjQ3NmY2ZjZkYTc1ODE5MDUwODRmZDNjMGI1OGI1ZDkzNzU5ZTJkZmY0NjNlNjJiZWJkYjY2MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkYzg3MTEwNWMwMzc0Yjg0M2I5ZDQ1NTFlMmUyOGViNWQ2MjU4ZDZiOTcwMjUwMTYyNjc4NDViZWMxYWYyZTAifQ"
         },
         {
           "resource": "repo://src/components/AdminReview.jsx#L78-L102",
-          "version": "repo-lines-v1:sha256:db964c2ede3e68153777a88143e9b68af868064db823c6815a6d4fd125580bf5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiMTg0NDdjNjgxNGE5MmQ2Y2ZlY2E3Zjk5MTRiZjUzZjhkMGY2NDAwYTlmZTdlODFkY2M1ODc1Yzk0MjQxZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViYTcyOWNiYWZhODc5YzY3YzA1ODBhZjk3N2JhMGMzZDE2YjA3Mzc3OGQzMmVhNDZmYzYyMWJmNGVjMzBhYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyMzczZWNiMThlNjk5YWYwMDQ2ZDIyNThkOTgzMjdmNjUzOTRiNGY0ZGZkN2I3NDZmNjY1ZjJjZmI2MDdhM2YifQ"
+          "version": "repo-lines-v1:sha256:a83c792e0bd163ffd6ea4839fed1a7192e76d1794cfee1a26cfa49a2676ace6f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjY2JmOTg5ZDA1YmFiZThiOGRiOWJlZjYxMzk3NTFlMDcxMjQ0NTQyODcwNTZkYjBhZDY4YjllOTAzYmQ2MDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0ZTU4Nzc1NTFiMTFlYzE4NmJhOWEwODc0NGQ4OTZiMjU4OTVjMWYyNjY3NjNjZTU5MWVjMDRkMDAzMWQxODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyMGVhMGU2MjdjMDU4OTgyZDBlN2NkMjI1MzhmZjNlMTM0YTU4MGViMmExNzM5ZDAyNjZjOWU4YzQ2MDI0Y2IifQ"
         }
       ]
     },
@@ -187,30 +183,30 @@
       "statement": "reviewNote 是 AdminReview 的页面级单一状态而非每行独立：待审核表格每行渲染同一个受控输入框共享该值，且备注输入框只存在于待审核页签，因此\"所有剧集\"页签（审核按钮在 reviewStatus 为 pending 或 hasPendingChanges 时出现）直接点拒绝会被 rejectReasonRequired 拦下，除非此前在待审核页签输入过备注。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminReview.jsx#L262-L278",
+          "resource": "repo://src/components/AdminReview.jsx#L311-L327",
           "version": "repo-lines-v1:sha256:4b9a534c9e2754c34810ed5bfe6e91b5e83e55ce74bd284e051fcbd90c5920b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlZGVhYzU4ZjVmYTUxYTA2NWZmZDY2MjgwNzAxNjQwNDMyZDI0NGFlZGFiOGMxMmFlOTRhZTIwNzZiN2E2ZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmMTA3NzY3Mjk0ZTY5NmRlYWU0MGY0NmM4ZDg3YjE0NjQ1OGZmODAyZTZkMTIwYTUzYzY0NjRhNWY5MmZlN2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1ZDc4M2RiMTRjOGVjNmM0ODllY2FiNmMzYWU2Mjk2MWI2ODZlZmYxNGYzZGZkYWFjNzM3N2UzMDFhOGRkYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyNGYxMDZmODIxZTdjYTUxYjIzMjMyOWVjMzQ3MmEzMjUxOTYyYzIwOWFlMWFlZGU4NWMwNWVhNzNiY2M0ZmMifQ"
         },
         {
-          "resource": "repo://src/components/AdminReview.jsx#L27-L27",
+          "resource": "repo://src/components/AdminReview.jsx#L46-L46",
           "version": "repo-lines-v1:sha256:ba207b27bf2baa440ccafdff41b83aacadb77380075d7cf411850dc686c164d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmEyMDdiMjdiZjJiYWE0NDBjY2FmZGZmNDFiODNhYWNhZGI3NzM4MDA3NWQ3Y2Y0MTE4NTBkYzY4NmMxNjRkNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmEyMDdiMjdiZjJiYWE0NDBjY2FmZGZmNDFiODNhYWNhZGI3NzM4MDA3NWQ3Y2Y0MTE4NTBkYzY4NmMxNjRkNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWRkNzkwNWVkOTk4NTBjNGFjNWFkMTM0ZDZiYTA1MTE5MzQ0MjY0Nzg1NGFjNmQ2MjdiMDczYTk0ODA1ZWNlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTFiMWRlYzE2OGVlMDdlODY5YjEzOWIwNDI4ZDI4NDkxZDYyMDI0ZjNjM2E0ZGI3ZGI4MGQwZGRlOTA3NDk4NiJ9"
         },
         {
-          "resource": "repo://src/components/AdminReview.jsx#L327-L342",
+          "resource": "repo://src/components/AdminReview.jsx#L376-L391",
           "version": "repo-lines-v1:sha256:a3b29a473a3d6cb4b99136055b570e543af5d46cde026a02041024ef8a258a2c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5Y2E4OTFiZmY3YWMxZjdjZWFhZTQwZWYwNTEwNjZiZTllZmU0N2I0ZTQyODFlODZjMzE5YmUyYzU1ZWJjZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1ODdhMTVjZDUzMjJlY2IzOGM5MmI4YmE3YTAxNDk5ZGQ0NGZmNTNjMDgwY2Y2ZDNhM2Y1ODAxMzUxYjVhYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzZGM3YjhiZTE0NzQ3M2ExYjMxMmE1NDhlOGE3Yzk4NGMzZmVlM2IxZjIxZTI4NzNhNjcyMzNjMGY2OWUxODYifQ"
         }
       ]
     },
     {
       "id": "claim_555b675eb9b14fada4f327952622c4d7",
-      "statement": "待审修改对照区只在 hasPendingChanges && pendingChanges 时渲染，先显示 pendingChangeSummary，再按固定字段表 PENDING_DIFF_FIELDS（16 个字段）列出\"当前值 → 修改后值\"，仅渲染 pendingChanges 中确实存在的键；后端新增可待审字段必须同步加入该表与 renderPendingValue。",
+      "statement": "待审修改对照区只在 hasPendingChanges && pendingChanges 时渲染，先显示 pendingChangeSummary，再按固定字段表 PENDING_DIFF_FIELDS（17 个字段，2026 新增 extraVideos 与 coverImage）列出\"当前值 → 修改后值\"，仅渲染 pendingChanges 中确实存在的键；后端新增可待审字段必须同步加入该表与 renderPendingValue。",
       "evidence": [
         {
           "resource": "repo://src/components/AdminReview.jsx#L157-L171",
-          "version": "repo-lines-v1:sha256:c5aac9801a719a8c9981294bf79d8fc672f1c3bc3f60a4ebbeaa71400c91bd4b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwYjUxNGU0ZWM3ZDI3YThkODJmMDk0Yzk1MDQ5ZGQzZWExYjk1ZDFmODZlZmYwMDhhYmFmNmMxOWVjNGM4MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjZGU1YTRmYWUyMTE0ZTI0NWIxNmMxZGE1ZmNmNDBmZmIwYmFjOGI1NGQ5NzljM2U4YjljYWNjNTg2Y2NjZDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZTM3MjVkYTAwMmI0NmVkOGI0ZGU4ODAwM2FkOTcxMGRjYWYxOGQ1N2M0NzAxZGMzYmVmZjBiMmM1Y2IxM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhYjI2YmM5NTg3YjJjOWYzOGM3MGViZTFhNDMzYWJmZGVjMTgwYWY2MWU3OTYxYmRmMDZhNTNmYzY2ZWZiOGUifQ"
+          "version": "repo-lines-v1:sha256:65dad4b1661b80867998e49ad16d8a66b3c986e5f9d2081b84e13e353eb4b418:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3OTJmODQ3YmIyMWNiMjkyZGQwOWY3ZmE2ZTdjYWM0YThjMTRkOTdkMzg5NjMzYjNkMTUyMGVhMTRiNWIxZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlYjMwMzRkZWZjNDExODI2OGJmZDgyNDQwM2JiMTQ1ZWY0OTU1Mjk0MTUzMmUyZWY0ZGE3YmVkZTFmMWVlZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxMjU0NjI4ZjlkYzIwM2Q0MTcxNWJiOTJkMmI3OWQ4NGIzNzg5YTEwMTNlMDZiZmMzOWEzZjk1MTBiNzMxYjkifQ"
         },
         {
-          "resource": "repo://src/components/AdminReview.jsx#L346-L361",
-          "version": "repo-lines-v1:sha256:d8bd4ded699bc2e736c09c37215744ecf452a60ea34f4167fc07a678dc99fc60:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNjdjYTVjMzM3YzdkODk5NjU1MmM1NTIwOWE4Y2YyMGNiYjNjNWQyNmYxYTI4ZWM1MTBkNmNmNzBlMTA1MmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzZGM3YjhiZTE0NzQ3M2ExYjMxMmE1NDhlOGE3Yzk4NGMzZmVlM2IxZjIxZTI4NzNhNjcyMzNjMGY2OWUxODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzMGZjZWE0YzQ1NzQwYTdjYmE2OTZjNGUzZTI4MDE2NDQyMDJiY2RmNjQ2NDVhYjc2M2VmZTQ5NDZhOTVhMzIifQ"
+          "resource": "repo://src/components/AdminReview.jsx#L188-L206",
+          "version": "repo-lines-v1:sha256:484a24da10001655a1d6b4c1d841bbbb3b9c9aa73a6886867b48b61c52c42e8c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwYjUxNGU0ZWM3ZDI3YThkODJmMDk0Yzk1MDQ5ZGQzZWExYjk1ZDFmODZlZmYwMDhhYmFmNmMxOWVjNGM4MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0MDE5MGEzMDU4ZDliMWU3NmIzYzU1MzdlNzI3YjViYzM2ZGIwNTU0Yjg3MWU1MGRiYjhkYzk1Yjg2OTgyNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZTM3MjVkYTAwMmI0NmVkOGI0ZGU4ODAwM2FkOTcxMGRjYWYxOGQ1N2M0NzAxZGMzYmVmZjBiMmM1Y2IxM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlODc2MTI5YmJkMzQyZTY4YjE2MmExNDMwMmY1ZWVhNzUwNWYxYzE4YWI2YzgxMmQwNzZhZWQ1ZTdhNjYwNjYifQ"
         }
       ]
     },
@@ -219,7 +215,7 @@
       "statement": "授权编辑的写入形状不统一：分配走 PUT /api/review/assign-editor/:episodeId 且 body 为 { editorId }，移除走 PUT /api/review/remove-editor/:episodeId 且 body 同样带 editorId；两者成功后都经 refreshTables() 同时重拉待审队列与全量列表。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminReview.jsx#L123-L155",
+          "resource": "repo://src/components/AdminReview.jsx#L154-L186",
           "version": "repo-lines-v1:sha256:0828b714854e63288a3841b9ad9eb6c22b1aa6a05fe68bc380317708e5412d5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNDQ0YWRkY2M1NzgzMzIxZGE0ZmZkMmJiYzUyNmQxZGFlOGYxMjA3NDFmODM4NDAzNzEyOTkzMGQwY2RmMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZTM3MjVkYTAwMmI0NmVkOGI0ZGU4ODAwM2FkOTcxMGRjYWYxOGQ1N2M0NzAxZGMzYmVmZjBiMmM1Y2IxM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyZGNmMzYyNzJhYmYxMTY4YjU4MTI4MDgwMzA4NDFiMTNmZmI0NmU3ZGI5MWE1NGQxZTU4YTQwZGY1YmQ5ZTkifQ"
         }
       ]
@@ -259,7 +255,7 @@
       "statement": "版本历史弹窗内的回滚不会刷新 AdminEpisodes 的剧集列表：父组件只以 onClose 卸载弹窗、不触发重拉，因此关闭弹窗后行数据仍是回滚前的值。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L1285-L1292",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L1348-L1355",
           "version": "repo-lines-v1:sha256:33ca01b898ae6d7f5ce28561a5984aacc0f32f3fceb676c83e58c55ec0acfba6:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTY0NGFjNjY1YTI4MzFkMmNlNTFlZGFiYTU0MjYwOGFmODQxODFlNjAzOTJhYTg1MTliMTE1NGFiY2QyYWYxMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTVlZjAxYmMwOGRiYzNiNjNlNGU3NWVhM2QyNmE1Yjk0MTg5MTg3N2UyN2FkODkxMzI5Yzg0MTFkN2Q4ZGM0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjViYjQ3MjEzNzE3MTE2MzVjMzdjMDRmZWZhZTMxOGNlY2QwNmFmMjYzYmNjYzQ3YjE2Zjk3MzcwMzZiOTczMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDNjMzI3MTI2ODA4YWVhNGNlMmExNGZmMThjOGZhNjg2MGQyZjllYzE1MzhiN2M4NDdkM2ViYzEwYTllMmVjNCJ9"
         },
         {
@@ -293,7 +289,7 @@
       "statement": "审核结果的用户侧呈现依赖 review_result 通知的 metadata：通知面板用 metadata.status === 'approved' 区分通过与驳回文案，并把 metadata.note 拼进驳回文案，因此驳回理由的字段名与措辞会直接影响用户可见内容。",
       "evidence": [
         {
-          "resource": "repo://src/components/NavBar.jsx#L175-L183",
+          "resource": "repo://src/components/NavBar.jsx#L188-L196",
           "version": "repo-lines-v1:sha256:c496a795bcd91235846c58ff830f41f212674028b94c34f99d8694884f24b61b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDk2ODAxZWZlMjI0MWE2NzBjODI4NTUzZmNlYjYzMjhkMzUwYmI4OTM0NDQ4NTIyNThhZTBhYmIzMGY0YzA4MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTA3MThhYTQ1MDEwMTA0MTQ3NGJjZDRmZjQ0MjM0MGU5Y2YxN2IyNDg0NzUwMjAxN2U5NjVhNWUwOGIyYzQ4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTI2YTZjYzkyN2NiMDA0ODBhYjhkYTFmZjY4ODhmM2M1NjY4MTM5NTI2MWViMGIyYmZjZGI4NjY2NTVhYzU3NSJ9"
         }
       ]
@@ -327,7 +323,7 @@
       "statement": "AdminEpisodeTrash 页面自身没有组件内角色判断（只检查 admin 是否存在），其路由角色集合为 ADMIN_ROLES_UP（此前文档误记为 ALL），creator 手输 /admin/episode-trash 会被 AdminGuard 送回仪表盘；能否看到数据最终取决于后端按角色返回的内容。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L538-L539",
+          "resource": "repo://src/App.jsx#L547-L548",
           "version": "repo-lines-v1:sha256:f512354fff0c169440360660790dfd89c8918622b9e45ee0bbc9f32ca8a7445f:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQxYTlmNDI0ZDZmMDQwYWY0YmIxYjEwZWQ4OWVkMmM0MzBiNGZhYzlkYjNmMjkwMDJmYzQ2NmRlNjYyNTE5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVmMWQ2MjQxMzUwZGVmMDcxN2EzZmI3ZDM2MDRkYzYzYWI3ODlhNDMxODI5ZTcxMzcwY2M2MTk0NjI5MDMyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWFkYTViNjFhMDJiZWJlNDg4ODIwOTM1MjE0NDQyMTlmMjU3OGQxZjdjN2JmNzYyNjc5YzRmYmJlZGZlMDBjMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzI3OTA5Nzc1YTNjYzJhMmQzMDBhZWIyOWIyMWRhNDFmNzcxN2UxZDVmOWE3YjFmZDRhMTUxOWZlMTllNWI5ZiJ9"
         },
         {
@@ -341,26 +337,8 @@
       "statement": "剧集标签输入支持中英文逗号混排（split(/[,，]/) 后逐项 trim 去空），全角逗号分隔不再被当作普通字符留在标签里。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L621-L636",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L682-L697",
           "version": "repo-lines-v1:sha256:df038b5362e2d0d2388a3936e78bde840929a88bf58dad1fe0efdf820ae60b46:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkZjQ1ZmIzOWM5YjdmOWRiMDgwMzY3ZWJmNjQyMzI5NjIxMTQ2NDllMjBkY2QxNzk5M2Q5ZjA5MTM4NGUzNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZDRiYTg1OTNkODA0NWMyYTlmN2JmZjgzZjU2Y2E0OTA4ZGExYmQ4MzZmMGY2MzQxMDRkY2ZiZTVhMzQ5MGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmNjkyZDAzMTc4MThjZTdiMjRkMmVlMTlmODU2YWZhNTY3MTRiNzc3NjQ3MDJmYTY3ZGRhYTg5NjcyODhmNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxMjQ4MjE1NmNmZWY4MDk2ODMzZTI2MGI5MWY1ODNiNjAxNjZkZjQ1NmNlNmQ4YjU1OTY5NzdhMzIxMDMxOWMifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_df9c39c3ec2a4ba694ac0d08d0e38d80",
-      "statement": "Altcha 在剧集写入面上的覆盖是不对称的：编辑页顶部挂 CaptchaWidget floating=\"auto\"，payload 从 statechange 写进 altchaPayload，提交成功后 bump captchaKey 重挂载换新挑战；只有编辑剧集与单集新增/编辑发送 altcha，新建剧集、删除剧集/单集、拖拽重排都不发——源码注释的依据是「更新与单集增改会触发追更邮件广播」。",
-      "evidence": [
-        {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L386-L394",
-          "version": "repo-lines-v1:sha256:b6f7d36dd6c127aeaef4dfc0f320d2a7977c81c30a693556583cd60011898914:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTc5MmY4NDdiYjIxY2IyOTJkZDA5ZjdmYTZlN2NhYzRhOGMxNGQ5N2QzODk2MzNiM2QxNTIwZWExNGI1YjFkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjA1YTQzMTA2YjU4MjY3OGM5ODA1YWE3YjIyOTE3NzRiMDJjOTM0ZjI0MjQ0Mjg3MzdjMzdiMzdmMGM5NzgwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODJhMWQ4NTcwN2VjYmJhMjg5ODIyNGU4MGIzZGM1NmY4YTI5Mzk1YzI3MmQ0N2M4ZDk3NzY1ZWY2NmE1ZmViMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDJjMGQ0M2ViN2NkMzZmYzRjMjk2MmIyMjViZTdlMDk1OWU4NTM0NTE2NGIyM2EwNDkwODgyZmFjZDBiYjk1ZSJ9"
-        },
-        {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L76-L92",
-          "version": "repo-lines-v1:sha256:bcebbfc6139a8959e888c382d8fad340dd24f198f7bd7847c643009230e1cf32:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzNjIzYTNjZmZlYTE3ZjBjNWQwNjJlMzRlZWY0MmRhNTViYzA1OGNhMzg3MGU4NGIzNWMyZWY2Mzg4YzA2NmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlNjk2ZGVhNmZmZTY3ODVjMTAzOTlkZjdjMTBkZDJhNjNmM2EwYTkxOTEzNmY4NjI2MmQzYzM5YzhjZDkzNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwMzIxNGQwZDE2NGJhMjk0YzQxNzBjMzBjYzRiM2VhNjYyYzNmMjIyMWEyMmYwNTc3YjJkZGY5NjhkMWVhODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5ZjRmNzhjNzJhOTZiNzZmMTcwNGU2ZGIzMDM0OTI0ZWYwOWI5MTlhZWQ2MjZjNTYwMzlmYWNhOTE0YmJiOWUifQ"
-        },
-        {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L917-L920",
-          "version": "repo-lines-v1:sha256:d3dd28997ad444911f4be435f549f2e1aa8444c4a52faace471cf4fa6c34ab51:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGYyMmJhNGIxMzE3OGY2MDA5NzA5Yjk1ODU2ZmRlMzRkYzgzZDBkOGY4ZjUzMzU4MWEwY2UxNjdhMmNkZWRiOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWYyMTVmZDAzY2ZjMmJlZWJmODA0YTE3YWM1ZTk0Nzk1MWY3Y2QyZGMwNTYwNTIyNDk5YzYwNmZkYmNkNzE4NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTc0YTAwYmU5N2I5MTQyOWM3NDBkNjM0MGUxNWMyZTMzNWVjZTllMjIxNmQzNDdiNGFjNmQ1YTQ0Y2Y2ZmJlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDExMzdlMzNkZTM4MzVmYWFjMGEzOThjZWQxYjM2YjU3OWM5ZjU5YzVlZmI3MzliOWFjMWFkNTI5YjE2NDUyZiJ9"
         }
       ]
     },
@@ -369,18 +347,50 @@
       "statement": "剧集页的两个表格都用 AdminResponsiveTable（桌面透传 Arco Table、窄屏切 .admin-mobile-card 卡片），封面统一由 ImageUploader 处理（aspectRatio=2/3、400×600、uploadEndpoint=/api/episodes/upload），页内自建的原生 input 与 5MB 白名单校验已删除。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L577-L587",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L608-L618",
           "version": "repo-lines-v1:sha256:e9b424db9d5f062f9e1edc2fd8afce377af209404aa68462f313aab04826e712:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1OTczYzJiOGQ0ZGI0MDhmMTE4MDZhMDk4MjE4ZGZiMzJjN2I2OTg4MTY0ZmQ2NWYxNWJiMWZlYmM4ZTMzNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhYzI1MWYzY2NmYTIwZjdhNDQ4MDI0ZDNmYjdlNWRkYTUyYmU3YjIxOTI5OTFlYjFjZjJkZDI0NjE1NDlkNGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0ZTQ2YmM2OGFhYmU1NjdkMDA2NTE5ODU5Y2E3NGFiYTc1NmVhMWRhMWE2NzYxM2NlMjFiYmM4MjRjYzUzM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5NzdhNzA3NDcyZTZkMDRjZTc5Yzg3YWZhZDI3OGZiNGVlZjc5NzViMzBjNGVlYTk1NmM5OTdmN2NiZWE2ZWUifQ"
         },
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L949-L952",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L1008-L1011",
           "version": "repo-lines-v1:sha256:5142239eb8ee7724924fc00738fdee3ba03ed3c9382e71cf5b98443fa1bb06e3:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGI5YjMwMDlhNTY1NmQ4YjgxMTRiOWNlZTEyYWQ0ODg4YTQwODRmNzQ4NWY2NzQ2YTlmNzhhNDY2NmU5YjA4ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiYTY1YzlmOWYxMmVjNzFkMjQ1OWNhNTIyOGU2M2Q4OTJlMDQxMzc5ZTFiOWMxOTExNjk3ZGUwMmNjYjJlMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDkzMjI3NzM0Y2EwYmYzNmYxODQ1YjM0MDc3NTA0NjM3YzdhMDEzZjVlOTFjY2VlYTdkYTMxNTE5OWZmYWVhMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTkyMDlmNjI1MWNkMTBjYmJlNTA2NGM5OWUyMzI1ODM0ZDJjZWIzMDQ2YjBjODNjNTEzNzM5ZmU1YmNkMmVlNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb87fa27a83443bbb9c6a9111fab9eda",
+      "statement": "剧集/单集写入已移除 ALTCHA：AdminEpisodes 不含 CaptchaWidget、altcha 字段、captchaRequired 或 captchaKey 重挂载逻辑；创建/编辑/单集增改/重排都不再过人机校验。写入约束改为站点开关：extraVideos 与单集 coverImage 受 episodeMediaEnabled、创作者 platformLinks/coverImage 改动受 singleLinkReviewEnabled 并带 linkReviewRevision。captcha 仍在登录/注册/反馈/举报/友链/换绑邮箱等表单使用，与本链路无关。",
+      "evidence": [
+        {
+          "resource": "repo://src/components/AdminEpisodes.jsx#L32-L40",
+          "version": "repo-lines-v1:sha256:5a832c2dabb12aca6838324f48865d9b17f858ba02bb193976be4df15e5c4c22:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBkZWIwODYyMTJkNTQ0MzA2NDY2YWZlMjFhZDY5MTNkYjk4YjQ0MjI2MzYzNTI2Y2Y4YTFiM2M0NWViN2YzMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDBmZDRhM2FiMGEyNjkyZmVkYWNmYTQ5ZDhlNGRhNzZhYmI5OGIwNTljNDQyZDFiMzJmOGZlMWY3ZTYxNTdjMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI2OTI1YTMzNDRmZjVkMDNlMmU1ZmY0NGVkMzQzNzAwMjNjMDUzZjlkZjQ3YTlmMWQzNDc0NGY0NzJjYTdlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWVhMWUyZTA4ZmQ3NWU2YzBkOTg1OGM2OGFlNWU3NjU3YzBkNmMxNTkzNzBjOGY3ZTlkNzBiZjYwNjg5NTUyZSJ9"
+        },
+        {
+          "resource": "repo://src/components/AdminEpisodes.jsx#L335-L345",
+          "version": "repo-lines-v1:sha256:e1b08fd2e1813b97ba1252f0c90b541cb30863e4aa49e68a8615987e6250ed7e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhOWIxODI5YjEyMzk2Zjg5YzVkMzJkZjEzZmUyYzEwYjc1OWMwZjE3YzM5ZTM5Yzg4MGE0YmQ4NTA3OWFkNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2Nzg0ZDBlMjE3Mzk1NmEzN2I5OTEyMjRlNzEyMWQ0ZTY3N2UwN2U3ZTkxNDc1YTc0YjBkMWQzOWJjZjk4YTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4YjA2ZTMyZjc5ZjRhMzM1NjE0NWQ2NTYyMWUzMDZmNTNkZjg0N2YxZDVkMjgyNDhhNWExNTU2ZTlkM2EwYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1YTk5MmZjZTkyZTA1ZmYyZTU5OTYyOTI5ODA0ZGM0NWViMmQxMzQ2ZjA4NDJkYmM0NGE5NThjNzg2ZDIzYWIifQ"
+        },
+        {
+          "resource": "repo://src/components/AdminEpisodes.jsx#L420-L435",
+          "version": "repo-lines-v1:sha256:11ae72c023791f1058508a6e15ceb1280ec589683f2639e29118ff98367d7852:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2NjJhYmRkMjcwMTQ4ZmM3YzcxZjhiM2MxZDI0ZDZhZDFlMWVkODViZjNlOGQzMDZkMWY5NjZlNjU5NWUyMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MzI0ZDlmZjc2ODljZmQxM2FmZGIyNGE2NzFlYTQ2ODBjZTdhZGQ2ZDc3M2M0MDViY2FjNDBiZmZkNDU4Y2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViNmUwMGY4NWJlODc2MDFhNTc4M2EyZWI2MTdhOTQwZWI2MjQ0NjhmMzQ3NzVhOTJhM2UzNmMxZDgzMjFkMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhMTFjN2E1MzM5NTM3N2YwNGQ2ZTc3M2JkYjJhNDNkM2YzNGU5ODMyOTA4OTZjNWJmZGRlZWQzZDg1ODM5NDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ac66db27fb8945729c7563a2a12b1297",
+      "statement": "AdminReview 新增单集链接审核：decideLinks 走 PUT /api/review/single-links/:id，body 为 { mediaReview: true, revision: single.linkReview.revision, status, note }，驳回必须填 note；handleApprove 的 hasVideoReview 详情闸要求含 extraVideos 的剧集先查看媒体详情再审批。",
+      "evidence": [
+        {
+          "resource": "repo://src/components/AdminReview.jsx#L110-L128",
+          "version": "repo-lines-v1:sha256:552b75500930405b84ba41d47348639b5f70888a5763f76c6aba895925461755:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMDQ3NTc1MDQxZWRiZDNkMTU1MjJiMjIwYmJjODRmOWI2MzUyNDkxOWI3NGM5YjE5YjUzM2VmMmZmM2I1NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2Mjc5OGVlZjE3YWM5YWUwMzAzM2I2ODgwZjQ3MDJlNzE1YWNkYzk0ZjcyNTlkZDUzZjM2ZDYxZjM3ZWYzODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4OTU1MDdmYjQ3NmY2ZjZkYTc1ODE5MDUwODRmZDNjMGI1OGI1ZDkzNzU5ZTJkZmY0NjNlNjJiZWJkYjY2MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkYzg3MTEwNWMwMzc0Yjg0M2I5ZDQ1NTFlMmUyOGViNWQ2MjU4ZDZiOTcwMjUwMTYyNjc4NDViZWMxYWYyZTAifQ"
+        },
+        {
+          "resource": "repo://src/components/AdminReview.jsx#L410-L420",
+          "version": "repo-lines-v1:sha256:6dc804d909f6c2a2f2a068ad98e2de2e3e0500e47f84b0b3e75837fb9314d482:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5OGM5YTQ0ZDgxOTdjZmY1MmQ1OTM3NjhlM2RkMGRiMTRmMzEwY2UzNmY1YzVmYjNkMmRhZmZjOTc0OTI2NWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhNmE1NjA0YjM5NjU2YzZjYWJjYzdkZWYxY2U4MmFlNTRlY2NjODgyOWY2ZGUyNzdlMjczZWJjOTQwNWZjZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3OTc3Y2ZiZTYzZmJhODVhYzdhYWUxM2JjZTBhNmM5MGQ2Mzc3NDk2MTIzODY4ZDVlYWE4NjM4NDVkMTY2ODUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-02T06:01:58.390Z"
+    "at": "2026-12-09T18:11:17.720Z"
   }
 }

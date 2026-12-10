@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a9f299d42dbf19a4becf30d1b04c6d3256fbe296bef16c9bab04bf2f72dcc70c",
+  "pageVersion": "sha256:ddc3a69adb5bc2bd478ceb4871326dfd55b645fb14319966f35f2db7adc133b5",
   "claims": [
     {
       "id": "claim_ea95d5c6510c4bc2ada9d61a70ed9428",
       "statement": "通知链路的宿主只有 NavBar：它通过 useNotifications 建立 SSE 并持有未读数/列表，通过 usePushNotifications 管理推送；AppContent 在 /admin 路由分支只渲染 AdminLayout 而不渲染 NavBar，因此后台页面没有任何 SSE 连接、通知徽标或 PWA 角标更新。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L525-L556",
+          "resource": "repo://src/App.jsx#L534-L565",
           "version": "repo-lines-v1:sha256:034128860c66f2b4399b6a64181dc55285ed32b1fc99e74608af257889d0b130:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNTE3MDgyNzM4MjFiNDY4MThmYjYxYjM3Yjc5NTY5MWE4ODY2YjlmOGMyMWQyZmNlMDQ4NWQ5Y2UxMTA4ZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiY2U2ZWVkOTQxYjQ4YmZlYzMxMTEwMjYyNjExZjYwYTI4MDIxNTAyMDY1NjY1OTkzY2MyOGU2ZDhkZGE2MmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmN2ZiYzcyZjc2ZmUxZThmZDQ3ZGEzODdlOGVlZmMwZmFiYzM4ZTI0YTNhYWI0ZmZhOGFlNDlhMDE0ZTk5ZjMifQ"
         },
         {
-          "resource": "repo://src/components/NavBar.jsx#L46-L56",
+          "resource": "repo://src/components/NavBar.jsx#L54-L64",
           "version": "repo-lines-v1:sha256:35d0438930a1c5f5fb2fb7a6c50ff636739ff1c8ae04bacb67d303f71f7d585d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNDlmY2NmZDBiNDc4MjAyNDhlMWFlMDIxZmY4NTcyMjZmOTdlNGRjMDcwNDQwYThmNzZhMTJhMDk1Y2JhNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxODY0M2U0ODMyNWY2YjU1ODE1NGZhZDY4MWU4MTg2ODFjMGI1YjY2ZGU4ODY1YTNhNjk1Y2JhYjk3YWZkOGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmMmNiYmMwZmYyNDg5NjRjYTczNzUyNzBmNWViYTE3MmM4M2ZhMjY5ZDY3N2MwNzgyZDQzYmRkNWIzZWIwNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3MzZkY2E3YWUyNWJjYWVjNzdiZDkxN2E2NDY3NzBkN2RmMzg5NDA4NmNlYTA3YzE2MDRhOWJkOTg0MjA4MzkifQ"
         }
       ]
@@ -117,7 +117,7 @@
       "statement": "通知列表按需拉取：NavBar 用依赖 [showNotifPanel, user] 的 effect 在面板打开时调 refreshNotifications，实际请求 `${API.NOTIFICATIONS.LIST}/list`，响应兼容 { list } 与裸数组两种形状，前端不做排序也不做条数截断。",
       "evidence": [
         {
-          "resource": "repo://src/components/NavBar.jsx#L113-L117",
+          "resource": "repo://src/components/NavBar.jsx#L126-L130",
           "version": "repo-lines-v1:sha256:c0ef22bb9c719511ac2cdae09dbc826abaeca852210f70c928bcb209b03efe18:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzRmNTM3YzAxZWY0M2MxNmQyYTIwZmY0OTEwNDZjZjJiZDkxYTc3MzllNmQwODZlNmUzZDczM2Y4MGEyOGQ4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDBhNjdhOTlkMTUwNDI3ZWFlYjk5Mjc5MTc0MzFlOTcxMjczNWYwODFlN2M1NzE1MmU0YWI1MWJmNTQ1YTIwOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWEwMjNmYzI3MDk5OTM5NmM0YTk4MWIzZjM3NTU4YmNjMmQxYmQ1MTk3ODQzMDVhZGVhMjZmYTgyYTAyMGZjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTg2ZjYyYTExZTlhMTljODMyNjhhOGQwOTQ2NGJkYmZjMDcxYmI2YTdhYTU4NmY3MjZiYjFhNmU4ZDlmOTFhNCJ9"
         },
         {
@@ -141,11 +141,11 @@
       "statement": "点击通知条目只做导航不置读：优先 navigate(n.link)，其次在存在 episodeId 时跳 /episode/:id；NavBar 也未解构 hook 导出的 markRead 与 deleteNotification，单条已读/删除能力在仓库中没有调用点。",
       "evidence": [
         {
-          "resource": "repo://src/components/NavBar.jsx#L46-L55",
+          "resource": "repo://src/components/NavBar.jsx#L54-L63",
           "version": "repo-lines-v1:sha256:e154e00a5890beaab9f39ea11a2d1fbf2cf80a88adbc8952c12ecbdcc6a5cb46:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNDlmY2NmZDBiNDc4MjAyNDhlMWFlMDIxZmY4NTcyMjZmOTdlNGRjMDcwNDQwYThmNzZhMTJhMDk1Y2JhNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlN2IxYTU3YWUzMTFkMDA5MTVhMmY0MmExYTRiY2FjNmEyM2MwYzdhY2UzMzcyY2RkYjljNjI2M2NmYWRkZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmMmNiYmMwZmYyNDg5NjRjYTczNzUyNzBmNWViYTE3MmM4M2ZhMjY5ZDY3N2MwNzgyZDQzYmRkNWIzZWIwNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhYmQ0ODMwMWJmYTM0NWQ4YzllYTEyYmVmN2Y0NWY5YTc5NmNmNTc3OGJlZDM2MWI2MWQ1ZDViYjRlYzY1MzYifQ"
         },
         {
-          "resource": "repo://src/components/NavBar.jsx#L515-L528",
+          "resource": "repo://src/components/NavBar.jsx#L530-L543",
           "version": "repo-lines-v1:sha256:b17387ab35db7c9da850100cdc65361e565dfcd5dc12adc22c2c0b0cc18d5d4c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5MGYzOGY4YjExZWMzMWIzZmUwN2MyNjg2OGFlYzI5NDQ5NmM1MTcyMTY3Y2YwZWU4N2NlY2E4MGVmNDk0MjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhODdmNTEwZTEwMDhiYzU0YjlhYWU5ZGE0ZmVkNzQ5ODdmY2NhMTNiZTJjNjdiMTI0NTEwNDE4NjVjMTgxM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0YWQxOWEwNjk1MGI2OTEzYjhhYjUyOWI3NGYyYjdmM2ZlZTA5NjM1ODYwYTU4ZjM0ZmJlMjk0ODQxYzI5ZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1YzM3N2M1MTU4Y2ZhNThmOTA2YmRkN2JmMjAyMGIyYmUxZTdiMzk4MWEwYjNkYzNkZjg0NDU3OWZiODEzNjQifQ"
         }
       ]
@@ -155,7 +155,7 @@
       "statement": "面板里的显式已读操作有两种语义：markAllRead 打 PUT /api/notifications/read-all 后直接把 unreadCount 置 0 并把列表项置读；clearRead 与 deleteAllRead 都打 DELETE /api/notifications/clear-read、只剔除已读项而不动未读数；单条 markRead 与 deleteNotification 则因端点不返回计数而做 Math.max(0, prev - 1) 的本地递减。",
       "evidence": [
         {
-          "resource": "repo://src/components/NavBar.jsx#L496-L521",
+          "resource": "repo://src/components/NavBar.jsx#L511-L536",
           "version": "repo-lines-v1:sha256:428f2c481fb8a42b52b2ec3a787af6fb9a55c439f3b38c1c701469665146acd9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1MGRjN2VhNDFkZGVhMzM0Nzg2NjY0YTI2YTE5YzIwMjY3NGE4YWE2M2ZkZmU3MzU4YWUwYWI4MmUxYjY4YzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiNjIyZmU4NDliZmEwODBiM2NmOWVhOGM2MGYwYWQwMDA1ODExYjRkMjU5YmEzNmY4Mzc2YTY2NjM1OWE4NjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlZGVkZmI3MjlkMWIyMTE3YTk1NjZlMTM3MWFhY2VmOTM2YjE3MjkzYTcwZjBiZDRkN2RkMDA5YTMyN2UyYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhZWVhNDlhOTFmN2QzY2NjYTM4NDYzNGMzNWIwYTA0OGViNDY0ODZlMzYzNGQ2MmVlMjdkMmMwMjJjMGViMjgifQ"
         }
       ]
@@ -165,7 +165,7 @@
       "statement": "除 NavBar 之外还有两处跨模块的通知写入点：EpisodeDetail 记录观看进度后顺带 PUT /api/notifications/read-episode/:episodeId 把该剧集相关通知置读，UpdateCalendar 的订阅提醒调 POST /api/notifications/subscribe-reminder（体 { episodeId }）。",
       "evidence": [
         {
-          "resource": "repo://src/components/EpisodeDetail.jsx#L322-L337",
+          "resource": "repo://src/components/EpisodeDetail.jsx#L347-L362",
           "version": "repo-lines-v1:sha256:65c1d3af54248e6997aaa664a3bf2f2e8508286a9281a21e1eb3656f736adb92:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhMTc3NDUwZDk5NGExZDQ4N2JlMjcwMGY0NWMxOWMxODRlNDE4ZWYyMTNlY2FiOThjMTVlZjkxYjgwM2M5NmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzNWE5ZDMyZjA0ZWU5Mjc3MzI3ZmFkNWYyODM2NmUzYjJmNWNkZDFmODUyYzBhYmZmYzNlMmFkNWY0MzA3ZDgifQ"
         },
         {
@@ -179,7 +179,7 @@
       "statement": "面板文案由 getNotificationMessage 的 switch (n.type) 决定，标题经 getLocalizedTitle({ title, titleEn }) 做双语解析；new_episode 依 metadata.episodeLabel（存在时用 newEpisodeCustom 系模板）、metadata.isPreview 与 previewUpdateType 分八种文案，episodeLabel 缺失且 episodeNumber 缺失时用 /第(\\d+)集/ 中文正则从 message 回填集数；未命中类型返回 null，由 TranslatableText 渲染后端 message 作为回退。",
       "evidence": [
         {
-          "resource": "repo://src/components/NavBar.jsx#L129-L192",
+          "resource": "repo://src/components/NavBar.jsx#L142-L205",
           "version": "repo-lines-v1:sha256:b293ca33b9ceaf7257cb368fd6aa63b3315adbb1075f252d4a8bde48a6097611:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MDBiZTkwMWU0MDk2ZWIwZDMxNzQ3MjkzNThhYzdjNTM4OGUyMmRmOTUwMzIyZGNiZDk1MGZmMmJhNzc5ZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNzYzOWQ1NWIzODAzNDljMjExZjhmYzJiOGI3ZDJlZjRhOGM5MzZmOGI3NTdkY2Q5MzA2MzgxNDM1YzRmZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjN2YwNDZmNDk5YzFlMGU1NjEzN2RhY2FmNDFmZmVhMGM1OTc5ODI5NjY4NjQ2MThmODRiZGRiZWFjYTlmMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxYmY5OGI5ODVjY2ZiZjcxODAzYWRhY2U2NDA0OWUyZDI5NWRhZmUxNmVjNGExZWIxODdkM2RmNjY1MTliNmQifQ"
         }
       ]
@@ -189,7 +189,7 @@
       "statement": "映射已覆盖的类型为 new_episode、status_change、feedback_reply、friend_link_apply、friend_link_status、review_result、reminder、report_result；其中 review_result 依 metadata.status 区分通过并拼接 metadata.note，report_result 依 metadata.status === 'resolved' 区分已采纳/未采纳。",
       "evidence": [
         {
-          "resource": "repo://src/components/NavBar.jsx#L162-L191",
+          "resource": "repo://src/components/NavBar.jsx#L175-L204",
           "version": "repo-lines-v1:sha256:981c24662dee272b401a9bed4176fade8ac9f0a567cd86a03a31e9accb66b208:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiZjVhZDBhMjBkYTlhNjQ0NGFmNmUwNmM4YWUxMGE1OTc1MDc5NTY3YWE0YTM4NDEzMzg2YTUxZjFmNGNkOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmOGVlODQ5MTRmMDcyOGI4YzVmMmQ4OGI1MjJjNjAwMTMzNDEyMDMzYzNmYzMyODYzMDc2ZGI3ZmFjNDI2YmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzYjllNmU0MjkzY2E1NTNkYjM3YWYzYjA0OTVjODUzMDYwYjhjYmI2ZjJmOGQzYWQ5NWFhYWU1ZDE4ZjlhMjQifQ"
         }
       ]
@@ -257,11 +257,11 @@
       "statement": "仓库没有自定义 Service Worker 源文件：SW 由 vite-plugin-pwa 生成（registerType autoUpdate，workbox 的 runtimeCaching 已清空、只剩预缓存与 navigateFallbackDenylist，没有 push / notificationclick 处理器），入口只在 main.jsx 注册 virtual:pwa-register，因此推送的展示样式与点击落地页不由本仓库代码决定，前端职责止于把 PushSubscription 登记到后端。",
       "evidence": [
         {
-          "resource": "repo://src/main.jsx#L14-L23",
+          "resource": "repo://src/main.jsx#L21-L30",
           "version": "repo-lines-v1:sha256:bbc14f02291d72df6fb7ee36693dbff7bca2c12a162d6ee470a4e6496ec03356:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5N2MzYzY5MWM4ZTgzODY5MjFiZjVlY2U5ZmMwYWE1MWE2MzUzZTBjYTY1MWY5MWViZmQyMGJlZWFjZGZjZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkNjRiZDY3MzExZGI4MjQzYjMxZWY1NDkwNTMzNDQ4NTAyNzUzMjIyMTRlZDhiODkzZjJiNmM4YzIxMjA0N2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiMTNmYTNiN2Q3MmQ0NDk3ZmRmNTAzMmYxOGFlNTQzNGNlOGMyMDlkNzY1YTJjMzIwNGUwYTEzNDE2MWI2MDEifQ"
         },
         {
-          "resource": "repo://vite.config.js#L83-L89",
+          "resource": "repo://vite.config.js#L112-L118",
           "version": "repo-lines-v1:sha256:44dcc04375b5baba23f06d1875ad9256fb244314b99671a501160b1a4e15d4cb:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWI5NjM5MGMzMGY1MTc1YzliYjQyNjI0NDVkYTUwZjkwNWNiOWI1OTZkZDE2MWFjZDQ5NTk3MWEyMDk2MjIxZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjkwOTg3MjdmYTJhOGMzNjZkZGEwMWM1ZDQxMGE2MTIyNjJmOGRlM2I2MDBhNjZlNTdmYWJmNDFiZTEzZmZmMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjI3OGYxN2I5Y2EzNDY5ZDRjZGVmMjgzMDI0ZDRjOTMxYmU0ODUyNDM3YTlkMGI3YTcwNWUwMzZlNDE1NGZkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDgwYTFmNjlkMGFkZDBmYWNhNmM1OWE3NTE3ODNmNDMwN2M2M2Y0OGUyZWZmNWRmMDlkZGU4NjEwZWZmMDQ3YyJ9"
         }
       ]
@@ -321,6 +321,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:21.346Z"
+    "at": "2026-12-09T18:11:17.720Z"
   }
 }

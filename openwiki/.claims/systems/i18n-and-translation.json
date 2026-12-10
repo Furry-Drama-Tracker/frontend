@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:072ab8d6a4c0f73ddc5bb713bdf917a7eb393da199a02ec0d21c0bea9de723c1",
+  "pageVersion": "sha256:ffd156e912ebbc54a250e0dd38c55c2b76b0f186b2595540e6164cad9414600b",
   "claims": [
     {
       "id": "claim_48ba85de89be4e0db22c347239348265",
@@ -119,7 +119,7 @@
       "statement": "I18nContext 通过 import.meta.hot.data 复用同一个 context 对象并在 dispose 时存回，避免热更新导致旧 Provider 与新 Consumer 的 context 不匹配；该模块不使用 default export，并具名导出 context 供 App.jsx 的两个 ErrorBoundary 与 AdminErrorBoundary 以 static contextType 消费，useI18n 在 Provider 外调用会直接抛错。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L673-L697",
+          "resource": "repo://src/App.jsx#L688-L712",
           "version": "repo-lines-v1:sha256:8e776ce941c56de387a749e8ccbda0f738fc59331318a6aec2ec8643e0838b79:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNWE5MzM3OWJhZGRiZGNlZDA1NTllZmViN2UzNjA0YzE5Mzk5YjhlODI1OTk0ZWY4ZmVjNmU1NzYyNTFmN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwNzEyMTNmOTc5NWZkNzk2ODE5MWYxYWM5MzFiMWNkMTUyOTMxYWU1ZWU3NjlhNTYzMGU3MTEyZWEzODI5MTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5NGZjMGMxNzNkMWVjM2ZjNTAxZDdkZmE5Mjg1NTAxYzUyN2NmYjQ3MTI1ODNkYTNjYzM2MTgwNTY2YjRiZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiNWRiNTQ2N2Q3M2Y1ODRhYWFlZDAzODQ1NTUxNjYyZTRjM2ViZGU3MDE3ZDQ1MGRkODAxMDJjZjVkZmZhY2EifQ"
         },
         {
@@ -257,12 +257,12 @@
       "statement": "index.html 的 CSP connect-src 允许三个翻译域名与构建期注入的 __API_BASE_URL__，但翻译请求仍都走后端 /api/translate（经 axios baseURL 指向后端源站），src/ 内没有代码直连翻译域名。",
       "evidence": [
         {
-          "resource": "repo://index.html#L1-L52",
-          "version": "repo-lines-v1:sha256:ea68ff20cec02884acc220cdb1c71da734f0ccbe417d324df47e0e7044c9aeab:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNWZjYTg1NzRmMDYwZWVhMjRlYmNkYWU2Yjc4ZjMyNDE0ZjVkZTAzZGExMDg0ZmQwZTczZDcxMDc2OGUzYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmODczZmMzYjJlMGRhMDk4ZDQxYWRkZmNiNmUzYTViNWQ0ZWRiZjZhMjYxMDE1MWM0ZDFlODFkMDZkOTg2ZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3OGUzYmZkOGJjZDE3ZDUzMTYwZTY5YmRmZWJhNTZmYzM3ZGQ4ZmEzMjNkMjU1MjZhMGM1OTc2MDdkYmJjNmUifQ"
+          "resource": "repo://index.html#L3-L54",
+          "version": "repo-lines-v1:sha256:566c848c55e0dc134999ad7a25f2c0f2b4a95c823e17c365e2b272c00c24ca65:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlN2ZjNDBhYjE2YzJlMmQ4ZTJlN2Y2YzcwY2FlMDNhOTUyMWE3Y2VkMGVlMzNkOTZlNTkzYTQ0OGI4ZmE4MWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMjExOGVjYjdjMzVkN2ZlNzQ1MTBkNDVjZjIzOGY5YzMzYTlmNjE5YTY3OGExMTg5MjVhYzk2MDI2MGMzNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkZTViNWI3ZWQxZmY2Yzc3NjljMGVlN2JlZDA1YWM0OTZhOWExOGIyMTExOWYwODgyMzU0MWUzMGFkZWIyYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5NDAxMzg0N2I0OGI5YzNmMzkwOTFjMGI3NjNmNWM0MzE1ODI2ZWZhM2RlYzI0MWU4NjAwY2E2OWE3MzczZDUifQ"
         },
         {
-          "resource": "repo://src/hooks/useTranslation.js#L17-L18",
-          "version": "repo-lines-v1:sha256:e2a5e374cc6bbe05160752ef5c96b3d38a4c647105e9a9da8a5849c8b69323f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYxYzhhNWQ5OGRmODYzNjFjYTQ2MWM0MGYyZjQwZTYxMDI4Y2ZiM2JmMDY5NmQzNjQ0OGE4ZWRlMjU3ZTMxMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjc4YTE1YjQzZWIyMDUxMGYzYzU2MjNmMWEwYzMxNDE0NjBjODVlYjdmODBjMTc4MDlmMmJjYjQ2MjBlNzA2MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU2YjI4ZTBmMTY4OGIxMmRmNDgxYjUwZWNlNmQyMmI3M2VkODU3NDYxZTllYjViYzc1NmYwZTVkYTk0MzFmZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2YyNWJhNGVhN2IwNDYyYzhiMTM2NDZhZGJhNDYxOWU3N2YwYjc3YTI0NzkyZTgxODYxYzRmNmJmNWUxN2U2MSJ9"
+          "resource": "repo://src/hooks/useTranslation.js#L19-L20",
+          "version": "repo-lines-v1:sha256:6ca5a4c5961d789054136f4bb7c0a05cf9d118d2c4dac9491b55171f9b04aa22:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTg0YWEwZGVjZmI4Njg1ZjMwMGMzNTI2NTIyYTY4NmI4YWZkMjE1ZGYwOTYxMmJkYjZhNDY2YmZjNDFjZTVkYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDM5M2YxNzg4MzFmYWM4M2Y2OWRjMDIxOGU5ZjJjNTA1ZTJkY2RiZTY1N2QxYTAwZmE5ZjIzNmMzNWQ1ZTkzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTk2ZGVlMDNmYTQ5MDBiYzU4ZmFkNGJhZWQyYjFmYjJiOGE2NDA0MjU3ZDUwY2I1NGM4ZThlYTdlOWI5MjBkNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODQ0NGJhNzU2ZTFiZjNhZWIwYzAzODM2Yzk0N2NlZjA3M2UzMmRjZDU3MWM2ZDBmMGNiZThmM2QzOWEyZGE3ZiJ9"
         }
       ]
     },
@@ -275,7 +275,7 @@
           "version": "repo-lines-v1:sha256:e2a5e374cc6bbe05160752ef5c96b3d38a4c647105e9a9da8a5849c8b69323f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYxYzhhNWQ5OGRmODYzNjFjYTQ2MWM0MGYyZjQwZTYxMDI4Y2ZiM2JmMDY5NmQzNjQ0OGE4ZWRlMjU3ZTMxMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjc4YTE1YjQzZWIyMDUxMGYzYzU2MjNmMWEwYzMxNDE0NjBjODVlYjdmODBjMTc4MDlmMmJjYjQ2MjBlNzA2MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU2YjI4ZTBmMTY4OGIxMmRmNDgxYjUwZWNlNmQyMmI3M2VkODU3NDYxZTllYjViYzc1NmYwZTVkYTk0MzFmZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2YyNWJhNGVhN2IwNDYyYzhiMTM2NDZhZGJhNDYxOWU3N2YwYjc3YTI0NzkyZTgxODYxYzRmNmJmNWUxN2U2MSJ9"
         },
         {
-          "resource": "repo://src/utils/axiosConfig.js#L98-L117",
+          "resource": "repo://src/utils/axiosConfig.js#L109-L128",
           "version": "repo-lines-v1:sha256:18aecda1ff0a47fc57c0e90cb5e6f5db3442469a4365bd2a3bd7ee6f6f525c12:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxYzk5YmE5MzIwMjE2NDMwODc0OWY0ZGY5MzcyN2NhMmRkMDFjZjk4M2RjYTI3YmUwYmFlZDA1NzkzOTgzNjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhODY0OWRiMjkzYTM4MGE2MzNjNGUzN2IyYTFlYjY1YTUwNWRiMDAzOTVjM2Y5NTllN2VhZjMwZGU2NjNjNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkNjI2NGJkYzQ0ODFiZDRiM2M5ZmZmYjIyZTBiYzQ1ZWMyYTIxMGMzMGI4NWQ5MjUxMGY4ODYwOTNlYTY0ZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllYWEwNjJhZjRiZTBjMjM1MTIxMTMwNjc0NmVlNDM5OTMwZWQ1MDRlYWFhYjExZjUwMTg2NDg5NzY2Yjc5NTUifQ"
         }
       ]
@@ -289,7 +289,7 @@
           "version": "repo-lines-v1:sha256:50cacb3832b8533673a5b18c81986576dcabe2bd60a9569f9d5bbd088dfaeb22:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxOGU1NTdkNmYxZGNjYWQ4YmMxYzMzMDRjZDMyNWM2ZWY5OGM2ODVjYmIwNDczZjkzYWU0MjBjNjQxMDYwNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZDk0NzdkODY3MTg1NjlkNjQ3NTZkOWEwZmY0NzQ4YzU5Mjc0N2Q1YTBjOTg4OWExMmJjMTExNTEwNTkwZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyNzE0NTMzYjEzMDdmZWI4YWQ1ZTkzNjAzNWQ2OTc3NjE0MTFlNGYzYzQ5NjUwOWRiMWMwNmE2NmQ4YzU3NzcifQ"
         },
         {
-          "resource": "repo://src/main.jsx#L42-L65",
+          "resource": "repo://src/main.jsx#L43-L66",
           "version": "repo-lines-v1:sha256:403b7637513646fa3b256349bbb40b0a8d9eac65fd60e1d24400e0701e25d6dd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlODk2YmIxMTZkMGFhNzg3NTdiNGZiNzJkN2ZlNTA3ZjE4OTVmNjhmNjI1MGNiZGJmOWM0NWFlNjNkZGNlNmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhYTY3MGVlMjFlMTU2YTZlNDZhMzkyMTkzZDYzMGJmZjZhNjlkNjdhY2E4MTc0NDQ0MWUxNWZmMzBjZWVjN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlODQ1MjkzZGVmM2M0ZTJhYTY4NWI0ZjUyZGUzZTk2MWU1NjM3YzliZjk0MTlmMjNjMTk4N2VlYTlkMGNiZmIifQ"
         }
       ]
@@ -299,16 +299,16 @@
       "statement": "组合式回退的真实用法是先取后端内容再回落 UI 文案，例如 Home 的 getLocalizedContent(siteSettingsData,'welcomeTitle') || t('home.welcomeTitle')、NavBar 的站点名与 FooterBeian 的版权行；顺序颠倒会使后台配置的文案永不生效。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L214-L216",
-          "version": "repo-lines-v1:sha256:40b2e76f60d9c4d714f2b1c896f0ddf6de9fb0284fb889f984c3d4e5df4ee792:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ2MDM2OGI4NjEwMTBlZjRjMjAzN2VmNTY1YjMxMjUwNmEyNGExNGI4NDcyZGYwODllYzBkYzg3ZjQ5MjczNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDZkNTczMjY2ODY3MTNiYmZhZTkxYzM1MDg1Mjg4YjJiYjYyMjBjNTFmZmRlYTYyYWEyMWJjZmE5NTZkMDBlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWU1YzhjYWYyMmJhNTljYzRmMDY2YTliMDkzYzdlNDQyOWViMmViNjM3ZWFjZTExZWJmODQ5MzJjYzMzODM0MiJ9"
+          "resource": "repo://src/App.jsx#L216-L218",
+          "version": "repo-lines-v1:sha256:902aab2d01fe0595e41671e79db2b969673896892691347d8148bc9e9a6be3ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2JmZTMzYjZmYmNjZmMyN2Y4MWVkYmE0YjNmNjgzMTkyYTBiYWIwNDIzOGRmNDMzNGQ5NmFhNzAzOWY4ZDMyOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmU1YmMwYTJkZDM4MmQ5OGYwZjNlZmM2NzliYTBmOTFjN2MwMDE1OTFjZmM1MTg5Y2U4YjQzOTI0MThkZjMwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDc2NmEwOGQ1MTRjMjY0NTliM2FhMmNjNzQ1YWRiMTY5OWQzMDdkOWU1NTY2YmRiN2E0ZGU5NzdiNzU4NDk0MyJ9"
         },
         {
-          "resource": "repo://src/components/Home.jsx#L72-L74",
-          "version": "repo-lines-v1:sha256:06bc803ffdcc4b38b91298dc723b5ec830ff5a303b22991da320b124a0a47e4a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODFiZjQ4OTgxODk0MjliMjYzOGNiNWNmOGM5NmUxOWFkZmIzMDRjYTc0MWNmOTdkMDMyMjk1ZjA5M2I1OGRhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2UwNWUzMmIzMzgyMTVhMWFmMjEwMWExZDQzYjBkNWEzMTE1OTY5ZmFkOTQzOWEwNjY1MmM2MDE0ZTU1MjE0ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzk3MDcwMzk3ODhkMWFjMWE0MDg1MTlkYTQyYmU4ODFkNWZhMTk4YTU1NTFlYTY3ZjdkNGE1MzhiMWVmNzc5NSJ9"
+          "resource": "repo://src/components/Home.jsx#L119-L119",
+          "version": "repo-lines-v1:sha256:4a2c13b396370daaca4d56bf5092b7510587100bc44c3a879418e4bb6cf7e01c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGEyYzEzYjM5NjM3MGRhYWNhNGQ1NmJmNTA5MmI3NTEwNTg3MTAwYmM0NGMzYTg3OTQxOGU0YmI2Y2Y3ZTAxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGEyYzEzYjM5NjM3MGRhYWNhNGQ1NmJmNTA5MmI3NTEwNTg3MTAwYmM0NGMzYTg3OTQxOGU0YmI2Y2Y3ZTAxYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGMzNDExZGYxNmZlYTNlOTEyYWY4MGIzYzQ4MTBlNWE4YjMzOGU5NDM3OTdmMzA2MGFlZWQ4NGZmZjg2YTkwZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjc2NjVkZmYzMzMzZTU0ZWMxMjIxOGQ5OTM2ZGRhMTc2NTRjY2EzODUyMjI4ODkzNDIxMGQ1OGIwOTg5NTlhNyJ9"
         },
         {
-          "resource": "repo://src/components/NavBar.jsx#L261-L262",
-          "version": "repo-lines-v1:sha256:39bbe266f5cae4d7a84394a2de7a432ae7564aacf426ee8eaa60f8e585b72138:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDFlMWM0NTkxMDU2YTBhOGZiODU2OTJiMjVjOTJkMjM1YjA5YTc0NzZmZmIyMjJiZjU0MzdiMTBmZDQ3ZGRmNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTcyMTZlOGU5YzBhMWE2OGQwNmMyZmJhYTVmZDIxMzk0ODJiOGVmZDBhMTkzMTViOTE1ZTZjY2U4NDlkODlkYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTUwM2Y5Nzk3ZmNiZDEyMmY4NDI2ZTk3MGJmNWY3YWQ0ODQzOTRjMzc2MTcxYTIzZjBmNzEzMzZkOGY0N2FlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjZlMzRkZjJiMmQ1OTc4NmE2M2I3YjkxNzk5OWEyODI0NjIxODkwODQzMGZkYzgxZjBlNzViYWU2ODcxYzViMyJ9"
+          "resource": "repo://src/components/NavBar.jsx#L263-L264",
+          "version": "repo-lines-v1:sha256:e38a59b3f6c2878b4ec9234edbc83b284b80b2555326b9e8de0180f4e2bffd0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWIxYzg0NzY3MjRjZjA1MTlhZWNiNTg2YTFkM2FiNzg3MjMwYTExYzZiOGI5Nzk5MWQ3YjMyYTdiNDlmYmQyYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDFhNmE0OTI1MjNiYmE3NGU4YTA0NWY4ODE3YzExYzIzNjE4ZGVjNDdjNWJmMjJmYjZiNmYwNTQwNTc1MTljNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmYxNTVkNGUzZjdmOTE5MTQ4NWJjZTY0MjMxMjc3NGQ2Y2UzYjVlOTA2ZTExYjliZmFkMGQwYjY3YWIzM2JiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGM4ZThkMWZiZTk5NjRhNjFmNzAwNjZjNTJiM2VlMzYyOGNmOTRlNzlhYjA5NjQ4NjNjZTRlMmM3OTYxNGJhNyJ9"
         }
       ]
     },
@@ -317,11 +317,11 @@
       "statement": "document.title 由 siteSettingsData 的 browserTitle+语言后缀（缺失则回退 browserTitle，缺失再回退 t('site.defaultName')）与 t('pageTitle.*') 拼成，站点名不走机器翻译；路由未登记 pageTitle 时标题只剩站点名（/verify-device 映射已移除）。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L412-L429",
+          "resource": "repo://src/App.jsx#L421-L438",
           "version": "repo-lines-v1:sha256:06db5efa11635ad7ed2a453d4e2637989e84b8814cf96ce5c8599befe6b9f9a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjNWM5NmEzMTk2ZmI1YzI4NzExNjNlOTFmYTA0MWVhNTFkNzNiZGIxYTc2NjAxYTU3YmMwNDBlNmZjMWY1YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjczZjFhYjMyOGUwMzhjZTAyNWY5NjMwNDI4MmZmMTY5NGNiMDcwMDhjMGI2OWUzOTczZDkyYzhjZWQyYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5YWY0YjczYzU3ZTdjOWFkNWUyOTMyOTYwZjdiY2UzYTQ3MWQ2MjNjYTY1OGM1ZTQyZjBmNDhiZDU1ZGIwODAifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L79-L134",
+          "resource": "repo://src/App.jsx#L80-L135",
           "version": "repo-lines-v1:sha256:6ca73fa8ef58b3db081f8e226b3a6f1814b24a69b282f7df838fd32828356db1:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzZWIyYzlkZjE3NTc0MzdmZjQyNjY5NzMwY2I0YzA1ZTZlMDAyMzg5MmFhMWQ3NDExNDIwYWE4ZWQ2ZDdiMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxYTMxNjVlNDI4Yjc0OTk1MjEwNGM5MTlkZWNmZjc3N2RmMzIyYWYwNGMzMGI0MGY3MWNkZjg5MGY5NmNkMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiODA0NzAzYjZlMmNmZjk5YmFhMWE3ZTk5ODMzMThmNzIyZDc0MDI3YmQwYTlmYzBjZGMyODM2MDVjZDAzZDIifQ"
         }
       ]
@@ -345,45 +345,49 @@
       "statement": "两份语言字典同为 2132 行、键序严格对齐（en.js 与 zh.js 同名键落在同一行号）。登录相关七条：auth.qqLogin/qqSigningIn/qqLoginFailed/qqLoginCancelled/qqCallbackInvalid/qqStateMismatch（QQ 互联整页跳转流程）与 auth.captchaRequired（Altcha 人机校验）；captchaRequired 按命名空间重复存在四份（auth/feedback/report/adminEpisodes），文案一致但键互相独立，friendLink.captchaRequired 是旧图形验证码文案、语义不同。本轮新增窄屏排序三条：adminEpisodes.mobileReorderHint / moveUp / moveDown（zh.js:1255-1257，en.js 同行），与桌面的 reorderHint 并列且不可互相替代。",
       "evidence": [
         {
-          "resource": "repo://src/locales/en.js#L1255-L1257",
+          "resource": "repo://src/locales/en.js#L1281-L1283",
           "version": "repo-lines-v1:sha256:fc732c2ce98e246da6dce0ca845722ff8744afc8b502ef23277d72a5e8baf7ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDQ3YjZjM2MyMDQzZmZmNDdlYTBlZWI5Yjc5MjAzYjdkODkwYTlhODAwNzZhZjg1ZjhhZmI0YWI5OGQ1NzMxZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ExNTNiZmIyNzE4YWQ5YWY4YzM5NjMzMmJiNWFmN2NiYTYwMmQ5NGRhZmM2NDYxMzc1NjJmYmFkNjhjNjQ0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTc1OWIxNjU4Njk1ODA0ODQyODFmOWI5ODEwY2U2YWFhYmVlZDQ5ZTQzMGYzYTRmYWVkYThhOTc2MDYwNTc4ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjk2NjQ0OWNiNGI3ZGQ4YmVkYWQwNWI1YzE4MWNjYmM2ZTNhNGU1YTFjZDQ2ZTI0ZDI3NDZjMGZlMDUzZjNiYiJ9"
         },
         {
-          "resource": "repo://src/locales/en.js#L233-L240",
+          "resource": "repo://src/locales/en.js#L247-L254",
           "version": "repo-lines-v1:sha256:178b1abc704a42903b40778ba53e82002722f58de5f636a97e7cacdc3cc4d09a:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWNiZTE4YmRkMTJmYTlmZDhmODU5NTI0ZWI5ZjkzNWQ3Y2UwODI5YjEyMzM1MjY3YzcyMDllY2M1M2U2NzJkMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhOTEzYjA4YWU2ZDNhY2ViNDNhNWVhNWY5N2U4MWU5ZDRkNWQxNDQ5Njc4NzU4ZDg2MDQ4MTZmMjQxNjNjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzA0YTA5ZDFiZWVlNDkxODMzMDdmODAxZTE0MjNjNjMyZTllNmU2OTA0ZmY2MGYzMWM3YzYzNmZkYzA3YTQ3YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmEwN2M1ODY3NDg3MzQ2MzE1NGIyY2YxY2Q4N2RmNjFhNThhZDYyMjBkZTJiM2NiODA1MDg5YTU0NGUyODhiNSJ9"
         },
         {
-          "resource": "repo://src/locales/zh.js#L1255-L1257",
+          "resource": "repo://src/locales/zh.js#L1281-L1283",
           "version": "repo-lines-v1:sha256:366899650b43cae62e5cf09f0cc28f6533b06c16a8fcc36057e88f84ee721c51:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQ2MzI5MGQ3MWFmMmM5YTg0NTFiNmM5MTI3NGMwYzJiODNjNWM0MjVkNTE1M2U5MGZkMmQzNTQ5YTVjYTgyNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjM1ZDVlODg1ODM5ODQyNDEzNjVkZThhYjkxZDM0ZDU2NjJlN2YwYjkwMWMxNzllMzU0ZGI5MGY1YmU1MDYyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDYwN2ZjZDRjMWQ0NzU2OTYxZjNjMjcwZDRmNGEyMWQ2OTZiMzlkMjg0ZGQwMmU3NDhlMmIxNTIyZjU1ZWIzYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzMwOWZhMjM2N2RiMTE3ZGVmYjg2MjYxZjViOWEyOTk4MWU0OGMzMmNmNTA2MmY4NjM0NDI0ZDNhMzMxZjEwMCJ9"
         },
         {
-          "resource": "repo://src/locales/zh.js#L233-L240",
+          "resource": "repo://src/locales/zh.js#L247-L254",
           "version": "repo-lines-v1:sha256:94179ba8283669a734eae4f838411229e2c39b8b807a87efb1dc99f41eeeb301:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWU0YWFhM2EwYjJlZGZiMDNhYjRhN2ZjMmVmMzRkNjE1OTdlMzkyMDcyNGMwMjlmYzJlYzM0Y2YwOGRhZWJlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ4NzAyYmUzZGZmM2VmZjViZGVmNzY5ZTAwZjBlZTM3MzRkOTVkYjcyMDU3OTE4ZTcwZjVkMWE2NjNjNzNkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDY4OTZhMWVhYzlkZGQwMDc3NjljMjQyMmY0NmZkMmU0ZmUyYzgwZDZhYTZiZjc4YmNmZTk2YmFmZDM3N2UzNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmM4NmU5ZWI2NGRhMzc1YjZlOTE3YTUxM2NkNjI1NjJiNTEwYzU3NjlhNWVlZGE0NDVhZTU4Njg3ZGFmOGU0OSJ9"
         }
       ]
     },
     {
       "id": "claim_a1a18f1591e04d46a89f73aece3deac6",
-      "statement": "通用语义的文案没有共享 key，而是按命名空间各存一份：captchaRequired 在 auth、feedback、report、adminEpisodes 四个命名空间各有一条（zh.js:240/573/638/1186），改提示措辞必须四处同改；friendLink.captchaRequired（zh.js:666，文案为「请输入验证码」）属于旧图形验证码表单，语义不同，不应合并。",
+      "statement": "通用语义的文案没有共享 key，而是按命名空间各存一份：captchaRequired 当前在 auth、feedback、report、friendLink 四个命名空间各有一条（zh.js:254/588/653/681），改提示措辞必须四处同改；friendLink 那条文案为「请输入验证码」，属于旧图形验证码表单，语义不同不应合并；adminEpisodes.captchaRequired 已随后台剧集写路由移除 CAPTCHA 而删除。2026-12 新增 siteVersion.label/classic/modern 与 episode.extras/trailer/behind 两组键。",
       "evidence": [
         {
-          "resource": "repo://src/locales/zh.js#L1186-L1186",
-          "version": "repo-lines-v1:sha256:048702be3dff3eff5bdef769e00f0ee3734d95db72057918e70f5d1a663c73d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ4NzAyYmUzZGZmM2VmZjViZGVmNzY5ZTAwZjBlZTM3MzRkOTVkYjcyMDU3OTE4ZTcwZjVkMWE2NjNjNzNkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ4NzAyYmUzZGZmM2VmZjViZGVmNzY5ZTAwZjBlZTM3MzRkOTVkYjcyMDU3OTE4ZTcwZjVkMWE2NjNjNzNkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzNiYzhmYTQ1YzEwMjhhNzNiMTg1NTk4NjI2NjU4ZTliMThkZjBiNzEyNzhiM2JkZTFkYmI4ZTdmY2VkZmM0NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2Y3ZmY3YzA4MjRhZWUzMjdiODEzMGM1YTFiODc4YTRhM2RhYTQ3NmJjZTU1Mjg3NmY3MjI3MmM3NDNkMjM4OSJ9"
+          "resource": "repo://src/locales/zh.js#L157-L162",
+          "version": "repo-lines-v1:sha256:cf2974a6810d18d892de465ac46901dac422935676dba536777324cc38ed7d28:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTExMDc1ZjVlY2UxZTE2ZGIyOTM5ZDBkZDRhYzFlYWFhOTI0NzhmYTYxZmFmYmVhMTRlNTk3ZTQ4NjBkMGE0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjRlMTA5OTI2NzI4YjY4YWY0NjFhYmM5YjY5NjAwMTdhMWM3NjVhZmY5OGNiZDk4ODgyZjJhYzk0MDViOTE0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODQyYmJiMjk2ZDJiYjU0NzlhNWU1NTFjYjg1YWU3M2U2YjM5YjRmZmJjMzM5NDMwNmYxODU5ZDc4M2U5MjU2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjVjNWI2NDM5ODg2ZDdhNTExYjBmYTU1ZTQ0NzRkM2ZmZjJkZjY4ZmFmOGNiNjI2YjNiNTU0MzA0OTliMmMwYSJ9"
         },
         {
-          "resource": "repo://src/locales/zh.js#L240-L240",
+          "resource": "repo://src/locales/zh.js#L254-L254",
           "version": "repo-lines-v1:sha256:048702be3dff3eff5bdef769e00f0ee3734d95db72057918e70f5d1a663c73d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ4NzAyYmUzZGZmM2VmZjViZGVmNzY5ZTAwZjBlZTM3MzRkOTVkYjcyMDU3OTE4ZTcwZjVkMWE2NjNjNzNkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ4NzAyYmUzZGZmM2VmZjViZGVmNzY5ZTAwZjBlZTM3MzRkOTVkYjcyMDU3OTE4ZTcwZjVkMWE2NjNjNzNkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWI4MzcwMTRiOGVkNTFjZjQ4YTFiOTc0MjhiMzNhOTFiMjI3MmM2ZDllY2NjMmRkZjExNWZkMTkxNTZkM2JlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmM4NmU5ZWI2NGRhMzc1YjZlOTE3YTUxM2NkNjI1NjJiNTEwYzU3NjlhNWVlZGE0NDVhZTU4Njg3ZGFmOGU0OSJ9"
         },
         {
-          "resource": "repo://src/locales/zh.js#L573-L573",
+          "resource": "repo://src/locales/zh.js#L479-L481",
+          "version": "repo-lines-v1:sha256:7f2f520d4fb4588d696a0b753599bcb398805034781c4100f2fa75c67554a2b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY2ODIxOTFlNDVhNmI3NzNkOWJlZTEwMWU1YjZhY2UwNDk4M2FlMjI4Y2Q5NTBhYTUxYTdmZTg3ZGM4ZWUzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTIxODdiOGIzMmJiZjJhM2ExMWI5ODZmZmUwMGQyODEyMDc3MzdkMzVjY2ViMzAyYWRiMGZmMDY0ZDUwYWI2NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTYwNTliZjA5OGViM2FmODRhZWZiNzc1NzRkMzI1NWJhOWY2NTY4M2ZhNzhmZjU4YjUxMTMxYjFmMGQ0ZTYwOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODAxYjg1ZTMzOWZmNDVjOGYxYmE1Mzk0MjQ3NmNhY2U3NmNkMTQ4NjUwNWM1NWNiZjhiOTI5MTc3ZTE3OWQ1MSJ9"
+        },
+        {
+          "resource": "repo://src/locales/zh.js#L588-L588",
           "version": "repo-lines-v1:sha256:048702be3dff3eff5bdef769e00f0ee3734d95db72057918e70f5d1a663c73d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ4NzAyYmUzZGZmM2VmZjViZGVmNzY5ZTAwZjBlZTM3MzRkOTVkYjcyMDU3OTE4ZTcwZjVkMWE2NjNjNzNkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ4NzAyYmUzZGZmM2VmZjViZGVmNzY5ZTAwZjBlZTM3MzRkOTVkYjcyMDU3OTE4ZTcwZjVkMWE2NjNjNzNkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTliODgwNTFmYzc0OWJmY2UyNGFmOTllNzExMjU0ZGExODA2YzUyZDNkZjE0YmVhNDQ4ZGZhYzViNTEyN2ZhMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWM5OWNjZmY0ODFjY2YzMzBmZDU1ZTZjZTIyMjE5ZDE4ZWE4ZjgzZjljODIzOTZmNDFjMzliNmE0Yzk3ZWI4NSJ9"
         },
         {
-          "resource": "repo://src/locales/zh.js#L638-L638",
+          "resource": "repo://src/locales/zh.js#L653-L653",
           "version": "repo-lines-v1:sha256:048702be3dff3eff5bdef769e00f0ee3734d95db72057918e70f5d1a663c73d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ4NzAyYmUzZGZmM2VmZjViZGVmNzY5ZTAwZjBlZTM3MzRkOTVkYjcyMDU3OTE4ZTcwZjVkMWE2NjNjNzNkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ4NzAyYmUzZGZmM2VmZjViZGVmNzY5ZTAwZjBlZTM3MzRkOTVkYjcyMDU3OTE4ZTcwZjVkMWE2NjNjNzNkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODdjNmY0YjRkMjY0NjVlODg5MzQ5ZmQ2NTk1Y2MxN2QyMjkxZmRiZmY1ZTZhMDE2ZmY1ZmNmMWU0YjU4YjY3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2Q1NmRkZDYzMDc0ODU4NDRmNTE1NjU2NTY5ZDZiYzcyODI4M2ZmYWQ3Mjk4NDNjMjYxZWMzMTMyNDUzNzRhNiJ9"
         },
         {
-          "resource": "repo://src/locales/zh.js#L666-L666",
+          "resource": "repo://src/locales/zh.js#L681-L681",
           "version": "repo-lines-v1:sha256:6823de91437a57c954d63f147d2c24210fce8be09716a35d3123baaa13677ae4:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgyM2RlOTE0MzdhNTdjOTU0ZDYzZjE0N2QyYzI0MjEwZmNlOGJlMDk3MTZhMzVkMzEyM2JhYWExMzY3N2FlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgyM2RlOTE0MzdhNTdjOTU0ZDYzZjE0N2QyYzI0MjEwZmNlOGJlMDk3MTZhMzVkMzEyM2JhYWExMzY3N2FlNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjY4NWU4MjRlMjExZDYwYTMxNzA3ZjVhMjhiYjljYzZlODU3ZTBkMjIxMWM4N2EzMTA1NmU1MWU2NzMyNzA2YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDAzY2FmYWQ1MjYyZmNkZmNhMjc5ZDUyMzVmMmJiODEzMDgzOTVkYmY3YTE0YjljM2U2ZGI3NTEyYmE2ZDJkMCJ9"
         }
       ]
@@ -393,15 +397,15 @@
       "statement": "排序相关文案分两组：reorderHint（拖拽手柄提示）与 mobileReorderHint（每张卡片的上移/下移按钮）+ moveUp/moveDown，由 AdminEpisodes 根据 isMobile 与操作列渲染切换；两套文案同时存在，改交互时必须两处一起改，否则窄屏会看到与实际交互不符的提示。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L1069-L1083",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L1132-L1146",
           "version": "repo-lines-v1:sha256:4ae631c309cf9708911549fcb20826cd1e7682ca94d953b3bd27b3e9bd5dd533:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyMDkyZWE5MDgzYTc2Y2E5OTRhOWVmZGU3ZmZlZDY1N2U4N2I3N2RmY2ZiMjVmMzA1OTE2NTQ1MjZkNjBhYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZWJmNzA5NDYwOWZhNDljMTE0Y2RmZjg1YjYwNGVlZDk4ZWE4MGUyZGRjOGQ4OTQ2OGI1YjdmMWNhNjVhNGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1ZTliMWM4NmU1ZGYwNmNjNDFiMjQ1Y2RlMmM4NzY2OWY0MWEyMDA4N2FiMmZkNWY1YmM4NzcyZTdmM2EzNTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkOTQyZTJhOWJiZjQzMmYyNTM1YzQxOWViZTdjODMxOGNmYWIwYzQwZTVkMDM1MzM5ZTI2MzE3MzNlMzMzMGMifQ"
         },
         {
-          "resource": "repo://src/components/AdminEpisodes.jsx#L1109-L1109",
+          "resource": "repo://src/components/AdminEpisodes.jsx#L1172-L1172",
           "version": "repo-lines-v1:sha256:ec07561085132228b357ec2b374061fc34dab12947d6e99c489bbc188a185172:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWMwNzU2MTA4NTEzMjIyOGIzNTdlYzJiMzc0MDYxZmMzNGRhYjEyOTQ3ZDZlOTljNDg5YmJjMTg4YTE4NTE3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWMwNzU2MTA4NTEzMjIyOGIzNTdlYzJiMzc0MDYxZmMzNGRhYjEyOTQ3ZDZlOTljNDg5YmJjMTg4YTE4NTE3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODVkYzY4Y2E0NDE3NDcyODYxMzk4NWI5NDg1MWE0ZWVhZTEyOTIxNGQzNDZkMGY1OTJmYzRkMTc4NDY3YTEzYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWZmNTdkZGNkMWYxZmZjMWI5ODA2NWI5ZTdlNzAzZTRhMTQzNTFlMDRiMmZiNTc5M2NkZDllYjlhNDE4NDkzMCJ9"
         },
         {
-          "resource": "repo://src/locales/zh.js#L1254-L1258",
+          "resource": "repo://src/locales/zh.js#L1280-L1284",
           "version": "repo-lines-v1:sha256:c51fbdc4fd609bfe51ceffa2844f0dc0b2f317a0cf397e9551e712ad5c9fc9fc:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2Y1NjU4OWU3ZTM2MGU2NDNiMjhjMGQ3OTQwNjZjYmNkMmRkMjdiZGU0YmYyY2M4OGUwNzAxYjFlOWI3NTY0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjJhYTRhMTFkNmU3OTdlNmE3MGE3MjdhNDk1YmJkYmE0NTE2NDcwOTlhZTFiNGQ4ZjM5ODc0NGZiYzdlNGM5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDA3NWFhMjA1N2I0YjI2MDM2OTBhZGQyNTEzZWM5NjMzN2JhYjI5MDBhMDA1MGIyNWMyMTQ3MDYyNmMwYTk4NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWM0OGMzYmZjNDRlY2YwOGM1NmFjNWY0MGM0OTFiZWQxOTFlZjk0YWQ5M2IzZWEyNzBlMzAxNTNkNzYzNmVhNCJ9"
         }
       ]
@@ -409,6 +413,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-02T06:01:58.390Z"
+    "at": "2026-12-09T18:11:17.720Z"
   }
 }

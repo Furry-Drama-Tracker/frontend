@@ -1,8 +1,8 @@
 ---
 type: operations
 title: 构建、配置与部署
-description: 汇总兽剧前端的发布面：npm 脚本与 Node 版本约束、Vite 8 配置要点（git short sha 版本号注入、生产 oxc.drop 剥离 console/debugger、依赖预打包白名单、开发代理与 no-store、es2019 目标）、构建期 manifest（运行时改向已移除）、环境变量与跨域直连边界、同域 nginx 与 ESA 纯静态拓扑、index.html 的 CSP 与元信息，以及 OpenWiki 定时更新的 GitHub Actions 工作流。
-tags: [build, vite, deployment, nginx, pwa-manifest, csp, ci-workflow]
+description: 汇总兽剧前端的发布面：npm 脚本与 Node 版本约束、Vite 8 配置要点（git short sha 版本号注入、生产 oxc.drop 剥离 console/debugger、classicGraph 双模块图、依赖预打包白名单、开发代理与 no-store、es2019 目标）、boot.js 站点版本入口、构建期 manifest（运行时改向已移除）、环境变量与跨域直连边界、同域 nginx 与 ESA 纯静态拓扑、index.html 的 CSP 与元信息，以及 OpenWiki 定时更新的 GitHub Actions 工作流。
+tags: [build, vite, deployment, site-version, nginx, pwa-manifest, csp, ci-workflow]
 sources:
   - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
     resource: repo://.github/workflows/openwiki-update.yml
@@ -26,6 +26,8 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-1fe4306a261748bda5b78973
     resource: repo://src/App.jsx
+  - id: openwiki-source-34e81a228d138b9ac2735fbb
+    resource: repo://src/boot.js
   - id: openwiki-source-11c92b2033df029713925335
     resource: repo://src/components/AdminLayout.jsx
   - id: openwiki-source-c4a2ade1820d6e35c826fcde
@@ -38,6 +40,8 @@ sources:
     resource: repo://src/hooks/useTranslation.js
   - id: openwiki-source-6f6201efb098b41d8f54920f
     resource: repo://src/main.jsx
+  - id: openwiki-source-7b0e677762ecd65be8cb58ff
+    resource: repo://src/siteVersion.js
   - id: openwiki-source-1f1e9939b4dd090e1a4276f8
     resource: repo://src/styles/admin.css
   - id: openwiki-source-397248f5d0f5e1b6d6a02a0d
@@ -46,10 +50,10 @@ sources:
     resource: repo://src/utils/polyfills.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "workbuddy", at: "2026-12-02T06:01:58.390Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:11:17.720Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-02T06:01:58.390Z
+    at: 2026-12-09T18:11:17.720Z
 ---
 
 # 构建、配置与部署
@@ -116,6 +120,18 @@ oxc: {
 | `build.target` | `es2019` | 产物语法超出现有浏览器兜底 |
 | `oxc.drop` | 生产剥离 `console`、`debugger` | 见上文 |
 | `base` | （未设置，默认 `/`） | 只能部署在域名根路径 |
+
+### 两个入口与 classicGraph 双模块图
+
+2026-12 起 `index.html` 的 module 入口是 `/src/boot.js`，不再是 `/src/main.jsx`。`boot.js` 在挂载前按路径与 `localStorage.homeLayout` 选站点版本（`/admin` 强制 classic，其余默认 modern），写 `document.documentElement.dataset.siteVersion`，再动态 `import('./main.jsx')` 或 `import('./main.jsx?classic')`。两条 import 回调刻意分开声明，让 Vite 为两个入口分别生成 CSS preload 列表。
+
+`vite.config.js` 新增的 `classicGraph()` 插件（enforce: 'pre'）实现分歧：`resolveId` 对以 `?classic` 结尾的 importer 把相对 import 改写为带 `?classic` 后缀的模块 ID，并把 `src/index.css` 映射到 `classic/index.css`；`load` 对带该后缀的 `.js/.jsx` 从 `classic/` 目录读文件（存在则用，且 `addWatchFile`），否则回落到 `src/` 同内容但不同 ID。结果是：
+
+- `classic/` 存放与 modern 版分歧的组件/样式/文案（Home、NavBar、EpisodeDetail、Profile、locales、index.css 等），未分歧模块从 `src/` 复用。
+- modern 与 classic 是两张独立模块图，各自产出独立的 CSS preload 列表；后台 `/admin/*` 永远落在 classic 图。
+- `main.jsx` 顶部新增的 `@arco-design/web-react/es/_util/react-19-adapter` 与 `./styles/appleGlass.css` 对两张图都生效（按各自模块 ID 加载）。
+
+发布时不必分别构建两次：`vite build` 一次产出两个入口的 chunk。排查"某页显示的是旧版还是新版 UI"先看 `data-site-version` 与 `localStorage.homeLayout`，再看该组件是否在 `classic/` 有同名文件覆盖。
 
 ### 依赖预打包白名单
 
@@ -245,7 +261,7 @@ CSP 以 `<meta http-equiv>` 写在 `index.html` 里，因此**它随构建产物
 | `img-src` | `'self' data: blob: https:` | 同源、`data:`、`blob:` 之外放开了 `https:` 通配，所有 HTTPS 图片源（外部图床、页脚公安备案图标等）都能加载；纯 HTTP 图片源仍会被拦 |
 | `font-src` | `'self'` | 全站只用系统字体栈（见 `src/index.css` 的 `body`），没有任何外部字体文件，无需为 gstatic 放开 |
 | `connect-src` | `'self'` `__API_BASE_URL__` + `api.mymemory.translated.net`、`translate.googleapis.com`、`api.cognitive.microsofttranslator.com` | `'self'` 覆盖同域部署下的 axios 与 SSE；`__API_BASE_URL__` 是构建期占位符，跨域部署时被替换成后端源站（同域时为空串，等价于没有该条目）；三个翻译域名是历史直连许可，当前翻译走后端 `/api/translate`（`useTranslation` 里 `axios.post`），`src/` 内没有任何直接请求这些域名的代码 |
-| `frame-src` | `'self'` + `player.bilibili.com`、`www.youtube.com`、`embed.nicovideo.jp` | `EpisodeDetail` 会把 B 站（含 `b23.tv`、`av`/`BV` 号）、YouTube、niconico 链接转换成恰好这三家的嵌入地址；缺一个域名该播放器就白屏 |
+| `frame-src` | `'self'` + `player.bilibili.com`、`www.bilibili.com/blackboard/webplayer/mbplayer.html`、`www.youtube.com`、`embed.nicovideo.jp` | `EpisodeDetail` 会把 B 站（含 `b23.tv`、`av`/`BV` 号）、YouTube、niconico 链接转换成这几家的嵌入地址；B 站的 `mbplayer.html` 供新版手机端站内播放，缺一个域名该播放器就白屏 |
 | `object-src` | `'none'` | 禁用插件 |
 | `default-src` / `base-uri` / `form-action` | `'self'` × 3 | `default-src` 兜底：未单独列出的指令（`media-src`、`worker-src`、`manifest-src` 等）回退到 `'self'`，本地资源照常、第三方媒体需要显式加指令；`base-uri 'self'` 与 `form-action 'self'` 阻断注入式改写与外站表单提交 |
 
@@ -315,6 +331,7 @@ Service Worker 本身由构建产物提供：`registerType: 'autoUpdate'` + `mai
 | 换成同域部署 | 构建时置 `VITE_API_BASE_URL=''`；nginx 反代 `/api/`、`/uploads/` 并做 SPA 回退；CSP `connect-src` 的占位符会自动退化为空串 |
 | 换后端地址 | 构建时设 `VITE_API_BASE_URL`（ESA 在控制台「函数变量」配置，会参与构建），或同步修改 `vite.config.js` 与 `src/utils/apiBase.js` 的 `DEFAULT_API_BASE_URL` 两处常量；后端 CORS 与 cookie（`SameSite=None; Secure`）需放行新前端源 |
 | 换域名或子路径部署 | `base`、`index.html` 里的根绝对路径、manifest 的 `start_url`/`scope`、nginx `try_files` |
+| 新增/修改前台页面 | 先确定它属于 modern（`src/`）还是 classic（`classic/`）：分歧文件在 `classic/` 放同名覆盖，未分歧共用 `src/`；入口仍是 `boot.js`，不要把它改回 `main.jsx`；后台 `/admin/*` 固定 classic |
 | 换应用图标 | `public/icon.svg` → `npm run generate-icons`；运行时图标在后台"站点内容"里配 |
 | 换 Node 版本 | `package.json` 的 `engines.node`（>=20.19，ESA 构建优先读取）、`README.md` 环境要求、CI `node-version` |
 | 升 Vite 大版本 | `oxc`/`esbuild` 选项位置、`build.target`、`optimizeDeps` 行为都可能变，先跑 `npm run build` 与 `npm run lint` |

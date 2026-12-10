@@ -4,6 +4,10 @@ title: 内容发现、剧集详情与用户内容库
 description: 用户侧内容消费链路的实现说明：Home 以 URL 查询参数作为筛选/排序状态的复原依据并叠加无限滚动与 sessionStorage 滚动恢复，EpisodeDetail 用三个独立 AbortController 请求装配详情、推荐与登录态并串联 view 计数、历史记录与通知已读；另含更新日历、时间线、创作者页、搜索/标签云，以及 Profile 的收藏夹、分享文件夹、关注与历史管理。
 tags: [content-catalog, home-feed, episode-detail, url-query-state, favorites-folders, update-calendar, timeline]
 sources:
+  - id: openwiki-source-3afc3f3733c90bdedd2629c9
+    resource: repo://classic/components/Home.jsx
+  - id: openwiki-source-34e81a228d138b9ac2735fbb
+    resource: repo://src/boot.js
   - id: openwiki-source-602012ce5f31c1a198602c86
     resource: repo://src/components/AdminEpisodes.jsx
   - id: openwiki-source-4e37b1e20cb72fa7128c5bba
@@ -38,6 +42,8 @@ sources:
     resource: repo://src/contexts/AuthContext.jsx
   - id: openwiki-source-db9545db1db6a07d2bbbc612
     resource: repo://src/hooks/useEpisodes.js
+  - id: openwiki-source-7b0e677762ecd65be8cb58ff
+    resource: repo://src/siteVersion.js
   - id: openwiki-source-397248f5d0f5e1b6d6a02a0d
     resource: repo://src/utils/apiBase.js
   - id: openwiki-source-091078cd4f585582a9efba7a
@@ -45,7 +51,7 @@ sources:
 generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-09T18:11:17.720Z
 ---
 
 # 内容发现、剧集详情与用户内容库

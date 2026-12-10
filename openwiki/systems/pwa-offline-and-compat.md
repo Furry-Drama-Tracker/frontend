@@ -1,7 +1,7 @@
 ---
 type: system
 title: PWA、离线缓存与浏览器兼容
-description: 兽剧前端的 PWA 与离线行为：vite-plugin-pwa autoUpdate 与 virtual:pwa-register 注册、workbox 预缓存与被清空的运行时缓存、构建期 manifest 与运行时 meta 覆盖、beforeinstallprompt 事件桥与安装入口、offlineQueue 的去重与 24 小时过期与 3 次重试及上线重放、OfflineIndicator 的离线/恢复/会话过期三态，以及 index.html 与 BrowserCompat 的双层兼容检测、闸门外漏掉的 Altcha 自定义元素（含 Argon2id WASM worker）与 matchMedia 订阅两处能力，附 public/altcha.js 被误预缓存 174 KB 的实证。
+description: 兽剧前端的 PWA 与离线行为：boot.js 站点版本入口、vite-plugin-pwa autoUpdate 与 virtual:pwa-register 注册、workbox 预缓存与被清空的运行时缓存、构建期 manifest 与运行时 meta 覆盖、beforeinstallprompt 事件桥与安装入口、offlineQueue 的去重与 24 小时过期与 3 次重试及上线重放、OfflineIndicator 的离线/恢复/会话过期三态，以及 index.html 与 BrowserCompat 的双层兼容检测、闸门外漏掉的 Altcha 自定义元素（含 Argon2id WASM worker）与 matchMedia 订阅两处能力，附 public/altcha.js 被误预缓存 174 KB 的实证。
 tags: [pwa, service-worker, workbox, offline, browser-compat, install-prompt, media-query, web-component, frontend]
 sources:
   - id: openwiki-source-f8d10828394c4129061d5b0e
@@ -10,6 +10,8 @@ sources:
     resource: repo://public/altcha.js
   - id: openwiki-source-1fe4306a261748bda5b78973
     resource: repo://src/App.jsx
+  - id: openwiki-source-34e81a228d138b9ac2735fbb
+    resource: repo://src/boot.js
   - id: openwiki-source-11c92b2033df029713925335
     resource: repo://src/components/AdminLayout.jsx
   - id: openwiki-source-69a4fd8ceed0df8083fbe176
@@ -52,10 +54,10 @@ sources:
     resource: repo://src/utils/polyfills.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "workbuddy", at: "2026-12-02T06:01:58.390Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:11:17.720Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-02T06:01:58.390Z
+    at: 2026-12-09T18:11:17.720Z
 ---
 
 # PWA、离线缓存与浏览器兼容
@@ -254,7 +256,7 @@ stateDiagram-v2
 
 ### 第一层：`index.html` 的 ES5 遮罩
 
-`body` 末尾、`<script type="module" src="/src/main.jsx">` 之前的那段内联脚本刻意只用 ES5（先给缺失环境补一个 `JSON.parse/stringify`），因为它的目标环境恰恰是跑不动现代语法的地方。它用 UA 判定两类目标：`MSIE|Trident`（IE）与 `Edge/\d+` 且不含 `Edg/`（EdgeHTML）。命中后：
+`body` 末尾、`<script type="module" src="/src/boot.js">`（2026-12 由原来的 `/src/main.jsx` 改为 `boot.js`，它在注册 React 前先按路径与 `localStorage.homeLayout` 选 modern/classic 站点版本）之前的那段内联脚本刻意只用 ES5（先给缺失环境补一个 `JSON.parse/stringify`），因为它的目标环境恰恰是跑不动现代语法的地方。它用 UA 判定两类目标：`MSIE|Trident`（IE）与 `Edge/\d+` 且不含 `Edg/`（EdgeHTML）。命中后：
 
 - 构造一个 `z-index: 2147483647` 的全屏遮罩插到 `body` 最前，内容由中英双语字典 `I18N` 渲染：标题、具体原因（IE / 旧 Edge 各一套）、支持的浏览器版本、三款浏览器的国内/国际下载入口；
 - 提供语言切换按钮 `window.__switchCompatLang()`，写 `localStorage.lang` 后**只重绘遮罩**、不刷新页面；

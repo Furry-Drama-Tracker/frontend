@@ -1,3 +1,3 @@
 # 文件
 
-- [后端契约地图（API 分组与错误语义）](backend-api-map.md)
+- [后端契约地图（API 分组与错误语义）](backend-api-map.md) - 以 src/utils/apiEndpoints.js 为索引的前端消费面清单：认证、剧集、用户内容库、通知 SSE、主题、站点内容、后台 Refine 资源映射与错误码语义，并标注 429 限流、剧集媒体开关与单集链接审核等 2026-12 新增契约。

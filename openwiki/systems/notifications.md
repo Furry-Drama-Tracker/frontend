@@ -35,7 +35,7 @@ sources:
 generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-09T18:11:17.720Z
 ---
 
 # 通知投递：SSE、轮询与 Web Push

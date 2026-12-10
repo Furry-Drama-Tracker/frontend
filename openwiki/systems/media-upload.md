@@ -1,7 +1,7 @@
 ---
 type: system
 title: 图片上传与裁剪管线
-description: 前端共享媒体管线的实现说明：ImageUploader 的 URL/本地文件双模式与归一化坐标裁剪框、aspectRatio 与 canvas 输出尺寸如何决定上传内容、各调用点实际使用的 uploadEndpoint 与 FormData 字段名、AdminBanners 的 Form.useWatch 包装器、失败提示统一走 formatApiError 的错误信封，以及「5MB 白名单只活在无人调用的 useImageUpload 里」这一校验现状，附上传结果 URL 在各处的消费位置。
+description: 前端共享媒体管线的实现说明：ImageUploader 的 URL/本地文件双模式与归一化坐标裁剪框、aspectRatio 与 canvas 输出尺寸如何决定上传内容、各调用点实际使用的 uploadEndpoint 与 FormData 字段名（含 2026-12 新增的单集预览封面与 extraVideos 封面，均 16:9 960×540）、AdminBanners 的 Form.useWatch 包装器、失败提示统一走 formatApiError 的错误信封，以及「5MB 白名单只活在无人调用的 useImageUpload 里」这一校验现状，附上传结果 URL 在各处的消费位置。
 tags: [media-upload, image-crop, multipart-formdata, upload-endpoints, client-validation, error-envelope, dead-code]
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
@@ -58,10 +58,10 @@ sources:
     resource: repo://src/utils/clearClientData.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:11:17.720Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-09T18:11:17.720Z
 ---
 
 # 图片上传与裁剪管线
@@ -206,6 +206,8 @@ flowchart TD
 | 调用点 | uploadEndpoint | FormData 字段 | aspectRatio / 输出 | 结果去向 |
 | --- | --- | --- | --- | --- |
 | `AdminEpisodes`（页内新建/编辑表单，**线上唯一剧集封面入口**） | `/api/episodes/upload` | `image` | `2/3` → `400×600` | `newEpisode.coverImage` |
+| `AdminEpisodes`（单集预览封面） | `/api/episodes/upload` | `image` | `16/9` → `960×540` | `newSingleEpisode.coverImage`（受 `episodeMediaEnabled` 开关约束，未变化时省略） |
+| `AdminEpisodes`（extraVideos 花絮/预告封面） | `/api/episodes/upload` | `image` | `16/9` → `960×540` | `video.coverImage`，随 `extraVideos` 提交 |
 | `EpisodeFormModal`（剧集创建/编辑弹窗，**无人 import 的死代码**） | `/api/episodes/upload` | `image` | `2/3` → `400×600` | `formData.coverImage` |
 | `AdminBanners`（首页轮播图，经 `ImageUploaderWrapper` 包一层） | `/api/episodes/upload`（**借用**剧集端点） | `image` | `3` → `1200×400` | 轮播项 `image` |
 | `AdminSiteContent`（站点设置） | 默认 `/api/site-content/upload` | `image` | `1` → `32×32` | `settingsData.favicon` |
@@ -223,6 +225,7 @@ flowchart TD
 - 创作者头像同样落到站点内容端点（默认值），与「用户头像」完全是两套路径（见下）。
 - **`AdminEpisodes` 已经改回 `ImageUploader`**：早先页内那套自建 `handleFileUpload`（带 5MB/白名单校验）已被删除，现在封面就是一行 `<ImageUploader ... uploadEndpoint="/api/episodes/upload" />`。因此「剧集封面在哪儿传、怎么校验」的答案已与其它素材一致，页内不再有第二份校验实现。
 - **`EpisodeFormModal` 没有任何 import**（`grep -rn EpisodeFormModal src/` 只剩它自己的定义与默认导出），与 `SingleEpisodeManager` 属于同一类死代码；看见它别当成第二套线上实现去改。
+- **2026-12 新增的媒体上传点**：`AdminEpisodes` 的单集预览封面与 `extraVideos` 花絮/预告封面都复用 `/api/episodes/upload`、字段名 `image`，但按 16:9、`960×540` 裁剪（与剧集封面的 2:3、`400×600` 不同）；写入受单集查询返回的 `episodeMediaEnabled` 开关约束，未变化的封面会从请求体中省略。
 
 `AdminBanners` 的包装器是唯一需要额外状态桥接的调用点：`ImageUploader` 是受控组件，而 Arco `Form` 里的值是 React 状态之外的，所以 `ImageUploaderWrapper` 用 `Form.useWatch('image', form)` 取值、用 `form.setFieldsValue` 回写，再以空字符串 `label=""` 隐藏组件自带的标签（外层已由 `Form.Item` 提供标签）。新增「表单里的上传字段」时照抄这个包装器，否则会出现「上传完表单值没更新」。
 
@@ -263,7 +266,7 @@ Service Worker 侧**不再对 `/uploads/` 做任何缓存**：`workbox.runtimeCa
 | --- | --- | --- |
 | 剧集封面 | `Episode.coverImage` | `EpisodeCard`、`Home` 列表与推荐位、`EpisodeDetail`、`UpdateCalendar`、`SearchInput`、`Timeline`、`Profile` 的收藏/关注/历史、`AdminReview`/`AdminEpisodeTrash` 的后台预览 |
 | 用户头像 | `User.avatar` | `Profile` 头部圆形头像（无图时回退 `username` 首字母）；`AuthContext` 的 `user` 经 `localStorage` 持久化 |
-| 站点素材（favicon / navLogo / PWA 图标 / 关于页 banner、logo） | `site-content` 的 `settings` 与 `about` JSON | `App` 注入 `<link rel="icon">`、`apple-touch-icon`；manifest 链接指向后端动态端点 `/api/site-content/pwa-manifest`；`NavBar` 渲染 `navLogo`；`SiteSettingsContext` 提供运行时配置 |
+| 站点素材（favicon / navLogo / PWA 图标 / 关于页 banner、logo） | `site-content` 的 `settings` 与 `about` JSON | `App` 注入 `<link rel="icon">`、`apple-touch-icon` 与 theme-color 等 meta；manifest 保持构建期同源版本（不再改指后端动态端点 `/api/site-content/pwa-manifest`）；`NavBar` 渲染 `navLogo`；`SiteSettingsContext` 提供运行时配置 |
 | 首页轮播图 | banner `image` | `AdminBanners` 列表；`Home` 拉 `/api/banners` 交给 `BannerCarousel` 渲染 |
 | 创作者头像 | 创作者档案 `avatar` | 创作者页与管理后台档案 |
 | 主题壁纸 | 主题 `wallpaperUrl` / `wallpaperThumb` | 应用主题后写入用户 `backgroundPrefs.image`，由 `App` 设为 CSS 变量 `--bg-image`（含 `--bg-opacity`、`--bg-blur`）；未选个人主题时回退站点默认主题 `/api/themes/active` 的壁纸 |

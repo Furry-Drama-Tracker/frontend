@@ -1,7 +1,7 @@
 ---
 type: architecture
 title: 架构总览：浏览器侧分层与后端边界
-description: 把兽剧前端 SPA 按职责切成启动脚本、入口副作用、全局 Provider、路由分区、领域组件、传输缓存六层，标注与 Furry-Drama-Tracker/backend 的 HTTP 契约边界，并解释无外部状态库、纯 CSS 变量、纯 JSX 的架构取舍。
+description: 把兽剧前端 SPA 按职责切成启动脚本、入口副作用、全局 Provider、路由分区、领域组件、传输缓存六层，标注与 Furry-Drama-Tracker/backend 的 HTTP 契约边界、boot.js 的 modern/classic 双模块图，并解释无外部状态库、纯 CSS 变量、纯 JSX 的架构取舍。
 tags: [architecture, spa-layering, backend-boundary, react-context, css-variables]
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
@@ -18,6 +18,8 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-1fe4306a261748bda5b78973
     resource: repo://src/App.jsx
+  - id: openwiki-source-34e81a228d138b9ac2735fbb
+    resource: repo://src/boot.js
   - id: openwiki-source-d0c941a46f54372af2fc3ea2
     resource: repo://src/components/AdminFeedback.jsx
   - id: openwiki-source-11c92b2033df029713925335
@@ -42,6 +44,8 @@ sources:
     resource: repo://src/index.css
   - id: openwiki-source-6f6201efb098b41d8f54920f
     resource: repo://src/main.jsx
+  - id: openwiki-source-7b0e677762ecd65be8cb58ff
+    resource: repo://src/siteVersion.js
   - id: openwiki-source-1f1e9939b4dd090e1a4276f8
     resource: repo://src/styles/admin.css
   - id: openwiki-source-254119f695d9c1c6bc387805
@@ -62,10 +66,10 @@ sources:
     resource: repo://src/utils/translationCache.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:11:17.720Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-09T18:11:17.720Z
 ---
 
 # 架构总览：浏览器侧分层与后端边界
@@ -78,12 +82,13 @@ verified:
 
 ```mermaid
 flowchart TD
-  subgraph L0["L0 启动脚本 · index.html"]
+  subgraph L0["L0 启动脚本 · index.html + src/boot.js"]
     S1["早期语言检测：写 html lang 与 language meta"]
     S2["ES5 兜底脚本：IE / 旧 Edge 遮罩，CSP meta 锁定资源白名单"]
+    S3["boot.js：按路径与 localStorage.homeLayout 选 modern / classic，写 data-site-version，动态 import 对应入口"]
   end
   subgraph L1["L1 入口副作用 · src/main.jsx"]
-    E1["polyfills 与 index.css 副作用导入"]
+    E1["react-19-adapter、polyfills、index.css、appleGlass.css 副作用导入"]
     E2["axiosConfig 副作用导入：全局 axios 单例与拦截器"]
     E3["altcha 注册与 Cupcake 主题、Service Worker、beforeinstallprompt、原生表单校验拦截"]
   end
@@ -133,8 +138,8 @@ flowchart TD
 
 | 层 | 代表实现 | 职责 | 不该放进这一层的东西 |
 | --- | --- | --- | --- |
-| L0 启动脚本 | `index.html` 两段内联脚本、CSP meta | 在打包产物下载前确定语言、拦住不兼容浏览器、锁定资源白名单 | 业务逻辑、新的外链依赖 |
-| L1 入口副作用 | `src/main.jsx` | polyfills、全局样式、全局 axios 配置、Web Component 注册、SW 注册、文档级事件 | 依赖 React 状态的逻辑、按路由才需要的能力 |
+| L0 启动脚本 | `index.html` 两段内联脚本、CSP meta、`src/boot.js` | 在打包产物下载前确定语言、拦住不兼容浏览器、锁定资源白名单，并选择 modern/classic 站点版本 | 业务逻辑、新的外链依赖 |
+| L1 入口副作用 | `src/main.jsx` | react-19-adapter、polyfills、全局样式（含 `appleGlass.css`）、全局 axios 配置、Web Component 注册、SW 注册、文档级事件 | 依赖 React 状态的逻辑、按路由才需要的能力 |
 | L2 全局状态 | `src/contexts/*` 四个 Context、`App.jsx` 的两个错误边界与 `BrowserCompat` | 跨路由共享的少量状态与文档级副作用（`document.title`、manifest、壁纸 CSS 变量） | 页面级状态、服务端列表数据 |
 | L3 路由与布局 | `src/App.jsx` 的两张 `<Routes>`、`AdminLayout`、`AdminGuard`、`getRoutePageTitleKey` | 分区、懒加载边界、标题映射、体验层拦截 | 真正的授权判定 |
 | L4 领域组件与 hooks | `src/components/*`、`src/hooks/*` | 业务 UI、交互、取数与组件内状态 | 全局副作用、直接改写主题之外的 DOM 全局样式 |
@@ -145,8 +150,12 @@ flowchart TD
 
 这两层是「React 挂载之前」的世界，细节集中在[启动链与全局 Provider 树](./boot-and-providers.md)，这里只保留与分层相关的判断：
 
-- **为什么存在**：早期语言检测必须在浏览器做首次语言判定之前完成；`axiosConfig` 必须在任何 Provider 的 effect 发请求之前注册拦截器；`altcha` 的 Web Component 必须早于懒加载路由注册。
-- **不变量**：`src/main.jsx` 里 `import './utils/axiosConfig'` 是裸副作用导入，删掉或挪进懒加载 chunk 会同时失去 CSRF 注入、自动刷新与 401 跳转；`import 'altcha/themes/cupcake.css'` 也是入口级副作用：该样式表按 `[data-altcha-theme]` 容器选择器生效，所以 `CaptchaWidget` 用 `<div data-altcha-theme="cupcake">` 包裹 `<altcha-widget>`，主题选择器落在容器上（altcha v3 启动时会清空组件自身属性），把它挪进懒加载 chunk 会让登录页的人机校验瞬间失去主题配色；`index.html` 的 CSP meta 是前端唯一的运行期安全策略（`default-src 'self'` 兜底、逐项白名单、`base-uri 'self'` 与 `form-action 'self'` 收尾，并配套 `referrer=no-referrer` 与 `permissions-policy` meta），新增第三方脚本、接口或播放器域名必须同步改对应指令，图片已由 `img-src` 的 `https:` 通配放开。
+- **为什么存在**：早期语言检测必须在浏览器做首次语言判定之前完成；`boot.js` 必须在 React 挂载前定好站点版本，否则两张模块图的 CSS preload 与 `AppContent` 的版本校验无从对齐；`axiosConfig` 必须在任何 Provider 的 effect 发请求之前注册拦截器；`altcha` 的 Web Component 必须早于懒加载路由注册。
+- **不变量**：`src/main.jsx` 里 `import './utils/axiosConfig'` 是裸副作用导入，删掉或挪进懒加载 chunk 会同时失去 CSRF 注入、自动刷新与 401 跳转；`import 'altcha/themes/cupcake.css'` 也是入口级副作用：该样式表按 `[data-altcha-theme]` 容器选择器生效，所以 `CaptchaWidget` 用 `<div data-altcha-theme="cupcake">` 包裹 `<altcha-widget>`，主题选择器落在容器上（altcha v3 启动时会清空组件自身属性），把它挪进懒加载 chunk 会让登录页的人机校验瞬间失去主题配色；`index.html` 的 CSP meta 是前端唯一的运行期安全策略（`default-src 'self'` 兜底、逐项白名单、`base-uri 'self'` 与 `form-action 'self'` 收尾，并配套 `referrer=no-referrer` 与 `permissions-policy` meta），新增第三方脚本、接口或播放器域名必须同步改对应指令（`frame-src` 已含 B 站 `player.bilibili.com` 与手机端站内播放用的 `www.bilibili.com/blackboard/webplayer/mbplayer.html`），图片已由 `img-src` 的 `https:` 通配放开。
+
+### 站点版本：两张并存的模块图
+
+2026-12 起公共前台有 **modern / classic 两个版本**，这不是同一棵组件树换皮肤，而是 Vite 构建期生成的两张模块图。`src/boot.js` 在挂载前按路径与 `localStorage.homeLayout` 决定版本（`/admin` 强制 classic），写 `document.documentElement.dataset.siteVersion` 后动态 `import('./main.jsx')` 或 `import('./main.jsx?classic')`。`vite.config.js` 的 `classicGraph()` 插件对以 `?classic` 结尾的 importer 把相对 import 改写为带 `?classic` 后缀的模块 ID，并从 `classic/` 目录加载存在的分歧文件（`classic/index.css` 覆盖 `src/index.css`），未分歧的模块仍从 `src/` 复用但带独立 ID；这样两个入口各自得到独立的 CSS preload 列表。`AppContent` 读 `data-site-version`，版本与路由不一致时 `needsReload` 触发整页 reload，公共分支还渲染 classic/modern 切换按钮（`switchVersion()` 写 `homeLayout` 后 reload），且只在文档首次渲染时读取一次偏好以免跨标签页打断表单。详见[启动链与全局 Provider 树](./boot-and-providers.md)与[构建、配置与部署](../operations/build-and-release.md)。
 
 ## L2：全局状态只有四个 Context 加一组 window 事件
 

@@ -1,50 +1,54 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1814e8ef5cbbf32cf0afaea07e27e5a70957be78ae9b177d2044d356e95fffe4",
+  "pageVersion": "sha256:4b0b1f659b417005a88abeb40201155cd1aa0cebf3a31ff8f4474ec77d026955",
   "claims": [
     {
       "id": "claim_39bdc7ad3732456ea4fde1cf40ec58d0",
-      "statement": "AppContent 以 location.pathname.startsWith('/admin') 得出 isAdminRoute，在渲染前把路由二分：后台分支与公共分支各自声明独立的 <Routes> 并互斥返回，因此后台页面不经过前台的 NavBar/container 骨架，前台页面也不会出现在后台分支里。",
+      "statement": "AppContent 以 location.pathname.startsWith('/admin') 得出 isAdminRoute，在渲染前把路由二分：后台分支与公共分支各自声明独立的 <Routes> 并互斥返回，因此后台页面不经过前台的 NavBar/container 骨架，前台页面也不会出现在后台分支里；两分支前共同受 initializing || needsReload 加载门控。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L394-L394",
-          "version": "repo-lines-v1:sha256:4987c88b151bc7feacab34b4a648463c759b055c53206beb73f01f649dc25bec:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDk4N2M4OGIxNTFiYzdmZWFjYWIzNGI0YTY0ODQ2M2M3NTliMDU1YzUzMjA2YmViNzNmMDFmNjQ5ZGMyNWJlYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDk4N2M4OGIxNTFiYzdmZWFjYWIzNGI0YTY0ODQ2M2M3NTliMDU1YzUzMjA2YmViNzNmMDFmNjQ5ZGMyNWJlYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWZmZmVkNmEzYzI2NWFmMGZkMDlmZjc0OWQzOThjMTI2NWMwOTQyYzhmMTU3NWFiMzNiZmQyNzRjMTFmMzg3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWI4OGFlZmI4MzJlODA4ZTM4ZTg3N2FkN2FkOWM1Y2Y0ODNlZDk0YjEzNGQ5YzY0OGM4YTRiYzA3YjdhZjFhOCJ9"
+          "resource": "repo://src/App.jsx#L393-L405",
+          "version": "repo-lines-v1:sha256:de72c884a2802e9f85c717fbdc63c41ed3c872b01d6757089a72811e88c1a358:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyNTllMGM4YzMzNTI5ZWIwMzY1NzZjZWRjMDFmZjE4MDZkNmMzMGFjNjE0ZGMyYWU3MzVhYThmNjJlNDMzZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5YzdjZGI0NGVlMDU4NmQyZTlmYzQyYmIxNTE4Y2E4MTVkNGRiNGIxMThhZWJlNWRkNTg3NjA1MThmNWRlZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiNmYwNmYwYWM2YWNhNDAyODAyMzQwNjBlOWFhZWE0NGJjNTBhNjZjMDgxMTRlNTE0MDJmNGRjZTQwMjQ0MTIifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L525-L560",
-          "version": "repo-lines-v1:sha256:e10456033104e03f53bff29ac633fc289bd4194408e72a79fc98eaaf48428b55:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNTE3MDgyNzM4MjFiNDY4MThmYjYxYjM3Yjc5NTY5MWE4ODY2YjlmOGMyMWQyZmNlMDQ4NWQ5Y2UxMTA4ZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhZThjOTQwZDIyZGUzZjZkMmFhZmRlZWE4YWY0NjlhZDM4NTBjZWNhYThiMTdkZmI5ZTExNzZkZTlmNDMzMzkifQ"
+          "resource": "repo://src/App.jsx#L523-L570",
+          "version": "repo-lines-v1:sha256:5224effa031f535dd0adf20c812e9b849d4f03ff1e38dd11175e7405183763d6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNDMyNjc3OWEyMjQ5MzQyZDZhNTAwYTliMzFhYzI0MDJlYmU4ZGY5ZmExNDhlZjY3NTllMmY3ODBmOGY2YTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZjE2YTY1MGY3YTJlMWZkZmVjOWU5OWFiYTU0N2FkYzE5NjYwOTAwYTNkMGI0N2RlMWZiMGNjY2Y5ZTZjNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5NmFlYWE5ZmU1OTRmZGY3NzE1OTMzOGVjZjVjYmVkYzJhMGRmZWIwMmJhN2U5MTJjYzg5MzZiYjc1NzhjNDYifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L562-L650",
-          "version": "repo-lines-v1:sha256:e987fc17fe4d2ba33b22b6a0d22957ecc93f916c2ae1f8bea36f73f4b3a7036a:eyJzZWxlY3RlZExpbmVDb3VudCI6ODksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MjE2ZThlOWMwYTFhNjhkMDZjMmZiYWE1ZmQyMTM5NDgyYjhlZmQwYTE5MzE1YjkxNWU2Y2NlODQ5ZDg5ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWYwMWJjMDhkYmMzYjYzZTRlNzVlYTNkMjZhNWI5NDE4OTE4NzdlMjdhZDg5MTMyOWM4NDExZDdkOGRjNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0MmYxNTYyMjkyMzE1ODE0Y2IwZGQwODRhNDk4M2U0M2JjNzNkY2M2M2IxYjM4ZjM2YWI2ZDk4YjMxNTM1ZjcifQ"
+          "resource": "repo://src/App.jsx#L572-L600",
+          "version": "repo-lines-v1:sha256:69667136325aa7f7bd8ddf8e13900219368d256e4597f77f07bcce4b063ea674:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2OGMzYWU2MTYxODc3M2NlOGE3MjBjNjAyN2IyZWNlODQ3N2RkYjYwMjkxNTFlNTY3ODRmNmIyZWVkM2ZlOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyZWE2OTRlY2VmNTEzY2U2MTk4MmE4OTljODUzYzUxOWEyYmYxNWM0ZjMwY2QyZDM3NGQ4OWU2OGM4YzFkMDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMzAyZmI5NDExYzU4NGVlMGUwMDA3MDlhNzYzMDYzNTk0M2RmOGExYzM4MjYzMGFkNjI1Mzk4YTAyNGJjOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjNDRmMDhkMzg4Y2M2YzZiY2VjY2RmODEwNDQ4MGI3NDIyOTA1YWI4MjA3YTU5YzRiMWExOWQ5M2I2NDNjODcifQ"
         }
       ]
     },
     {
       "id": "claim_566a61b7eee0446cafe8d85a699d3b7d",
-      "statement": "两个分区之前还有共同前置：AuthContext 的 initializing 为真时 AppContent 直接返回 common.loading 占位页，因此访问 /admin/* 同样要等到 GET /api/auth/me 初始化结束才开始渲染路由。",
+      "statement": "两个分区之前还有共同前置：initializing || needsReload 为真时 AppContent 直接返回 common.loading 占位页，因此访问 /admin/* 同样要等到 GET /api/auth/me 初始化结束且站点版本与路由匹配后才开始渲染路由；needsReload 由 data-site-version 与路由期望版本比较得出，为真时整页 reload。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L503-L510",
-          "version": "repo-lines-v1:sha256:a6f48747e022d81eced9516268acd6d3d0f7d8d5f33de9c1da870111d4c62203:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDZkYTZkNDMxYWMzOGZiYWRhYzE2MWZkMjMxZDkzNmQ1NDJlMzY2MGYzMGUzMmU1MWZiODIxNTVmNDVjZDNlYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQ5ZTEyNTQ2NDI1NTc2ZDNkZWFlOGM5YjlkYmYxMjhkNWQ2ZGRhZjVkN2ZlODU3OTM0OTI3ZGVmZmEzYjlkZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWQ3ODY5YjlhYzM5MjRiMDk2YzQ4MWU3ODlmMzRiOGM4OGFkMDZiZmZhYmFjNmFhZjhjOTZjNWViNDg3NjkyZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDlmMTZhNjUwZjdhMmUxZmRmZWM5ZTk5YWJhNTQ3YWRjMTk2NjA5MDBhM2QwYjQ3ZGUxZmIwY2NjZjllNmM3NyJ9"
+          "resource": "repo://src/App.jsx#L393-L405",
+          "version": "repo-lines-v1:sha256:de72c884a2802e9f85c717fbdc63c41ed3c872b01d6757089a72811e88c1a358:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyNTllMGM4YzMzNTI5ZWIwMzY1NzZjZWRjMDFmZjE4MDZkNmMzMGFjNjE0ZGMyYWU3MzVhYThmNjJlNDMzZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5YzdjZGI0NGVlMDU4NmQyZTlmYzQyYmIxNTE4Y2E4MTVkNGRiNGIxMThhZWJlNWRkNTg3NjA1MThmNWRlZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiNmYwNmYwYWM2YWNhNDAyODAyMzQwNjBlOWFhZWE0NGJjNTBhNjZjMDgxMTRlNTE0MDJmNGRjZTQwMjQ0MTIifQ"
+        },
+        {
+          "resource": "repo://src/App.jsx#L526-L531",
+          "version": "repo-lines-v1:sha256:7ed09be19707556286a7d37679b07f5ac24d8aaf3f70c215eceb9c68ccd311ef:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTJhNTUxNWIxNTc1ZjRlOWU5MzFkMjhjZjVmM2JlNGI4YmM2MTcwZjZiMGU1YTRiYmU1MDUwZWY2MmM5NjVlNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODRlNDIwOGNkNmZmYjhjNGEzNTQ3YjJmNTRhZGExOTk3OGMzZjM2NWU3OGY5NTAyZWY1MTQ1Y2RkMmFhODU0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTc0YWFlZjNlMDYxMzhiYTRiNmFjMmQ3Zjg4YzMzZTIyOTNjMWIxMGRkOWFiOTFjMDEzZTU3MzU2NzZhZGZhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODdmNWIwNThjOTIwYjg3NWZmNjNkMDFkZmFlYzhhN2U1ZDBhYmZjYzViZTBjYWM0ZDg2MWZkOTQ3NzJlZTZlNyJ9"
         },
         {
           "resource": "repo://src/contexts/AuthContext.jsx#L31-L75",
-          "version": "repo-lines-v1:sha256:52a8d77fe1ece333dd158412bb4a9026ac5b8777e48571170d51ef8a01f604f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzZjljYzdkYTdhZjU5YTMwODc2NDRhMjI4ZTZmNGI3NjhkMzRiZWQ5ZmZkZWE0ZTAwZDE2MWZmM2IzMGI4YzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2ZDAxNTg4MWUzMjBjMjg3ZTIwMzYyZmQ3Y2NhMmFlZmNjY2IyZTg2OTYwMmVhOWYyMzc1MzJjZTljM2U4YzAifQ"
+          "version": "repo-lines-v1:sha256:3bae75a2702aaae540e41e1b78bc03242473bd1bb45731ac7cc6e6393328dbd9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlODkwZjQ4NzQwMjA2ZWVlYWZkOTY1ODI0ZGYxODUyNzVkYjc3MGM5NmE2MzJmOGExZjkzNTIwNzk2MzAyZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzZjljYzdkYTdhZjU5YTMwODc2NDRhMjI4ZTZmNGI3NjhkMzRiZWQ5ZmZkZWE0ZTAwZDE2MWZmM2IzMGI4YzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2NjI1YzA4YzYzOTU3MGExOTgyZjg1YjljZDUyMzEzYzk4ZmNjNWFmZTM2Y2I5ZDNhM2I4NjUyMzM3YjQ4NWMifQ"
         }
       ]
     },
     {
       "id": "claim_0c664b84e6164565beef99136cd0f42d",
-      "statement": "公共树的骨架是 skip-link、AnnouncementBanner、被 NavBarErrorBoundary 包裹的 NavBar、.container#main-content 内以 location.pathname 为 key 的 .page-enter 包装层，Suspense 只包住 Routes；FooterBeian 与全部前台浮层（含 ForceEmailChange 与 Force2FASetup）只出现在公共树，后台树不再渲染它们。",
+      "statement": "公共树的骨架是 skip-link、AnnouncementBanner、被 NavBarErrorBoundary 包裹的 NavBar、.container#main-content 内的站点版本切换器与以 location.pathname 为 key 的 .page-enter 包装层，Suspense 只包住 Routes；FooterBeian 与全部前台浮层（含 ForceEmailChange 与 Force2FASetup）只出现在公共树，后台树不再渲染它们。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L563-L572",
-          "version": "repo-lines-v1:sha256:7b944b2b7ef84678fdfb701a43115a8a717d24a767892f9edff84715f98c5abe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2OGMzYWU2MTYxODc3M2NlOGE3MjBjNjAyN2IyZWNlODQ3N2RkYjYwMjkxNTFlNTY3ODRmNmIyZWVkM2ZlOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmMGFhYjlkM2QzOTI5YjhjMzU3ZDY5M2UxMzc2ZTlhMzRmMDdiMDk3OTU3MjdiMjA0ZjM5Mjg1NjllYjNhNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMzAyZmI5NDExYzU4NGVlMGUwMDA3MDlhNzYzMDYzNTk0M2RmOGExYzM4MjYzMGFkNjI1Mzk4YTAyNGJjOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2ZTU0NjdiZjlmOGFmYzUzNThlMzUwZDYwZTBiYzFiMDRkMjEwMTgxNjYzNGQ5YTJiOTZlNDczZDBiYWUzM2QifQ"
+          "resource": "repo://src/App.jsx#L572-L600",
+          "version": "repo-lines-v1:sha256:69667136325aa7f7bd8ddf8e13900219368d256e4597f77f07bcce4b063ea674:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2OGMzYWU2MTYxODc3M2NlOGE3MjBjNjAyN2IyZWNlODQ3N2RkYjYwMjkxNTFlNTY3ODRmNmIyZWVkM2ZlOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyZWE2OTRlY2VmNTEzY2U2MTk4MmE4OTljODUzYzUxOWEyYmYxNWM0ZjMwY2QyZDM3NGQ4OWU2OGM4YzFkMDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMzAyZmI5NDExYzU4NGVlMGUwMDA3MDlhNzYzMDYzNTk0M2RmOGExYzM4MjYzMGFkNjI1Mzk4YTAyNGJjOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjNDRmMDhkMzg4Y2M2YzZiY2VjY2RmODEwNDQ4MGI3NDIyOTA1YWI4MjA3YTU5YzRiMWExOWQ5M2I2NDNjODcifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L600-L616",
-          "version": "repo-lines-v1:sha256:95c884877d69957e3228313b8edcbbebd86d0425d88dfed132ddf35bac823a16:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiY2U2ZWVkOTQxYjQ4YmZlYzMxMTEwMjYyNjExZjYwYTI4MDIxNTAyMDY1NjY1OTkzY2MyOGU2ZDhkZGE2MmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkZDY3N2M1OTU2MmQxZGNkOWI3OGJjMGY2OTkwNTdjMzMyZjk3MWJhN2RlY2U1ZWJkYzVjYzBiNDYzNWQ2YjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyYzA2MTNhYmMwYzlmYmVkMmRmZjFkYjllNWM5NTIwMDViNDEwNmE3ZjJlY2ExYzE4YWEyOTQ2MjVhNTgwMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmYjY2ZTk0NTgzN2JiOGVkMDgxMDAzZDdlMmNjZTg2MmVjYzBmMGMxZWE2OTA1YjIwZGNiNGJhYjdmNjY0ZTUifQ"
+          "resource": "repo://src/App.jsx#L619-L619",
+          "version": "repo-lines-v1:sha256:da54038d206439828bfc804dd7c4ddc0fb78056ee73ca2c72fed96e467e3b9ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGE1NDAzOGQyMDY0Mzk4MjhiZmM4MDRkZDdjNGRkYzBmYjc4MDU2ZWU3M2NhMmM3MmZlZDk2ZTQ2N2UzYjljZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGE1NDAzOGQyMDY0Mzk4MjhiZmM4MDRkZDdjNGRkYzBmYjc4MDU2ZWU3M2NhMmM3MmZlZDk2ZTQ2N2UzYjljZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2Y0NzNiZGEzODU4Mjg3MzJjNGMwZjJhNDE5NTZkMzdkOTlkZDU1MjRkNmRiYjQwOTAyNWM2ZDM4ODg4ZmM3NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWRhYjUzOGZjOWQ5YTg2MGI1OWMzYzVmMzExNjY1ZWM3ZDgwZjFmNmQ3NzllYTc2NTQyNTY0ZDRhNDM3MDlhYSJ9"
         }
       ]
     },
@@ -53,11 +57,11 @@
       "statement": "FeedbackModal、ThemeColorPicker、OfflineIndicator、InstallPrompt、AnnouncementPopup、ForceEmailChange、apiError 提示条与 FooterBeian 只写在公共分支的返回值中，后台分支提前 return，所以在 /admin/* 上这些浮层（包括 5xx 提示与强制改邮箱弹窗）不会显示。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L525-L556",
+          "resource": "repo://src/App.jsx#L534-L565",
           "version": "repo-lines-v1:sha256:034128860c66f2b4399b6a64181dc55285ed32b1fc99e74608af257889d0b130:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNTE3MDgyNzM4MjFiNDY4MThmYjYxYjM3Yjc5NTY5MWE4ODY2YjlmOGMyMWQyZmNlMDQ4NWQ5Y2UxMTA4ZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiY2U2ZWVkOTQxYjQ4YmZlYzMxMTEwMjYyNjExZjYwYTI4MDIxNTAyMDY1NjY1OTkzY2MyOGU2ZDhkZGE2MmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmN2ZiYzcyZjc2ZmUxZThmZDQ3ZGEzODdlOGVlZmMwZmFiYzM4ZTI0YTNhYWI0ZmZhOGFlNDlhMDE0ZTk5ZjMifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L604-L609",
+          "resource": "repo://src/App.jsx#L619-L624",
           "version": "repo-lines-v1:sha256:29ece9fc2cc3a1892995925ecb5c3a3c7fe5308357280dca2a62042a20aaa254:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGE1NDAzOGQyMDY0Mzk4MjhiZmM4MDRkZDdjNGRkYzBmYjc4MDU2ZWU3M2NhMmM3MmZlZDk2ZTQ2N2UzYjljZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGY1ZjA3MDFiOTA3YmY0MzRlM2Y4MzNmOWMwYjljMmNhMTQwN2YyNjVjYTY0Mzc0ZDEzNmQ5MThhZDliMzRjNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2Y0NzNiZGEzODU4Mjg3MzJjNGMwZjJhNDE5NTZkMzdkOTlkZDU1MjRkNmRiYjQwOTAyNWM2ZDM4ODg4ZmM3NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDFjYTg1MWJlMGY0ZjA0NjMyN2YxNTdjODNjZTljYTY2YTViODhlNzcwNjMyNzk1ODBkM2EzNDI5MzQxNzdjOCJ9"
         }
       ]
@@ -67,7 +71,7 @@
       "statement": "前台需要登录的页面使用内联的 user ? <Page /> : <Navigate to=\"/login\" /> 判空（不带 replace），而 Login 不读取来源路由、成功后固定 navigate('/')，因此不存在“登录后回到原页面”的流程；与之相对，/auth/qq/callback 故意不判 user，因为它是无会话的 OAuth 回落点。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L573-L599",
+          "resource": "repo://src/App.jsx#L588-L614",
           "version": "repo-lines-v1:sha256:5314b3279c49f8cfeedb0f197c6ba7cbc5e21e47d3b44d670c08f650e4687267:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3ZjNkZWZjN2I3NGFjNmY5YmRmNTliZjEzNWQ1YThjYjExOTE0OTIxNTZiZGQ0MmQwZDYwOWQzNTY1YTkwZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkOGEyMzMyOWFlNmRkYjRjNDRkNDQ3OTUzM2M1OGNhZDZkNTc3NWU0Zjg0NzBlOWIwYzI5OWU1NjFkMjBhNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzZDFmYzUzOTgzNTg2YTgxYTU5ZTZmYjM1MjMyNWZmNzY0NzhlMDMyYWM1NzI2MTE0MDlkMGJkMjRkNmQ4MDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiMGE0NzBhMzE4NzlkNDE1NTU5NjBmNWI3ZGFmZGU2NTRmZjZmY2U1M2Y2ZGU5ZjE0MGYwODRjNTEyNTkyNGYifQ"
         },
         {
@@ -78,11 +82,11 @@
     },
     {
       "id": "claim_75cc5771375241b09ccba6526f0e4834",
-      "statement": "精确访问 /admin 由跳板组件 Admin 处理：它不渲染 UI，只调用 GET /api/admin/verify，成功后 replace 到 /admin/dashboard，失败则 replace 到 /login；同一路径上另有一条 AdminLayout 布局路由为子页面提供外壳。",
+      "statement": "精确访问 /admin 由跳板组件 Admin 处理：它不渲染 UI，只调用 GET /api/admin/verify，成功后 replace 到 /admin/dashboard，失败则 replace 到 /login；同一路径上另有一条 AdminLayout 布局路由为 23 个子页面提供外壳。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L515-L518",
-          "version": "repo-lines-v1:sha256:e1a62e81fbffe659ab41707f632a3f6124a1e8d34139064f8fdc29338e1cfc61:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWJhODhlYjAxYTgyNmFmMzEyOTBhMjQ3YzFkZDBlMGUxNTY5YTIwOGYyOTQyNTdkMzZmZDExNjliNzBjNjIyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzM3NmJjZmU3YzhkN2VlYzg1NWUwMTk3MmM5NTBjMjJlYmYwODhiNzQzMThkNDUxNDBjMTBlZGM4ZjQzMGNmNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGQ1YjYyMmQ3YTIyNTcxNjgwY2YzOWQ1ZDc2ZThmMDBmZTA2NTRhZDAwODQwYWFlZDI0MGI5YjRiYmY2MjQ2OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjVmYmI4OTI3MmNiMDIzODhlNzEzOTY1Yzc3ZWEyYjhmNGM3OGY4OTRiNmI0YjY3ZDNmNjFmYWZkMTQzMjZlNiJ9"
+          "resource": "repo://src/App.jsx#L538-L541",
+          "version": "repo-lines-v1:sha256:56cd0f56f131a7c35f8b5c47a2a8070afb8113bfe9c245754b4802da18946097:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGYwYWFiOWQzZDM5MjliOGMzNTdkNjkzZTEzNzZlOWEzNGYwN2IwOTc5NTcyN2IyMDRmMzkyODU2OWViM2E3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjkyYWU1NGIxMjU1YzA2ZjY5ZDA3MTdkMzc3ZjAzODYxZTliN2EyNzNkOGM5YzE0Mzg3YThiNTZiMDI1Y2JkMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTE4YTgzYjc4Y2YzODA4YzQzN2QwMzZkNTBmNzRlM2QwNWFlYWRmZGI2OTE2ODM2ODEzZTMwYWM5MjhjYjFiNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGExMDZkMGQxMjQzNGE4ZWNjODE0MDU1MTdmYzdkMzFmMzQ3YzViNjRlYjRlNmI1ZGVhMzQ3NjE0MzI0M2VjNCJ9"
         },
         {
           "resource": "repo://src/components/Admin.jsx#L5-L22",
@@ -95,11 +99,11 @@
       "statement": "AdminGuard 对每个后台子路由各包一层，组件校验期间渲染 LoadingFallback；verify 失败（未登录/无后台权限）渲染 <Navigate to=\"/login\" replace />，角色不在 roles 白名单时渲染 <Navigate to=\"/admin/dashboard\" replace />，catch 无差别捕获网络错误、离线与 401/403。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L152-L181",
+          "resource": "repo://src/App.jsx#L153-L182",
           "version": "repo-lines-v1:sha256:fcff968e436655d2688190b8df3a0fd61d03ebd19efd3afaab2e14efb5440010:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViMWQ0MmI3NzE3ODEyYjEzMjZhMGZmNTQ1NGYzYWRiMzlmNGVjMDdhOWUxNmQ1MDk1YzRlNDIwNzg4MmVhNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ZDgyNmI1NzMzZWM1ODI0MTNjYjM4NWU3YzY2Yjg5MDg1MmM4OTk3YWMwOTJhMjZiZTdlNjFmNWRkZWViNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NDRhMTE2YmQ4ZDE1YWZkOTY3MjBmZWE5ZTJiYmViNzdmMWVjNmY1ZWZiMTNmODgwNTlmMzY2ODY1YjYzOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0YTgxNzIxNjc4Y2Q0NjE5NTRhY2U4ODFmNjRlZGRjOWEwYTZkY2I3YWUxY2E1NDgzYjQ0NTY5MGZlNDlhYTgifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L531-L554",
+          "resource": "repo://src/App.jsx#L540-L563",
           "version": "repo-lines-v1:sha256:32a60679ff1fbfde83d864989385eb455886759a82551cfcb793a7aba95154c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4ZDQ0YjlmM2M4M2I5N2NiNTY5MGU0NTljMmI5ZTdiZDc0OWE4ZGU5MDIwODY5MmQwZjU4ZGZjMjViYjRhMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0YWZiOGUyM2VkOTlmNzExNTZjODllMjg3NjljMGJlZTA5OGZiODkxNzA5ZTE0MTY1YzM5NGYwMDA4ZWE0YmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxNGU0ODNkMDA3YzdjZGY0NjNjMjJjNDk3ZTU2NzJhNWM3NDlkZWI2YWRkZjVmNjIzOWRlNDQ5YmVhNDE2NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3NjcwZmIwMzNhZjMxZTIyYmU3MjE4ZGJlMDMxOTY4YmYxNjUyMGNjNjlmNjRlNjViODJjZWY2NTVjNmJlNGEifQ"
         }
       ]
@@ -109,11 +113,11 @@
       "statement": "后台校验是重复的：AdminLayout 挂载时先做一次 GET /api/admin/verify 并在成功后才渲染 Outlet，随后子路由的 AdminGuard 再做一次同样请求，因此首次进入后台页会连续发生两次 verify，之后每次切换后台子页面再追加一次。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L152-L181",
+          "resource": "repo://src/App.jsx#L153-L182",
           "version": "repo-lines-v1:sha256:fcff968e436655d2688190b8df3a0fd61d03ebd19efd3afaab2e14efb5440010:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViMWQ0MmI3NzE3ODEyYjEzMjZhMGZmNTQ1NGYzYWRiMzlmNGVjMDdhOWUxNmQ1MDk1YzRlNDIwNzg4MmVhNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ZDgyNmI1NzMzZWM1ODI0MTNjYjM4NWU3YzY2Yjg5MDg1MmM4OTk3YWMwOTJhMjZiZTdlNjFmNWRkZWViNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NDRhMTE2YmQ4ZDE1YWZkOTY3MjBmZWE5ZTJiYmViNzdmMWVjNmY1ZWZiMTNmODgwNTlmMzY2ODY1YjYzOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0YTgxNzIxNjc4Y2Q0NjE5NTRhY2U4ODFmNjRlZGRjOWEwYTZkY2I3YWUxY2E1NDgzYjQ0NTY5MGZlNDlhYTgifQ"
         },
         {
-          "resource": "repo://src/components/AdminLayout.jsx#L126-L134",
+          "resource": "repo://src/components/AdminLayout.jsx#L127-L135",
           "version": "repo-lines-v1:sha256:b534ae22f4c971885e3ad8be8d0e7dc51b925175d045407a11053519fc1376c1:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI1OWUwYzhjMzM1MjllYjAzNjU3NmNlZGMwMWZmMTgwNmQ2YzMwYWM2MTRkYzJhZTczNWFhOGY2MmU0MzNlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGI0MGU2YzFmZDk1ZTBkMTkzNzhmYWFmY2Y3M2E1OGY4OWQ4MDAzODIwOGU1YmQ4OWE4ZmNiOGJhN2E1MjkwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjExODQ4NTA5Mzk1OWE2ZWI2N2JiNzQ0Yzc5NmNkNDc0MDE3Y2EzNmI5NzNlMGM0NWFkMGEzZmJmZGQ3MDc5NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzZlZWZiYjJkYWM0OGI2NjFiNjUzYTFhYTkwNDY2YzRhODAxMGJiZWMxNjNkNjA1MzQ2NzIxZWQ5NWE3NzRmMiJ9"
         }
       ]
@@ -131,7 +135,7 @@
           "version": "repo-lines-v1:sha256:4c673ab5ff5a2fe40988471cb32db1445da83dbfa171ba2b293fecf65c1ee2ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDZiZmY5ZGQ0M2IzNDc3ZWY5MjU2MTVhZmI3YmEwM2E3ZTU5MmRjNDU5Y2Y4ODQ1ODNlODQ1ZDUxM2QyYzU4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQyOGRjY2NjYmVhNGYwNDdmZTBhYzAyZjdjMDQ5ZGRmNzYwYTk3YzQ3YzgwODQwNjlhZDYzNGQ0MDg1NTdkYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWJmZWEyZGVhY2U4YjhjZmMxMTUyODk2ODkzMzdhNmU0YmFiZmU2MzMyMmRiNTE1MjVkMGY3MDNhOWNmZWU1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWI5NzVhZTA5NjhiMzU3NTY0MjNiMzNmNzE2MzViMjczYzc4MWMwMjMyZjdlZTU2MzI2MjFjN2QyYWFmMWU0MSJ9"
         },
         {
-          "resource": "repo://src/components/AdminLayout.jsx#L287-L287",
+          "resource": "repo://src/components/AdminLayout.jsx#L310-L310",
           "version": "repo-lines-v1:sha256:dc52fb8c47583cf3c902220f239baf1ce108a4b26796316e85568e066ba41647:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGM1MmZiOGM0NzU4M2NmM2M5MDIyMjBmMjM5YmFmMWNlMTA4YTRiMjY3OTYzMTZlODU1NjhlMDY2YmE0MTY0NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGM1MmZiOGM0NzU4M2NmM2M5MDIyMjBmMjM5YmFmMWNlMTA4YTRiMjY3OTYzMTZlODU1NjhlMDY2YmE0MTY0NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzczZDA0ZmQxMGQ2MGYzM2QxMGU2MWIzZTczNWRmOGRjYzc4MDhjNDk5N2Q5YTJlMGU1MTA4OTQxYjYxZTBjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDcwZjJlYWZjOTg3NmQzMDAwZTQyZmVmYzRkZWMwNGEzYzQzMDgxMDUwYWYzMWQ4MmJiMzAwYTJlMDE5NjJmMyJ9"
         }
       ]
@@ -141,11 +145,11 @@
       "statement": "AdminLayout 负责后台会话维持与登出：每 5 分钟 POST /api/user-sessions/heartbeat 保活，登出调用 POST /api/admin/logout 后清空 admin、经 clearClientData() 清掉 localStorage 快照与全部 Cache Storage（与前台 AuthContext.logout 共用同一工具）再 replace 到 /login；挂载时还把 document.body 的底部内边距临时置 0。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminLayout.jsx#L128-L145",
+          "resource": "repo://src/components/AdminLayout.jsx#L129-L146",
           "version": "repo-lines-v1:sha256:d7d3cd0df3de730447072ee6772abc520d0a3ff435f61fce44445f0023021310:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNTEyMjEzZmQwZjZhZDE3NTM3MGQ5MmEzMzAwOTUwZGQzZGFlNWIzMjg4ZWEyMTE3NGUwZGIzYTA0NDYzOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0ZjlmZTIzNmUxNmFmMmM4ZGNlNmI5MDUxNTZhNGU2YzAzNDZjMDQ2YjlhMjUzZGZlNjdlMTEwZmZhY2VkZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmZDFlYmJmYzgyYzRiOGYzNjNkOWJkOGYyODgzNjc2NmY5YmI3YTMyOWMyYzZkMjBlMWMyYTVkNzlkNzRhZGMifQ"
         },
         {
-          "resource": "repo://src/components/AdminLayout.jsx#L172-L181",
+          "resource": "repo://src/components/AdminLayout.jsx#L173-L182",
           "version": "repo-lines-v1:sha256:756d919386e770a30447c0f9aa312d697ad6c2a7067880a4c1371ea058885cf2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMWJiZjA3MzY4NWFkMjQ0ZGRlZWMwMzMyNzVmZjY3ZTg5MGExMTU2ZGJmOTU3MzcyY2Q2YjgxMmQyNjM4NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZTM3MjVkYTAwMmI0NmVkOGI0ZGU4ODAwM2FkOTcxMGRjYWYxOGQ1N2M0NzAxZGMzYmVmZjBiMmM1Y2IxM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmODU4OGU3MTFjMDYwMTFjNjA1OTczMjgwMmY1OGE2ODdlOTBkZGJhNzI4OTQ3Y2MzZjI3OWM2YTcwYTAzZmEifQ"
         },
         {
@@ -185,14 +189,14 @@
           "version": "repo-lines-v1:sha256:dff5c118bd0d2a42e9bddbdaff5ac03c79d25500f8d5d34a93fd988087d4778b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkZWQ0OTgxOTgyYzA4ZDQ2NzlkZGU3YmM1Njk0NGUzN2U2NGU4OWQ1N2Q0NmFmYWQ4NjUwYWQyNTc3Y2NkYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjNzZjMWNmODY0ZmZkNDJiZmQ4NzFmNDJlNDM5MDZmNWVmOTdkYTUwNjgzN2ZiNGVlNjNhYzYzY2Y5NGJlMzcifQ"
         },
         {
-          "resource": "repo://src/components/NavBar.jsx#L202-L210",
+          "resource": "repo://src/components/NavBar.jsx#L215-L223",
           "version": "repo-lines-v1:sha256:552926334602a94604b9229981c0b4683bc916392aebbc14533a5f976d7c4cd7:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTQzZjk0M2Q1ZDNmNmQwMmE3MTdhYjljMWUwNjAzZDRjODQ2ZGVhMTIxMmFlYWM4ZTIxMWQ4Y2VjYzNmZTliMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODZjMGY4MjM5YTMzOGViNzhhMjkwMjkyZjNiZjkxYmY0NDZkNTkzMTFmMGUxZWZlNDc3NmRlMGQ0ZTQ3MDQ1MyJ9"
         }
       ]
     },
     {
       "id": "claim_dbec815695324692ae9d70abe226b0e4",
-      "statement": "前端守卫不构成授权：认证依赖 withCredentials 的 httpOnly cookie（axios.defaults.baseURL 现由 API_BASE_URL 注入跨域源站），adminApi 只是透传封装，真正放行由后端 /api/admin/verify 与各 /api/admin/* 的角色判定决定；axios 401 拦截器在 pathname 以 /admin 开头时无条件整页跳 /login。",
+      "statement": "前端守卫不构成授权：认证依赖 withCredentials 的 httpOnly cookie（axios.defaults.baseURL 由 API_BASE_URL 注入跨域源站），adminApi 只是透传封装，真正放行由后端 /api/admin/verify 与各 /api/admin/* 的角色判定决定；axios 401 拦截器在本地有会话迹象且 pathname 以 /admin 开头时整页跳 /login，访客（无 localStorage.user）直接 reject。",
       "evidence": [
         {
           "resource": "repo://src/utils/adminApi.js#L1-L16",
@@ -203,8 +207,8 @@
           "version": "repo-lines-v1:sha256:1195cf9e6ec73f33350b34e3706afe0ce80f959dde017801c5fcb9ffd2c28464:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ZThlMjcwNzBmYThhZGQ0NTY1NTk1YzVmZTQxYTdhODFlMDYyM2JmN2E5NzYzYWQ3NjlmZTk3YTkyM2Q4MzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyNjFjMjczN2RjMzk2OGE0OGI3ZTk0MWM2ODMwNGUwYThiNTc3NWZiNTI2YjY1MjJiNzZiY2FkNWZlNjI5MzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmZDQ0ZmJjYjdiYTVlZjJiMjgyYTlkNzAyMDIwMzA3Y2RiN2I0NWZjYzU5MTdkMTM3N2Q5Y2Y5YTVmMTBkNDgifQ"
         },
         {
-          "resource": "repo://src/utils/axiosConfig.js#L92-L116",
-          "version": "repo-lines-v1:sha256:638654b82ea9e2764d8fc3acf342ee962d571d4342c309c05625aa8f0ae7c2dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxZDUyYTAxNmY2YjhkYWNjYzBlNDViZWQwYjdjZjgzNzYxOTQxMTQzN2QzOGQyMzVjMmJjMTc1MzNhYzljMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3ZGZmNjQ4NTRhNWY4OTE3ZGYyYTQxMDU3ODQxZmZlZWU0ODJmMGNkODQxMDUzZjZlNTdhNTgyZWFmNjA4MzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxODA5NzNlNjhmMTVhYjY1YjI1MTJjYTAzNWU2MmE4ZDc1MWU5OTRmZDgxM2NkOTMzOGFhNmVmZjM0MjVhZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0NzFjNmI5YzcwYWMxNDVmYWY4NGUyY2EwMWExMmY5YTg4NTA4ZTU3NGQ1Mjk5YTc2YzdhYzkwZmNkM2RkZDkifQ"
+          "resource": "repo://src/utils/axiosConfig.js#L54-L128",
+          "version": "repo-lines-v1:sha256:e2c852f6c462579212bfbca43b72132e11e5f5d8c697960546724c0f141d0d3c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0Yzg5ZjY3MzVmNDA2NGUxMWFlM2MzYzkyN2U4Nzk1NjAzYzQ2YTJiMWU3ZWE2MDNmYWI2OWI2MGE5MDc0NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhODY0OWRiMjkzYTM4MGE2MzNjNGUzN2IyYTFlYjY1YTUwNWRiMDAzOTVjM2Y5NTllN2VhZjMwZGU2NjNjNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExMGUyZDZjYjVhNDA3N2U5MTQ0ODA4MWZiNmI0YWJjMWQzNzg4YTFmMjgwZDIyZTBmNDZmNjczOTY5ODUxNjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllYWEwNjJhZjRiZTBjMjM1MTIxMTMwNjc0NmVlNDM5OTMwZWQ1MDRlYWFhYjExZjUwMTg2NDg5NzY2Yjc5NTUifQ"
         }
       ]
     },
@@ -213,11 +217,11 @@
       "statement": "getRoutePageTitleKey 把路径映射为 i18n key 供 document.title 使用：后台条目按前缀匹配（子路径继承列表页标题），公共条目多为精确匹配，参数化路径用 /episode/、/shared-folder/、/creator/ 等前缀；无匹配返回 null 时标题只写站点名，且更具体的前缀（如 creator-profiles 先于 creator-profile、theme-review 先于 themes）必须声明在更宽规则之前（/verify-device 条目已移除）。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L413-L429",
+          "resource": "repo://src/App.jsx#L422-L438",
           "version": "repo-lines-v1:sha256:b4e26ed9fe6e26fd2c4628a2b1453f5e1071415145710ae629fcf2af484eeda3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjNWM5NmEzMTk2ZmI1YzI4NzExNjNlOTFmYTA0MWVhNTFkNzNiZGIxYTc2NjAxYTU3YmMwNDBlNmZjMWY1YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwNGJmMjY3OTlhZGZiNzhjZmExNzcwNGQzNDE5NTZlM2YwYmVjMDNjZTIwZmJjNmRkNmQ3ZTQ0MDliOGI2MDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5YWY0YjczYzU3ZTdjOWFkNWUyOTMyOTYwZjdiY2UzYTQ3MWQ2MjNjYTY1OGM1ZTQyZjBmNDhiZDU1ZGIwODAifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L78-L133",
+          "resource": "repo://src/App.jsx#L79-L134",
           "version": "repo-lines-v1:sha256:11e006a5440a8faf3e2ad9ece3562af57651e1f2fac77b9c1d6628a096bebecc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxNWM1MjFkNzdmODI0ZDY2NDYwYzMxMjA2ZjQ3ZGMxMDgwMjZmYzJlYmNkMDc1NTBjZDUyMGE0ZTE5MDBhYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyOGQ2N2M5MjgxMzI5ZDNhNWU0YjQ4ZmUwNjBjYWU3NTI0Y2VjYzZmMzNkNjBkZDhmNGEwOWNiYjM2OTQzMjMifQ"
         }
       ]
@@ -227,11 +231,11 @@
       "statement": "标题映射是与路由表相互独立的清单（模块内函数，无共享常量或派生关系），新增路由而不补映射不会报错，只会让浏览器标签退化为站点名；/auth/qq/callback 正是当前已存在的遗漏实例。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L414-L430",
+          "resource": "repo://src/App.jsx#L423-L439",
           "version": "repo-lines-v1:sha256:58754f8152482bbff08208feb6552943ff133ec07bfc2d3b0588d112015a61c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2MDc2Mzg3OTNmNjc0ZTkxYjUzNmQwNWYzOTEzODY2YWFmMWNhZGRkNDY2MzlkYzM1ZWQxNGEyZTM5MGU4NjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiM2QxZDJmZDRmZjg2NzBiNjc0YWU1YWRmOGYwMjI5MTRjNjJhOGNkZjQwZjUxM2Q3ODg2MTg2NDViYTg1ZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkNzU4OWJlNGE3NTU5ZTY0NTMzZDdiNDI0ZjI3OWM5YWJjM2E3MmFlZTY4ZWVkMTgzZTI4ZTVmNGFmZjk5ZTcifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L79-L131",
+          "resource": "repo://src/App.jsx#L80-L132",
           "version": "repo-lines-v1:sha256:8f70248b1c8e366deab5b7dfeed37f6406fea02286b7f14edccc55efba03efe7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzZWIyYzlkZjE3NTc0MzdmZjQyNjY5NzMwY2I0YzA1ZTZlMDAyMzg5MmFhMWQ3NDExNDIwYWE4ZWQ2ZDdiMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxYTMxNjVlNDI4Yjc0OTk1MjEwNGM5MTlkZWNmZjc3N2RmMzIyYWYwNGMzMGI0MGY3MWNkZjg5MGY5NmNkMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3NzFhYzAwZWRlZjE2NDNiMzgxOWM2ODgyYWE5NDZmNzlhOWQ2ZWZiNzM4YzMzZjRlZWY0NWQxNjYzZDlhNWMifQ"
         }
       ]
@@ -241,15 +245,15 @@
       "statement": "除首屏组件外页面均通过 React.lazy 动态加载（App.jsx 里 48 处 lazy(() => 是完整清单，含新增的 QQCallback），两条 Suspense 边界各自包住自己的 Routes，fallback 为依赖 I18nProvider 的 LoadingFallback；SitePage 的命名导出用 .then(m => ({ default: m.X })) 转成默认导出后再 lazy。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L134-L145",
+          "resource": "repo://src/App.jsx#L135-L146",
           "version": "repo-lines-v1:sha256:799c568e85c6d170642526acad149a054c30307ca07654c3978961867be4f7ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1OTFmMjdiMDhkYjljZmNjMzAyZjlmOTY0OTViMzk4MWU4NmQxN2ViMjljM2Q4NDUwNzE2ZWMxNTYyMjY0MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwZDJjZDBjNGViOTRlYjc2YTMwZTc1MzE5YTlkY2FmNDgwZmI0YzliNzUxMjA2ZWRiNmVlZGViZTQ0MjQzODUifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L31-L77",
+          "resource": "repo://src/App.jsx#L32-L78",
           "version": "repo-lines-v1:sha256:a409ea7836a3ac667558840bd11be522f834ffb922a487903ea6f8583d9006bb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhNGVhZjc0NGFmMmQ5YTVhMjVjNGFiYmJhMTZmOTJjYjQ3ZjVkZTc0MTJiMDI3ZjNmMGY1ZmQ3MGY1YzA0NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0M2Q1NWE3ZTFkZTdmMTIwNDNiZjU4YzVkNDg4ZGQyZTM5YWNhNjMxZGMzODFkOTllZGI1ZTdlZDlhNjFhNDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0ODU2NjU0N2Q2MTg1ODRjNWRhM2MyOWQ2NzczNDZiZTA2ZjcwMjJmNWM5MGYwOWJhYzU5YmViYTIyMmU3YWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxYmZhZDM1YjViYTczNjI0OWI2MWE5YjhlNGE3NmZjYTA5NDQ1ZmI5ZDRhNmI5YjgzNzVhN2Q1YjU1MmMxNjAifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L48-L51",
+          "resource": "repo://src/App.jsx#L49-L52",
           "version": "repo-lines-v1:sha256:022127d7b591a9cf329aea855a8d4e6e9264e2c6930ba07771d0e11d8d6902e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmY4ZmNmNDNlODU2ZDdjOTc0ZmQzMGQyNTIyMGI5OGYyYmY5MmY4ZjQ2ZTEwODFjNTg1Zjk4MGE3MjhkMzJiYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjcxNDA1NTc5MDY4NmJhNjc5MDY4ZTZjM2QwZGRhYTFiMzc0OTEzNjFiYzBiM2E0MThmOTE1ZmIyM2NhMDUzOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDM3YmMzZWVmOTQxMGZiM2MwNWMzM2M1NTdhOGU3NjcwYjkzNTIxYmNjZDFiZmUwZWU1ZjllYmNmYjcwYmQ2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGI1OGU3MjU5OTFjNWE4OGVlYzk2MzZhMGM3YzA5OWVhZmRmNjBjMDJmY2M2ZmZjNzY5ZGNiNjhjMGFhMWM2ZiJ9"
         }
       ]
@@ -259,7 +263,7 @@
       "statement": "forceEmailChange 的全局拦截链路是：后端写操作返回 403 且响应体含 forceEmailChange → axiosConfig 标记 localStorage.user 并派发 auth:force-email-change → AuthContext 把 user.forceEmailChange 置真 → AppContent 在公共分支渲染不可关闭的 ForceEmailChange Modal → 提交 PUT /api/auth/change-email 成功后把该标记清为 false。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L610-L612",
+          "resource": "repo://src/App.jsx#L625-L627",
           "version": "repo-lines-v1:sha256:01ca851be0f4f046327f157c83ce9ca66a5b88e77063279580d3a342934177c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmY1MjM5ZDBkMWMyMTNlMzY4NGIyYjczYmQ1ODU5ZmY5MWU5OTliYzAyODE4YjFiY2NlZGYyNWM0NGU3ZTg0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzEzMDA0ODQ3ZTA0ZDg4NDEyZjk0ZWFiNmIwNTY0OWQ2MmIwNDIzZDA0OWJiNGIzMjdhODE2MzE2ZDY0NDNjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjcxMDVjZjBmZWQ2ODJmNzg5OWUzMTExOThlMGRmZGJjOGE5NThlYzFhM2FjZTRlOGQxY2I1NzY0YzllNDA2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGI5NTNhNmRmNTVhY2Q3OGVjYjkxNDgxNTYxYTc4NGMwYWY1Njg2NGE4MTExMzI3MTAzYTgxYjgzZDYyNmJmZiJ9"
         },
         {
@@ -267,11 +271,11 @@
           "version": "repo-lines-v1:sha256:2f602e76e27ecdbcc5ae65869d17e2149e516f7505b6b7203eebcab60f66a2df:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5MDZjODEyZWRhMDE3ZWUwMzcwNmNmZjQ0N2NmMjg2YmYzMTlkOGMzYTE4ZTBlNzhlNzI4MmFjNjY3Mzk4MTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5MTU4Njk5MjcwNWM1NTYyMGRlNjhhNjg3YjRmNjBjMzI5M2JlOGFiMmI1NWEzYjkwZTc0OWRjNjE1MDEwMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3MTFjZjcxN2FiN2M2MDVkOWY1MDk4YjM5Nzk2MmRkNDBiNWU4OTkxOWUwNDI4NDE3OTY1NDhmNjY4Yjc4ZjMifQ"
         },
         {
-          "resource": "repo://src/contexts/AuthContext.jsx#L91-L115",
+          "resource": "repo://src/contexts/AuthContext.jsx#L102-L126",
           "version": "repo-lines-v1:sha256:0d9ae3d7b450f463fae2bc907c9b535b8f9d63019a0ab4468cae61ea29df192c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkODZhYjZmMTMzMTJhMDI0MGY2OGVlNTA4N2IwNjBlMGYxZDk0NmFjZjkwYjE4ZjczOWExZDkyMjk0ZDNmZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjZWZmMzM3Nzg0YjFhNzllMTQwM2UzMDFhY2E1Mzc4NzlhNjJkMmFjMTk1ODgzZTAwODQ1MTAzNzk1OGYyYjUifQ"
         },
         {
-          "resource": "repo://src/utils/axiosConfig.js#L117-L128",
+          "resource": "repo://src/utils/axiosConfig.js#L128-L139",
           "version": "repo-lines-v1:sha256:417ab96f193fa80436ea6e0e5197f5dba1bf2a87e5fc812c5c714f3793c4207e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhODY0OWRiMjkzYTM4MGE2MzNjNGUzN2IyYTFlYjY1YTUwNWRiMDAzOTVjM2Y5NTllN2VhZjMwZGU2NjNjNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1OTA2NzBmNTNiNDAxOGRiNGMxNDZiOWM5NmE5ZWMwZDg4ODI4MzNiZWEwZGY3MzFiYTZlYzQ4YjE4NGZkOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4NzVhMGZhMDQ5OTFlNTg0NTY2OWY0YTk1ZmYxMmViM2Q2ZTg1NDExOWRjODY5NzZjMDA0MTdjZmU4OWY0ZTcifQ"
         }
       ]
@@ -281,11 +285,11 @@
       "statement": "后台路由树没有 path=\"*\" 兜底（NotFound 只注册在公共树），未声明的 /admin/... 路径既不显示 404 也不渲染后台内容。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L525-L556",
+          "resource": "repo://src/App.jsx#L534-L565",
           "version": "repo-lines-v1:sha256:034128860c66f2b4399b6a64181dc55285ed32b1fc99e74608af257889d0b130:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNTE3MDgyNzM4MjFiNDY4MThmYjYxYjM3Yjc5NTY5MWE4ODY2YjlmOGMyMWQyZmNlMDQ4NWQ5Y2UxMTA4ZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiY2U2ZWVkOTQxYjQ4YmZlYzMxMTEwMjYyNjExZjYwYTI4MDIxNTAyMDY1NjY1OTkzY2MyOGU2ZDhkZGE2MmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmN2ZiYzcyZjc2ZmUxZThmZDQ3ZGEzODdlOGVlZmMwZmFiYzM4ZTI0YTNhYWI0ZmZhOGFlNDlhMDE0ZTk5ZjMifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L599-L599",
+          "resource": "repo://src/App.jsx#L614-L614",
           "version": "repo-lines-v1:sha256:ad8a23329ae6ddb4c44d4479533c58cad6d5775e4f8470e9b0c299e561d20a56:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQ4YTIzMzI5YWU2ZGRiNGM0NGQ0NDc5NTMzYzU4Y2FkNmQ1Nzc1ZTRmODQ3MGU5YjBjMjk5ZTU2MWQyMGE1NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQ4YTIzMzI5YWU2ZGRiNGM0NGQ0NDc5NTMzYzU4Y2FkNmQ1Nzc1ZTRmODQ3MGU5YjBjMjk5ZTU2MWQyMGE1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWYzNDUwMWMzNjFkZGE1OTg0MmQ5ZGM0ZTRlNGEyMTM5M2IxNmM5ZDNjZTYyZDYzOTgzN2U0ZGQ3MTdjNGViMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGIwYTQ3MGEzMTg3OWQ0MTU1NTk2MGY1YjdkYWZkZTY1NGZmNmZjZTUzZjZkZTlmMTQwZjA4NGM1MTI1OTI0ZiJ9"
         }
       ]
@@ -295,15 +299,15 @@
       "statement": "App.jsx 导入了 AdminErrorBoundary 但两棵路由树都没有用它包裹，后台页面异常仍由 App() 根部的全局 ErrorBoundary 兜底并提示刷新整页。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L13-L14",
+          "resource": "repo://src/App.jsx#L14-L15",
           "version": "repo-lines-v1:sha256:8b7663572d9239056580a559ea042b5fbd1eaa6d2e0246ea658c2883e5e6f2de:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Y4ZGFkNTllZjU2MTRmNTk1OTc1NWY3MjEyZTA1YmM4YzI5YmVkY2M5NTE1YjhiYjU0NDdlNWRjNjM4NDU5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGFhNjdkNGE0OTUwYWEzOTMxMDI4NDliMmVmY2Y0MzEzYWM0YmYwMTIwNzdmYjBiMDZmNDg1NjVlYTQ2MDU4OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTcwYWRmZTI3ZGNlNjJkNGE2ZmU0YzUyZmNhNmM1MGU3MzI3YjM3NjhiYTgzMjQzY2Y2MTM5NDE4ZjUxODQ3NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTYyNGIyOWU5ZGNlODYwOTQ2OTllZTM5YjMwZTQ1NDk4YmJjY2YwZGM0YTgyZjE1ODcwZDYxM2U3MDBmODk4ZiJ9"
         },
         {
-          "resource": "repo://src/App.jsx#L525-L556",
+          "resource": "repo://src/App.jsx#L534-L565",
           "version": "repo-lines-v1:sha256:034128860c66f2b4399b6a64181dc55285ed32b1fc99e74608af257889d0b130:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNTE3MDgyNzM4MjFiNDY4MThmYjYxYjM3Yjc5NTY5MWE4ODY2YjlmOGMyMWQyZmNlMDQ4NWQ5Y2UxMTA4ZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiY2U2ZWVkOTQxYjQ4YmZlYzMxMTEwMjYyNjExZjYwYTI4MDIxNTAyMDY1NjY1OTkzY2MyOGU2ZDhkZGE2MmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmN2ZiYzcyZjc2ZmUxZThmZDQ3ZGEzODdlOGVlZmMwZmFiYzM4ZTI0YTNhYWI0ZmZhOGFlNDlhMDE0ZTk5ZjMifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L660-L660",
+          "resource": "repo://src/App.jsx#L675-L675",
           "version": "repo-lines-v1:sha256:163b87c482e70f85fe8a0ce27571fc57cb699e11cd3660f499c2437cf230de7e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTYzYjg3YzQ4MmU3MGY4NWZlOGEwY2UyNzU3MWZjNTdjYjY5OWUxMWNkMzY2MGY0OTljMjQzN2NmMjMwZGU3ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTYzYjg3YzQ4MmU3MGY4NWZlOGEwY2UyNzU3MWZjNTdjYjY5OWUxMWNkMzY2MGY0OTljMjQzN2NmMjMwZGU3ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzMzOTY5ZDMyMWIyM2Q2NmE4MDZkNzRhNmY4MjY4NThlODYxNjQzNjJkNTA3ZDBlNTQ4YzNjMzAyYjdkNzY1ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzRhMTQ1NTM2MDE2YmJmMjFhZmQ2NjJkZWQ3NTZhODY4NmQwNjllMGVhZWJmMWZmNDZkOWQxYzViMzhlODE3YiJ9"
         }
       ]
@@ -313,11 +317,11 @@
       "statement": "App.jsx 用三个常量声明后台角色集合：ADMIN_ROLES_ALL 覆盖 dashboard/episodes/creator-profile，ADMIN_ROLES_UP 覆盖 categories/banners/review/episode-trash/reports/stats/feedback/analytics（review 与 episode-trash 由 ALL 收紧为 UP），ADMIN_ROLES_SUPER 覆盖 users/creator-profiles/announcements/site-content/email-settings/audit-logs/backup/api-usage/friend-links/sessions/themes/theme-review；AdminGuard 以 roles.join(',') 作为 effect 依赖避免数组字面量反复触发，并在卸载时用 cancelled 标志阻止 setState。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L148-L181",
+          "resource": "repo://src/App.jsx#L149-L182",
           "version": "repo-lines-v1:sha256:b73163395e9a57a50c4f61b789e9d1af067a3568f1ef6df278c4cbeb45eb5454:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjM2EzMGI3ZmFiM2ZmZDMzNDMxM2QwYjlmY2FiMTczMmJkYzYxYmRhOTIwNDVhMzEwZmQ4OTBkZmRlMzA4MTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ZDgyNmI1NzMzZWM1ODI0MTNjYjM4NWU3YzY2Yjg5MDg1MmM4OTk3YWMwOTJhMjZiZTdlNjFmNWRkZWViNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1Y2ZjMDlmMGI5MjJlZTgzMTliOTU3ZDdlNzliZGNiN2JkOGM1ZGMxOTFiODhmMjc4YzM3MWY2MWMyMGZmYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0YTgxNzIxNjc4Y2Q0NjE5NTRhY2U4ODFmNjRlZGRjOWEwYTZkY2I3YWUxY2E1NDgzYjQ0NTY5MGZlNDlhYTgifQ"
         },
         {
-          "resource": "repo://src/App.jsx#L531-L554",
+          "resource": "repo://src/App.jsx#L540-L563",
           "version": "repo-lines-v1:sha256:32a60679ff1fbfde83d864989385eb455886759a82551cfcb793a7aba95154c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4ZDQ0YjlmM2M4M2I5N2NiNTY5MGU0NTljMmI5ZTdiZDc0OWE4ZGU5MDIwODY5MmQwZjU4ZGZjMjViYjRhMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0YWZiOGUyM2VkOTlmNzExNTZjODllMjg3NjljMGJlZTA5OGZiODkxNzA5ZTE0MTY1YzM5NGYwMDA4ZWE0YmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxNGU0ODNkMDA3YzdjZGY0NjNjMjJjNDk3ZTU2NzJhNWM3NDlkZWI2YWRkZjVmNjIzOWRlNDQ5YmVhNDE2NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3NjcwZmIwMzNhZjMxZTIyYmU3MjE4ZGJlMDMxOTY4YmYxNjUyMGNjNjlmNjRlNjViODJjZWY2NTVjNmJlNGEifQ"
         }
       ]
@@ -327,15 +331,15 @@
       "statement": "AdminLayout 用 NAV_GROUPS 把后台入口分成概览、内容管理、审核与治理、用户管理、主题外观、数据与系统六组，每项带 roles 数组（ALL_ROLES/ADMIN_UP/SUPER_ONLY），渲染前按当前 admin.role 过滤条目与空组；外壳按需导入 Arco 组件 CSS 与 src/styles/admin.css（admin-kit 已删除），并给 body 加 admin-light 类锁定浅色画布。",
       "evidence": [
         {
-          "resource": "repo://src/components/AdminLayout.jsx#L147-L156",
+          "resource": "repo://src/components/AdminLayout.jsx#L148-L157",
           "version": "repo-lines-v1:sha256:4444b6348e6a72695807f9ba22c84643cef62aa0f9adf11fe8898e32493ceef5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNjhhYzk1Y2JhYjc2YzBlNmVlODk3NzMwNGZjMzZmZjg4Y2ZjZWYyN2QxOWQ0OWU5ZDc5ZjQ1ZjAzZjEzMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkYzUyZjA4YjM5YjA4YjAxYzhkMzA4YmY4ODBiMGJlZjAyZmQxZGZjYzlkOWFhOTNhNGQxYjVmNGQ1OGI2Y2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhYTdlMzk1OWE4ZmY5M2U2MGUyYzlhODU3YzFhNTA3ZjA2MDE3MzMxOTk2MzhiODliOGM1NThlY2Y5MWIwMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyMDIxOGM2ZjM1ZmFhM2VjMzBmZGU4OTlhZjczOWY1MmFjZDMxNmJkMmU3YjI3OTQzNzIwZjkyMzA0MjZjNDIifQ"
         },
         {
-          "resource": "repo://src/components/AdminLayout.jsx#L184-L195",
+          "resource": "repo://src/components/AdminLayout.jsx#L185-L196",
           "version": "repo-lines-v1:sha256:776c74ae27e656ed9a014044e148412290d0f76a45e1e50ccb46d39a2f5e1126:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NzEyNDliY2QxZjY4MWY4ZDNmNDYxODIwMzYxYjIzZTVkNzlmYzA2M2Q5NWE3YzUxYTZjMjUwN2Q3ZDFhYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWYwMWJjMDhkYmMzYjYzZTRlNzVlYTNkMjZhNWI5NDE4OTE4NzdlMjdhZDg5MTMyOWM4NDExZDdkOGRjNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkNjNmOWEyYWYxMGUwMTA1MTAwZDZhMWExZTVlZmUyMjk5N2NlMWY1YmU1ZDc4NzAyY2RlZmFkODQxN2JlNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1ZmJlMTRjMDFkYjcyZmU2ZjE4ZjAwMzE2YWNkZjdiNjNjZWFmMjQ1MTYxNWJlYjJhOGYwNzVmN2EyMWRkYTYifQ"
         },
         {
-          "resource": "repo://src/components/AdminLayout.jsx#L48-L114",
+          "resource": "repo://src/components/AdminLayout.jsx#L49-L115",
           "version": "repo-lines-v1:sha256:922c91e1859325ba6a508c0394921b29bf00f3d7d06992bcb5768be249fab7de:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjYTdlOTFlYzVmMzVkMjQ3Yzk2OTFkNzk1NmY1ZjgyN2YxN2EwOTkyM2I3ZTUwOGQyNGM2OTlmOGFmMmY3YzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwMmQyYzBkNmRjNWU3NGQ5MmZhMTRiOTFkYmVhMjY0MDkwYmViMzVmZGI5MTg4ZDliMzQxMTgxZGNlOWY0Y2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4MTYwMTRjYmZmNTRkMjBjNDI2OGM5ZTcwYTRmMDU0ZWUxY2IzOGZiNTQ2Yjk3Y2MzN2NkY2M1YjM4NjNmZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0OGVmY2QwNTQ0YThmMzQxZDU4YjJmZWNlZDdmYmI5MTU2OTI1NWZjMzYzMGUxYjlkY2M3ZDJlYmQ2OTE2NWEifQ"
         }
       ]
@@ -345,18 +349,36 @@
       "statement": "Force2FASetup 是角色化 2FA 的全局阻断浮层：AppContent 公共分支在 user.force2FASetup 且非 forceEmailChange 时渲染（邮箱优先于 2FA，两者同时命中只显示改邮箱）；它在后台树不可见——超管在 /admin/* 上被后端 force2FASetup 门禁拦截时弹窗不显示，要回前台才出现。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L613-L615",
+          "resource": "repo://src/App.jsx#L628-L630",
           "version": "repo-lines-v1:sha256:0b953a6df55acd78ecb91481561a784c0af56864a8111327103a81b83d626bff:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZhYjdkZWJlNjA0ZTQ1MzhmZjlmYjA0NDk1YTZkMWUzODcwMDA0MGE2ZjQ4Yzk5ODYwZDFiYzRiY2IzNWFmOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzEzMDA0ODQ3ZTA0ZDg4NDEyZjk0ZWFiNmIwNTY0OWQ2MmIwNDIzZDA0OWJiNGIzMjdhODE2MzE2ZDY0NDNjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDFjYTg1MWJlMGY0ZjA0NjMyN2YxNTdjODNjZTljYTY2YTViODhlNzcwNjMyNzk1ODBkM2EzNDI5MzQxNzdjOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDViYWRhMDQxOTNjMzZlNTk4YmM5MzhkNjlmYTRmN2IxYzI2OGE0ZjZjNmJkNGU2Njg3NDVhZTUzOGY0NzFiOCJ9"
         },
         {
-          "resource": "repo://src/components/Force2FASetup.jsx#L12-L14",
+          "resource": "repo://src/components/Force2FASetup.jsx#L13-L15",
           "version": "repo-lines-v1:sha256:c9fbe80811dde91a6ef018e07fe79b7817d41f3442722d187036890ac8ef4250:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTlhMGZmNmMxNWVjN2RhZWUwY2YwYzg5NjgxYWJmNmRmNDY2OTAyMTA4Mzk2ZTBiMDE1YjUzYmYwOWQ3Njg1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzg4NDk0ODI4ZDQ0MDdlNjk0NDEwYTk5ZGJmMWYxYmUxMjQ1ODdhZmU2Y2QzZjI5MmIzYTQ4Nzc3ODIxNTVhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTIwMGI4ZGE0ZTUwMDhmYTc3ZjVjOGQ2OWVlODk0YWQ5YWIyMDRjMDNmYWZlM2E4Y2Y4YWQwNGZjYmIyNzFkZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d5e0987a44f24510a8063a26a979d2cc",
+      "statement": "公共分支在 .container#main-content 内渲染站点版本切换器（.site-version）：classic/modern 两按钮的 aria-pressed 取自 document.documentElement.dataset.siteVersion，点击调用 switchVersion(name) 写 localStorage.homeLayout 后整页 reload；后台分支不渲染它，/admin 始终走 classic。publicVersion 用 useState 只读取一次，避免跨标签页切换打断本页表单。",
+      "evidence": [
+        {
+          "resource": "repo://src/App.jsx#L393-L405",
+          "version": "repo-lines-v1:sha256:de72c884a2802e9f85c717fbdc63c41ed3c872b01d6757089a72811e88c1a358:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyNTllMGM4YzMzNTI5ZWIwMzY1NzZjZWRjMDFmZjE4MDZkNmMzMGFjNjE0ZGMyYWU3MzVhYThmNjJlNDMzZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5YzdjZGI0NGVlMDU4NmQyZTlmYzQyYmIxNTE4Y2E4MTVkNGRiNGIxMThhZWJlNWRkNTg3NjA1MThmNWRlZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiNmYwNmYwYWM2YWNhNDAyODAyMzQwNjBlOWFhZWE0NGJjNTBhNjZjMDgxMTRlNTE0MDJmNGRjZTQwMjQ0MTIifQ"
+        },
+        {
+          "resource": "repo://src/App.jsx#L576-L582",
+          "version": "repo-lines-v1:sha256:ee2529a0d008e951c638f782202d1eb4eb5e854ff6524bdb3d95bad5b9d82967:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGY2YTVjMmE0MmZjYTNkYjIwZGU5NTAxNjVlYzNjYmIwMzkyYTk5NGZkYjU5NjUxOGQ3ODIzYzA0NzQ1ZmU5OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTIzYmJjOGFiZGU0YmQ2MWFmOGU0YTk2YzU3NTUyYjliNzFhYWVhMzhjNTM5ZTI0MWYzYzJiMzJjYzZkMWE5MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjViNzYzYTE4OGFjN2I2ZTg0MWYxNmFmMzU5YzVlYWY3NGQ4ZWQzYWFjMTFkOTMxNzdjNTlkODBhNjJmODk1NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTJmZmNjNWUxMGY0ODY2MWEyMjMyNDhmYThhYTIxYzZlOTgyMDQ1MGE0NzI2NWQxN2M3YjgwNWQzYmY2NWMyNCJ9"
+        },
+        {
+          "resource": "repo://src/siteVersion.js#L1-L16",
+          "version": "repo-lines-v1:sha256:745d73f2c68a508a2545ec21e83bc9f92669fe44788ee648e9653903b458c0e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5NjkzNWVhYmQyOGI1ZDNkZDU5ZDZjNTFkM2EyNGVjNmYwZmEwOGYwOGJmOTM2YzU1NWMzNDg5ZjQ1YTJhNjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:21.346Z"
+    "at": "2026-12-09T18:11:17.720Z"
   }
 }

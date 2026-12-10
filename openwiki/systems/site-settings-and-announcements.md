@@ -36,12 +36,14 @@ sources:
     resource: repo://src/contexts/SiteSettingsContext.jsx
   - id: openwiki-source-c2c0ea0f423d599c75fe6a63
     resource: repo://src/hooks/useTranslation.js
+  - id: openwiki-source-7b0e677762ecd65be8cb58ff
+    resource: repo://src/siteVersion.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:11:17.720Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-02T06:01:58.390Z
+    at: 2026-12-09T18:11:17.720Z
 ---
 
 # 运行时站点配置、公告与静态页
@@ -176,7 +178,7 @@ flowchart LR
 
 图：同一份公告可以由后台勾选「横幅 / 弹窗」分别出现在两条通道，两条已读记录互不影响。
 
-**挂载位置决定了可见范围**：`AnnouncementBanner` 在 `App` 的非后台布局里紧跟跳转链接、位于 `NavBar` 之上；`AnnouncementPopup` 与 `InstallPrompt`、`OfflineIndicator` 一起在布局末尾（`FooterBeian` 之后）。而 `/admin/*` 分支是**早返回**，返回值里只有 `Suspense` + 后台路由，不仅没有横幅与弹窗，连 `FooterBeian`、`ThemeColorPicker` 都不在。所以**管理后台既看不到公告，也看不到页脚备案**；反过来说，任何「后台也要显示」的全局组件都必须加到那两个分支里，只写在非后台布局里不会生效。
+**挂载位置决定了可见范围**：`AnnouncementBanner` 在 `App` 的非后台布局里紧跟跳转链接、位于 `NavBar` 之上；`AnnouncementPopup` 与 `InstallPrompt`、`OfflineIndicator` 一起在布局末尾（`FooterBeian` 之后）。而 `/admin/*` 分支是**早返回**，返回值里只有 `Suspense` + 后台路由，不仅没有横幅与弹窗，连 `FooterBeian`、`ThemeColorPicker` 都不在。所以**管理后台既看不到公告，也看不到页脚备案**；2026-12 新增的**站点版本切换器**（`.site-version`，classic/modern 两按钮调 `switchVersion()` 写 `localStorage.homeLayout` 后整页 reload）同样只在公共分支，后台分支不渲染且 `/admin` 固定 classic。反过来说，任何「后台也要显示」的全局组件都必须加到那两个分支里，只写在非后台布局里不会生效。
 
 **`AnnouncementBanner`**：
 

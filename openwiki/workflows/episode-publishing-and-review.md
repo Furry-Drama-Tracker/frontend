@@ -1,8 +1,8 @@
 ---
 type: workflow
 title: 剧集创作、审核与版本流转
-description: 从前端视角串联剧集内容生产链路：AdminEpisodes 的创作与单集维护（含 Altcha 人机校验的覆盖不对称、封面统一走 ImageUploader）、my-episodes 与 episodes 两套 Refine 资源的分页差异、AdminReview 的通过与驳回（含待审修改对照、expectedUpdatedAt 乐观并发与授权编辑）、审核态与前台可见性、版本历史对比与回滚、回收站恢复与彻底删除与驳回后重提，以及仪表盘上的自动状态任务。
-tags: [episode, review-workflow, admin-console, version-history, trash, publication, captcha, refine]
+description: 从前端视角串联剧集内容生产链路：AdminEpisodes 的创作与单集维护（封面统一走 ImageUploader、extraVideos 花絮/预告受 episodeMediaEnabled 开关约束、单集 coverImage 与创作者 linkReview 受 singleLinkReviewEnabled 开关约束）、my-episodes 与 episodes 两套 Refine 资源的分页差异、AdminReview 的四页签审核（含单集链接审核、待审修改对照、mediaReview 与 expectedUpdatedAt 乐观并发、授权编辑）、审核态与前台可见性、版本历史对比与回滚、回收站恢复与彻底删除与驳回后重提，以及仪表盘上的自动状态任务。剧集/单集写入已移除 ALTCHA。
+tags: [episode, review-workflow, admin-console, version-history, trash, publication, refine, media-review]
 sources:
   - id: openwiki-source-1fe4306a261748bda5b78973
     resource: repo://src/App.jsx
@@ -30,10 +30,10 @@ sources:
     resource: repo://src/hooks/useEpisodes.js
   - id: openwiki-source-56ece19ff58ff888bdcfad24
     resource: repo://src/utils/refineDataProvider.js
-generated: { by: "workbuddy", at: "2026-12-02T06:01:58.390Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:11:17.720Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-02T06:01:58.390Z
+    at: 2026-12-09T18:11:17.720Z
 ---
 
 # 剧集创作、审核与版本流转
@@ -45,7 +45,7 @@ verified:
 | 页面 / 组件 | 路由 | 前端角色门 | 主要接口 |
 | --- | --- | --- | --- |
 | `AdminEpisodes` | `/admin/episodes` | 仅 `AdminGuard`（四角色都进） | `/api/episodes`、`/api/creator/my-episodes`、`/api/episodes/single/:id`、`/api/episodes/:id/resubmit`、`/api/episodes/upload` |
-| `AdminReview` | `/admin/review` | 路由层已收紧为 `ADMIN_ROLES_UP`（admin/superadmin，creator 被 AdminGuard 送回仪表盘）；组件内仍要求 `admin` / `superadmin`，否则 `navigate('/admin/dashboard', { replace: true })` | `/api/review/pending`、`/api/review/all`、`/api/review/approve/:id`、`/api/review/reject/:id`、`/api/review/assign-editor/:id`、`/api/review/remove-editor/:id` |
+| `AdminReview` | `/admin/review` | 路由层已收紧为 `ADMIN_ROLES_UP`（admin/superadmin，creator 被 AdminGuard 送回仪表盘）；组件内仍要求 `admin` / `superadmin`，否则 `navigate('/admin/dashboard', { replace: true })` | `/api/review/pending`、`/api/review/all`、`/api/review/single-links`、`/api/review/approve/:id`、`/api/review/reject/:id`、`/api/review/assign-editor/:id`、`/api/review/remove-editor/:id` |
 | `AdminEpisodeTrash` | `/admin/episode-trash` | 路由层已收紧为 `ADMIN_ROLES_UP`（admin/superadmin，creator 被 AdminGuard 送回仪表盘）；页面本身不判角色 | `/api/episode-trash`、`/api/episode-trash/:id/versions`、`/api/episode-trash/:id/restore` |
 | `EpisodeVersionHistory` | 无独立路由（`AdminEpisodes` 内的 Modal） | 继承父页 | `/api/versions/:episodeId`、`/api/versions/:episodeId/diff/:v1/:v2`、`/api/versions/:episodeId/rollback/:version` |
 
@@ -115,7 +115,7 @@ stateDiagram-v2
 
 ### 新建剧集
 
-提交前在客户端做四项校验：封面（`coverImage`）、标题、描述、总集数（勾选"未知集数"时跳过并提交 `totalEpisodes: null`）。请求体只包含内容字段：`category`（数组，来自 `/api/categories` 的 `name` 列表多选）、`tags`、`updateDay`、`premiereDate`（**仅 `status === 'upcoming'` 且未勾"不设首播"时** 才转 `toISOString()`，否则恒为 `null`）、`hideCreator`、`customAuthors`（创作者 `_id` 数组，候选来自 `/api/admin/creators`）、QQ 群两个字段。
+提交前在客户端做四项校验：封面（`coverImage`）、标题、描述、总集数（勾选"未知集数"时跳过并提交 `totalEpisodes: null`）。请求体只包含内容字段：`category`（数组，来自 `/api/categories` 的 `name` 列表多选）、`tags`、`updateDay`、`premiereDate`（**仅 `status === 'upcoming'` 且未勾"不设首播"时** 才转 `toISOString()`，否则恒为 `null`）、`hideCreator`、`customAuthors`（创作者 `_id` 数组，候选来自 `/api/admin/creators`）、QQ 群两个字段，以及非空时携带的 `extraVideos`（花絮/预告，最多 50 条，每条 `kind`/`title`/`url`/`coverImage`）。**写入不带任何 `altcha` payload**（剧集写路由的 ALTCHA 已移除）。
 
 创建成功后页面不复位回列表，而是**连锁进入下一步**：用响应体回填编辑表单、切换到整页编辑视图（`.yl-page-header` + 返回按钮 + `.yl-panel`，不再是 Modal）、拉取该剧集的单集列表并展开单集表单，单集号默认 `1`、显示序号 `episodeLabel` 默认空串、标题默认取 `adminEpisodes.episodePrefix` 插值。这是"建剧集 → 补单集"的引导路径，改动创建流程时要保留这条接力。
 
@@ -127,7 +127,13 @@ stateDiagram-v2
 
 ### 单集维护
 
-单集 CRUD 全部内联在 `AdminEpisodes` 里，不走共享 hook：新增 `POST /api/episodes/:id/episodes`、编辑 `PUT /api/episodes/single/:id`、删除 `DELETE /api/episodes/single/:id`（删除前 `window.confirm`）。每次写入后同时刷新单集列表与剧集列表，因为单集操作会改变剧集级计数。表单在「集数」旁有「显示序号」（`episodeLabel`，**必填**并自动预填「第N集」，空提交被 `episodeLabelRequired` 拦截；编辑时读取回退链 `episodeLabelCustom ?? episodeLabel ?? 预填`），「标题」同样是提交前手动校验的必填项（空标题被 `titleRequired` 拦下：`Form.Item` 的 `required` 只渲染星号、没有 `rules`，挡不住提交）。**单集播放链接是创作者的角色门禁**：表单对 creator 不渲染链接编辑器（只显示 `linksAdminOnly` 提示，引导联系管理员），提交时从请求体剔除 `platformLinks`；后端对创作者提交链接返回 403 EPS0039（链接由管理员审核设置，backend ADR-022），省略字段在 `$set` 语义下保持原值，编辑既有带链接的单集时预填旧链接也不会被回传。单集列表的序号列按 `episodeLabel || episodeNumber` 渲染，留空显示纯集号。
+单集 CRUD 全部内联在 `AdminEpisodes` 里，不走共享 hook：新增 `POST /api/episodes/:id/episodes`、编辑 `PUT /api/episodes/single/:id`、删除 `DELETE /api/episodes/single/:id`（删除前 `window.confirm`）。每次写入后同时刷新单集列表与剧集列表，因为单集操作会改变剧集级计数。表单在「集数」旁有「显示序号」（`episodeLabel`，**必填**并自动预填「第N集」，空提交被 `episodeLabelRequired` 拦截；编辑时读取回退链 `episodeLabelCustom ?? episodeLabel ?? 预填`），「标题」同样是提交前手动校验的必填项（空标题被 `titleRequired` 拦下：`Form.Item` 的 `required` 只渲染星号、没有 `rules`，挡不住提交）。
+
+单集新增/编辑携带 `coverImage`（16:9 预览封面）与 `platformLinks`，两者都受站点开关约束、且创作者提交走 `linkReview` 审核：
+
+- **媒体开关**：`coverImage` 与 `extraVideos` 受 `singleEpisodeResult?.episodeMediaEnabled` 约束，改动但开关关闭时前端就地报 `adminEpisodes.mediaUnavailable` 不发请求；编辑时封面未变则 `delete submitData.coverImage` 省略该字段。
+- **创作者链接审核**：creator 改 `platformLinks` 或 `coverImage` 时带上 `linkReviewRevision`（取 `editingSingleEpisode.linkReview?.revision`）；若 `singleLinkReviewEnabled` 关闭且有链接或处于编辑态，前端报 `linksReviewUnavailable` 拦下，否则剔除 `platformLinks`。链接行的合法性（name/url 成对）本地先校验 `invalidLinkRows`。这和旧的「creator 完全不能提交链接、后端 403 EPS0039」不同：现在允许提交但要走审核。
+- 管理员提交直接落库，不受这两道审核约束。单集列表的序号列按 `episodeLabel || episodeNumber` 渲染，留空显示纯集号。
 
 单集提交有一个必须保持的互斥关系：
 
@@ -140,31 +146,31 @@ stateDiagram-v2
 
 封面统一走 `ImageUploader`：`aspectRatio={2/3}`、`outputWidth/outputHeight = 400×600`、`uploadEndpoint="/api/episodes/upload"`，既支持填 URL 也支持本地上传，且**本地上传会发两次请求**（先存原图、裁剪确认后再存一次 JPEG）。早先页内那条原生 `<input type="file">` 兜底与 5MB + `image/jpeg|png|gif|webp` 白名单校验**已被删除**：现在这条路径没有任何客户端体积/类型校验，只有 `accept` 提示，超限由后端拒绝后以 `alert(formatApiError(...))` 呈现。上传通道的完整约定见[媒体上传](../systems/media-upload.md)。
 
-## 人机校验（Altcha）：哪些写操作要过、哪些不用
+## 写入校验：ALTCHA 已移除，媒体与链接走开关 + 审核
 
-编辑页顶部挂了一个 `<CaptchaWidget floating="auto" />`（浮动气泡形态，挂载即自动求解 PoW），payload 从组件的 `statechange` 事件写进 `altchaPayload`，成功提交后 `setCaptchaKey(k => k+1)` 重挂载换取新挑战。**但不是所有写操作都带它**，这个不对称是当前实现里最容易误判的地方：
+**剧集与单集写入不再带 ALTCHA payload。** `AdminEpisodes` 已不含 `CaptchaWidget`、也没有 `altcha` 字段、`captchaRequired` 提示或 `captchaKey` 重挂载逻辑；创建/编辑剧集、单集增改/重排都不再过人机校验。前端仍能遇到 captcha 的地方是登录/注册/反馈/举报/友链/换绑邮箱等表单（见[认证与账号体系](../systems/auth-and-account.md)），但与本链路无关。
 
-| 操作 | 端点 | 带 `altcha` | 说明 |
-| --- | --- | --- | --- |
-| 新建剧集 | `POST /api/episodes` | **否** | 客户端只校验封面/标题/描述/总集数四项 |
-| 编辑剧集 | `PUT /api/episodes/:id` | 是 | 缺 payload 直接 `adminEpisodes.captchaRequired`，不发请求 |
-| 新增单集 | `POST /api/episodes/:id/episodes` | 是 | 同上 |
-| 编辑单集 | `PUT /api/episodes/single/:id` | 是 | 同上 |
-| 删除单集 | `DELETE /api/episodes/single/:id` | **否** | 只 `window.confirm` |
-| 单集排序（拖拽 / 上移下移） | 批量 `PUT /api/episodes/single/:id` | **否** | 只传 `episodeNumber` 与 `episodeLabel` |
-| 删除剧集 / 重新提交审核 | `DELETE /api/episodes/:id`、`POST .../resubmit` | **否** | 走 Refine / `useCustomMutation` |
+取而代之的是两道站点开关约束：`episodeMediaEnabled` 控制 `extraVideos` 与单集 `coverImage` 的写入、`singleLinkReviewEnabled` 控制创作者播放链接提交是否走审核（详见上文「单集维护」与[领域模型](../concepts/domain-model.md)）。搬运旧文档里"哪些写操作带 altcha"的不对称表已不适用。
 
-源码注释给出的依据是「编辑页的更新与单集增改会触发追更邮件广播，后端要求过验证码」。这解释了两件必须知道的事：一是**新建剧集不过校验**（此时还没有订阅者，没有广播），二是**单集排序与删除单集不过校验**：它们要么只改序号、要么不改内容。反过来说，如果后端把校验扩到这些端点，前端会以「重排整批失败并 `reorderFailed`」的形式暴露，因为那批 `PUT` 里根本没有 `altcha` 字段。
+| 操作 | 端点 | 写入前的前端约束 |
+| --- | --- | --- |
+| 新建剧集 | `POST /api/episodes` | 校验封面/标题/描述/总集数四项；非空 extraVideos 一并提交 |
+| 编辑剧集 | `PUT /api/episodes/:id` | 只校验封面；extraVideos 有改动时要求 `episodeMediaEnabled`，否则 `mediaUnavailable` |
+| 新增/编辑单集 | `POST /api/episodes/:id/episodes`、`PUT /api/episodes/single/:id` | 校验 `episodeLabel`/`title`、链接行合法性；封面改动要求 `episodeMediaEnabled`；创作者链接改动要求 `singleLinkReviewEnabled` 并带 `linkReviewRevision` |
+| 删除单集/剧集、单集排序、重新提交 | `DELETE`、`POST .../resubmit`、批量 `PUT` | 无媒体/链接审核约束（`window.confirm` 或仅传序号字段） |
 
 排序本身有两条前端入口、共用同一段保存逻辑（`persistSingleEpisodeOrder`）：桌面是 HTML5 拖拽（`handleSingleDrop` 从 `dataTransfer` 取 id，并配 `dragOverId` 画落点），窄屏（`useMediaQuery('(max-width: 768px)')`）时拖拽在触摸设备上不可用，于是每张卡片操作列多出「上移 / 下移」两个 `type="text"` 按钮（`moveSingleEpisode(id, ±1)`，首行禁上移、末行禁下移），列表下方提示也在 `adminEpisodes.reorderHint` 与 `mobileReorderHint` 之间切换。两条路径做的事完全一样：先在本地数组 splice，再按并发 5 批量提交。后端错误码与端点清单见[后端接口地图](../integrations/backend-api-map.md)与[领域模型](../concepts/domain-model.md)。
 
-## 审核：AdminReview 的三个页签
+## 审核：AdminReview 的四个页签
 
-页面启动时并行拉三份数据：待审队列 `/api/review/pending`、全量 `/api/review/all`、创作者候选 `/api/admin/creators`。三者都容忍 `{ list }` 与裸数组两种形状。页签对应三种工作模式：
+页面按需拉取数据：待审队列 `/api/review/pending`、全量 `/api/review/all`、单集链接 `/api/review/single-links`（Refine `review-single-links` 资源）、创作者候选 `/api/admin/creators`。表格都容忍 `{ list }` 与裸数组两种形状。页签对应四种工作模式：
 
 - **待审核**：表格每行带一个备注输入框与通过/拒绝按钮；标题可点开详情 Modal。
 - **所有剧集**：展示审核态、备注、授权编辑人，并对 `pending` 或 `hasPendingChanges` 的条目提供通过/拒绝。
+- **单集链接**（2026 新增）：审核创作者提交的单集封面/播放链接（`linkReview`），每行带备注输入与通过/驳回按钮；通过/驳回走 `PUT /api/review/single-links/:id`，body 带 `{ mediaReview: true, revision: single.linkReview.revision, status, note }`，驳回必须填 `note`。
 - **权限分配**：选择剧集 + 创作者后 `PUT /api/review/assign-editor/:episodeId`（body `{ editorId }`）。移除走 `PUT /api/review/remove-editor/:episodeId`（body 同样是 `{ editorId }`），从"所有剧集"页签里每个授权编辑人徽章的 `×` 触发。
+
+`handleApprove` 还有一道媒体详情闸：`hasVideoReview(episode)` 为真（有 `pendingChanges.extraVideos` 或 `extraVideos.length`）且当前详情不是该剧集时，先打开详情 Modal 让审核人查看媒体，再点通过才真正发请求；请求体固定带 `mediaReview: true`。
 
 ### 通过 / 驳回
 
@@ -175,7 +181,7 @@ sequenceDiagram
     participant Ep as 剧集记录
     participant Creator as 创作者
     participant Public as 前台访客
-    Reviewer->>API: PUT /api/review/approve/:id 带 note 可空 + expectedUpdatedAt
+    Reviewer->>API: PUT /api/review/approve/:id 带 mediaReview:true + note 可空 + expectedUpdatedAt
     Reviewer->>API: PUT /api/review/reject/:id 带 note 必填
     API->>API: approve 用 expectedUpdatedAt 做内容绑定校验（漂移则 409 REV0007）
     API->>Ep: 写入 reviewStatus 与 reviewNote
@@ -190,14 +196,14 @@ sequenceDiagram
 关键约定：
 
 - **两个端点共用同一个 `note` 字段**，通过时不校验、驳回时前端先拦（`rejectReasonRequired`，只要 `note.trim()` 为空直接报错、不发请求）。因此驳回理由是"前端必填 + 后端落库"的双保险，改字段名要同步三处：`AdminReview` 的入参、`reviewNote` 的展示，以及通知面板对 `metadata.note` 的拼装。
-- **approve 请求体携带乐观并发绑定**。`values` 是 `{ note, expectedUpdatedAt }`，后者由 `toEpochMs(episode.updatedAt)` 转成毫秒值：非法输入返回 `undefined`，JSON 序列化时剔除该字段，后端对缺省跳过校验。送审内容在管理员查看后被创作者改写时，后端回 409 REV0007（审批内容绑定校验，见 backend ADR-022）；前端捕获后写入 `error` **并且失败路径也刷新两个表格**，让审核人看到新内容重新审批。
+- **approve 请求体携带乐观并发绑定与 `mediaReview`**。`values` 是 `{ mediaReview: true, note, expectedUpdatedAt }`，后者由 `toEpochMs(episode.updatedAt)` 转成毫秒值：非法输入返回 `undefined`，JSON 序列化时剔除该字段，后端对缺省跳过校验。`mediaReview: true` 是 2026 新增的固定字段（含 extraVideos 的剧集需先查看详情再审批，见上文的 `hasVideoReview` 详情闸）。送审内容在管理员查看后被创作者改写时，后端回 409 REV0007（审批内容绑定校验，见 backend ADR-022）；前端捕获后写入 `error` **并且失败路径也刷新两个表格**，让审核人看到新内容重新审批。
 - **`reviewNote` 是页面级单一状态，不是每行独立**。待审核表格里每一行都渲染同一个受控输入框，绑定同一个 `reviewNote`；在任何一行输入的备注，会被之后点击的任意一行按钮使用。成功路径清空 `reviewNote`；失败路径设置 `error`，且没有定时器自动清除，红字会一直显示到下一次操作（下次点击开头被 `setError('')` 清掉）。
 - **"所有剧集"页签没有备注输入框**。该页签的拒绝按钮同样要求 `reviewNote.trim()` 非空，所以除非先在"待审核"页签里输入过备注（同一组件状态，切页签不清空），在这个页签点"拒绝"只会得到错误提示。这是当前实现里最容易踩空的一条路径。
 - 审核动作后页面会同时刷新待审队列与全量列表；`handleAssignEditor` 与 `handleRemoveEditor` 成功后同样走 `refreshTables()` 刷新两者。
 
 ### 待审修改对照
 
-详情 Modal 在 `hasPendingChanges && pendingChanges` 时渲染一块黄色对照区：先显示 `pendingChangeSummary`（缺省显示 `noChangeSummary`），再用固定字段表 `PENDING_DIFF_FIELDS` 列出"当前值 → 修改后值"。字段表覆盖 `title`、`titleEn`、`description`、`descriptionEn`、`coverImage`、`totalEpisodes`、`currentEpisodes`、`status`、`category`、`tags`、`updateDay`、`premiereDate`、`hideCreator`、`customAuthors`、`qqGroupLink`、`qqGroupNumber`，且只渲染 `pendingChanges` 里确实存在的键。
+详情 Modal 在 `hasPendingChanges && pendingChanges` 时渲染一块黄色对照区：先显示 `pendingChangeSummary`（缺省显示 `noChangeSummary`），再用固定字段表 `PENDING_DIFF_FIELDS` 列出"当前值 → 修改后值"。字段表覆盖 17 个字段：`title`、`titleEn`、`description`、`descriptionEn`、`extraVideos`（2026 新增）、`coverImage`、`totalEpisodes`、`currentEpisodes`、`status`、`category`、`tags`、`updateDay`、`premiereDate`、`hideCreator`、`customAuthors`、`qqGroupLink`、`qqGroupNumber`，且只渲染 `pendingChanges` 里确实存在的键。
 
 由此产生一条维护规则：**后端新增可进入待审修改的字段时，必须同时把它加入 `PENDING_DIFF_FIELDS` 与 `renderPendingValue`**，否则审核人看到的是一个"有改动但对照表为空"的面板。`renderPendingValue` 对每个特殊类型单独处理（封面渲染缩略图、`hideCreator` 转是否、`status` 转三态文案、`category`/`tags` 用顿号连接、`totalEpisodes === null` 显示"未知集数"、`customAuthors` 只显示数量、`premiereDate` 按 locale 格式化）。
 
@@ -253,8 +259,8 @@ sequenceDiagram
 2. **改审核态取值**：同步 `ReviewStatusBadge` 的 `statusStyles` / `statusLabelKeys`、`AdminReview` 的 `reviewStatus || 'pending'` 默认值、`EpisodeDetail` 的 noindex 判定、通知面板的 `review_result` 分支。
 3. **改驳回备注**：`AdminReview` 的 `note` 入参与必填校验、`reviewNote` 展示、通知 `metadata.note` 三处对齐。
 4. **新增审核写操作**：记得刷新待审队列 + 全量列表（现有审核动作统一走 `refreshTables()` 同时刷两者）；同时考虑是否需要清空页面级 `error`。改 approve 请求体时注意 `expectedUpdatedAt` 的转换在 `toEpochMs`（非法输入剔除、缺省跳过校验），并保持"409 REV0007 → 写 error + 刷新两个表格"这条失败路径的耦合。
-5. **改单集表单守卫**：`episodeLabel` 与 `title` 的必填都是提交前手动校验（`Form.Item` 的 `required` 没有 `rules` 不会拦截提交）；创作者侧 `platformLinks` 在提交时剔除（EPS0039），新增单集字段若涉及时效性要同步 `isScheduled`/`releaseDate`/`scheduledDate` 互斥关系。**任何新增的"内容型"写操作都要同时决定是否带 `altcha`**：编辑剧集与单集增改带它，新建/删除/重排不带，这个不对称必须显式维护（见上文对照表），不要靠"上一个接口带了"来推断。
-6. **新增可待审字段**：加入 `PENDING_DIFF_FIELDS` 与 `renderPendingValue`，并确认 `handleEditEpisode` 的 `pick` 回填覆盖它。
+5. **改单集表单守卫**：`episodeLabel` 与 `title` 的必填都是提交前手动校验（`Form.Item` 的 `required` 没有 `rules` 不会拦截提交）；新增单集字段若涉及时效性要同步 `isScheduled`/`releaseDate`/`scheduledDate` 互斥关系。**任何新增的媒体/链接写操作都要同时决定受哪道开关约束**：`extraVideos` 与单集 `coverImage` 受 `episodeMediaEnabled`，创作者 `platformLinks`/`coverImage` 改动受 `singleLinkReviewEnabled` 并带 `linkReviewRevision`（见上文写入对照表）。剧集/单集写入不带 `altcha`。
+6. **新增可待审字段**：加入 `PENDING_DIFF_FIELDS` 与 `renderPendingValue`，并确认 `handleEditEpisode` 的 `pick` 回填覆盖它；若是 extraVideos 这类媒体字段，还要同步 `AdminReview` 的 `hasVideoReview` 详情闸。
 7. **改单集字段**：`AdminEpisodes` 的内联实现与 `useEpisodes` hook 是两份互不引用的代码（见下节），任一侧的字段/端点改动都要人工对齐。
 8. **改版本快照结构**：同时检查 `/api/versions/*`（列表 / diff / 回滚）与 `/api/episode-trash/:id/versions`（只读列表）两个消费方。
 
@@ -263,7 +269,7 @@ sequenceDiagram
 | 现象 | 位置 | 影响 |
 | --- | --- | --- |
 | creator 全量拉取有上限 | `AdminEpisodes`（my-episodes fetchAll） | creator 视图按 `limit=200` 循环最多 100 页 ≈ 2 万条，超出部分静默缺失；admin 视图为 server 分页不受影响 |
-| Altcha 覆盖不对称 | `AdminEpisodes` | 只有编辑剧集与单集增改带 `altcha`；新建剧集、删除剧集/单集、单集重排（拖拽与上移下移都算）都不带。后端一旦扩面，这些路径会以 400 或整批 `reorderFailed` 暴露 |
+| 媒体/链接写入受站点开关约束 | `AdminEpisodes` | `extraVideos` 与单集 `coverImage` 改动要 `episodeMediaEnabled`、创作者链接改动要 `singleLinkReviewEnabled`，否则前端就地报 `mediaUnavailable`/`linksReviewUnavailable`；开关由后端站点配置下发，前端读 `singleEpisodeResult` |
 | 封面无客户端校验 | `AdminEpisodes` → `ImageUploader` | 原先的 5MB + 白名单校验已随页内 `handleFileUpload` 删除，大文件/错类型只能等后端拒绝 |
 | `reviewNote` 为页面级共享状态 | `AdminReview` 待审核表格 | 一行输入的备注会作用于之后点击的任意一行 |
 | "所有剧集"页签没有备注输入框 | `AdminReview` | 在该页签点"拒绝"必被 `rejectReasonRequired` 拦下 |

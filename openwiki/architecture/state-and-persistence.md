@@ -1,7 +1,7 @@
 ---
 type: architecture
 title: 状态管理与浏览器持久化契约
-description: 四个 React Context（Theme/I18n/SiteSettings/Auth）的状态所有权与生命周期，localStorage 与 sessionStorage 中各个键的写入、过期与清理时机，以及无全局状态库时依赖 window 自定义事件完成跨组件同步的机制。
+description: 四个 React Context（Theme/I18n/SiteSettings/Auth）的状态所有权与生命周期，localStorage 与 sessionStorage 中各个键的写入、过期与清理时机（含站点版本偏好 homeLayout），以及无全局状态库时依赖 window 自定义事件完成跨组件同步的机制。
 tags: [react-context, client-state, localstorage, persistence, custom-events]
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
@@ -12,6 +12,8 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-1fe4306a261748bda5b78973
     resource: repo://src/App.jsx
+  - id: openwiki-source-34e81a228d138b9ac2735fbb
+    resource: repo://src/boot.js
   - id: openwiki-source-11c92b2033df029713925335
     resource: repo://src/components/AdminLayout.jsx
   - id: openwiki-source-c4a2ade1820d6e35c826fcde
@@ -48,6 +50,8 @@ sources:
     resource: repo://src/contexts/ThemeContext.jsx
   - id: openwiki-source-a544d9175c9e4aab37a117b0
     resource: repo://src/hooks/usePushNotifications.js
+  - id: openwiki-source-7b0e677762ecd65be8cb58ff
+    resource: repo://src/siteVersion.js
   - id: openwiki-source-37ca2d167bb7e856d4f1a11c
     resource: repo://src/utils/axiosConfig.js
   - id: openwiki-source-0772ae522304487a6af3bee6
@@ -58,10 +62,10 @@ sources:
     resource: repo://src/utils/refineDataProvider.js
   - id: openwiki-source-a40ec8eba1327ab0c96f271f
     resource: repo://src/utils/translationCache.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:11:17.720Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-09T18:11:17.720Z
 ---
 
 # 状态管理与浏览器持久化契约
@@ -108,7 +112,7 @@ flowchart TD
 
 **读方几乎都把它当布尔量用。** `EpisodeDetail`、`Profile`、`UpdateCalendar` 读 `localStorage.getItem('user')` 只为判断「有没有会话」再发请求（真正的用户数据来自 Context 或 API），`axiosConfig` 则把它当合并基底。这是它可以只存七个字段的前提。
 
-**清理点有四个**：登出（`POST /api/auth/logout` 后无论成败都清）、`GET /api/auth/me` 失败、`401` 刷新失败与 `419` 刷新失败（两段响应拦截器各自 `removeItem('user')` 并派发 `auth:session-expired`）、以及快照 JSON 解析失败（此时直接 `initializing = false`，连 `me` 都不发）。**登出经 `src/utils/clearClientData.js` 清理**：删除 `user` 与 `offline_queue` 两个键并删除**全部** Cache Storage 条目（对 localStorage/Cache Storage 不可用静默容忍），前台 `AuthContext.logout` 与后台 `AdminLayout.handleLogout` 共用这一个工具；而 `site_settings_cache`、`translation_cache_v2`、`search_history`、`home_scroll_pos`、`push-notifications-enabled` 仍跨账号保留，登出依然不是「重置浏览器状态」。配合 Service Worker 侧已清空的 `runtimeCaching`（不再缓存 `/api/` 响应），登出清理现在能覆盖绝大多数用户私有数据残留。
+**清理点有四个**：登出（`POST /api/auth/logout` 后无论成败都清）、`GET /api/auth/me` 失败、`401` 刷新失败与 `419` 刷新失败（两段响应拦截器各自 `removeItem('user')` 并派发 `auth:session-expired`）、以及快照 JSON 解析失败（此时直接 `initializing = false`，连 `me` 都不发）。**429 是明确的例外**：`/api/auth/me` 被限流时会话可能完全有效，`AuthContext.initAuth` 不改快照、不清键，而是把已有 `storedUser` 回填到 `user`（损坏则维持未登录）后直接返回（FDT-05）；刷新被限流时 `axiosConfig` 同样保留登录态。**登出经 `src/utils/clearClientData.js` 清理**：删除 `user` 与 `offline_queue` 两个键并删除**全部** Cache Storage 条目（对 localStorage/Cache Storage 不可用静默容忍），前台 `AuthContext.logout` 与后台 `AdminLayout.handleLogout` 共用这一个工具；而 `site_settings_cache`、`translation_cache_v2`、`search_history`、`home_scroll_pos`、`push-notifications-enabled` 仍跨账号保留，登出依然不是「重置浏览器状态」。配合 Service Worker 侧已清空的 `runtimeCaching`（不再缓存 `/api/` 响应），登出清理现在能覆盖绝大多数用户私有数据残留。
 
 **运行期有三个定时/事件驱动行为**：登录后每 5 分钟一次 `POST /api/user-sessions/heartbeat`（`document.visibilityState === 'hidden'` 时跳过，失败静默）；`visibilitychange` 回到前台时重发 `GET /api/auth/me` 与 `fetchCsrfToken()`（防止长时间挂起后 CSRF cookie 过期导致后续写请求 403）；`online` 时动态 `import('../utils/offlineQueue')` 并 `processOfflineQueue(axios)`。
 
@@ -118,7 +122,7 @@ flowchart TD
 
 `theme` 与 `themeMode` 是两个不同的东西，混淆它们是改这块时最常见的错误：
 
-- `theme` 是**渲染用的解析结果**，只有 `dark` / `light`，由它决定 `document.documentElement` 上整套 CSS 变量与 `data-theme` 属性；
+- `theme` 是**渲染用的解析结果**，只有 `dark` / `light`，由它决定 `document.documentElement` 上整套 CSS 变量与 `data-theme` 属性；未自定义 accent 时，新版前台（`appleGlass` 开启）使用主题相关的默认强调色（`dark` 为 `#71b5ff`、`light` 为 `#0066cc`），否则回退 `#6366f1`；
 - `themeMode` 是**用户意图**，可以是 `dark` / `light` / `system`，**只有它**被写进 `localStorage.theme`；
 - 两者都从同一个 `localStorage.theme` 键初始化：`theme` 遇到 `system`（或任何非法值）就按 `matchMedia('(prefers-color-scheme: dark)')` 求值，`themeMode` 遇到非法值就回退 `system`。
 
@@ -177,6 +181,7 @@ ThemeContext 另外导出三个纯函数供 UI 复用：`relativeLuminance(hex)`
 | --- | --- | --- | --- | --- |
 | `user` | `AuthContext`、`axiosConfig` | 登录成功、`GET /api/auth/me` 成功、`updateUser`、token 刷新成功、`403 + forceEmailChange` 打标 | `AuthContext` 冷启动、`axiosConfig`（合并基底）、`EpisodeDetail`、`Profile`、`UpdateCalendar`（后三者只判断存在性） | 登出（经 `clearClientData`）、`me` 失败、JSON 解析失败、`401`/`419` 刷新失败时 `removeItem` |
 | `lang` | `I18nContext`、`index.html` 内联脚本 | `lang` effect 每次执行、`switchLang`、旧浏览器遮罩的语言按钮 | `I18nContext` 初值、`index.html` 早期语言脚本与遮罩 | 从不清理，仅被覆盖 |
+| `homeLayout` | `src/siteVersion.js` | `switchVersion(next)` 在用户切换 classic/modern 时写入 | `boot.js` 的 `versionFor(path)`（`/admin` 强制 classic，否则读此键，缺省/异常为 `modern`） | 从不清理；写入后整页 reload；跨标签页切换不会重载本标签页（`AppContent.publicVersion` 只读一次） |
 | `theme` | `ThemeContext` | `setThemeModeTo`（存 `dark`/`light`/`system`，**不存解析结果**） | `ThemeContext` 两处初值 | 从不清理，仅被覆盖 |
 | `accent_color` | `ThemeContext` | `setAccentColor`（仅 `#rrggbb`） | `ThemeContext` 初值 | 非法值不写；已存在的非法值回退默认色但**不删除** |
 | `site_settings_cache` | `SiteSettingsContext` | 每次站点配置拉取成功 | `SiteSettingsContext` 挂载时 | TTL 30 分钟，读取时过期即 `removeItem` |
@@ -241,7 +246,7 @@ ThemeContext 另外导出三个纯函数供 UI 复用：`relativeLuminance(hex)`
 
 ## 已知缺口与失败语义
 
-- **多标签页不同步**：`theme` / `accent_color` / `lang` / `user` 在其它标签页都不会刷新；`lang` 只是靠 reload 让本页生效。
+- **多标签页不同步**：`theme` / `accent_color` / `lang` / `user` 在其它标签页都不会刷新；`lang` 只是靠 reload 让本页生效。站点版本偏好 `homeLayout` 也如此：另一标签页经 `switchVersion()` 切换后，本标签页的 `AppContent.publicVersion` 在文档首次渲染时只读一次，不会因此整页 reload 打断正在填的表单（但如果本页自身路由期望版本与 `data-site-version` 不一致，`needsReload` 仍会重载）。
 - **`offline_queue` 不按用户隔离**：队列里只有 `method/url/data`，冲刷发生在任意一次 `online`。登出已经 `clearClientData` 清空队列，但登录期间切换账号（不经过登出）仍不清：若 A 用户离线评分后未登出而 B 用户在同一会话接管，队列会带着 B 的 cookie 重放，失败会走 `401` → 清快照 → 跳登录。
 - **`clearOfflineQueue` 是死代码**：导出了但无人调用，队列的收缩完全依赖 24 小时 TTL 与 3 次重试上限。
 - **`push-notifications-enabled` 会失真**：它只在 `subscribe`/`unsubscribe` 成功时更新，浏览器侧被系统设置撤销或服务端清理订阅后，本地仍显示已开启。

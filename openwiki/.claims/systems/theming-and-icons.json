@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:25f2f8b84e36512aaeb6e9f25afa34a31d5e647610b4f2e2a78f4b1de868dbc1",
+  "pageVersion": "sha256:31a7acbeaa660617ed52aac0f3cf7b4d0b9055ccce7682ac5dcf6e3029dfc7e4",
   "claims": [
     {
       "id": "claim_ea591384b9934882af66446d37af0156",
       "statement": "ThemeContext 内置 dark 与 light 两套键集合相同的完整 CSS 变量表，主题变化时遍历该表把每个 token 逐个 setProperty 到 document.documentElement 并写入 data-theme；因此新增 token 必须在两套表中同时定义，否则缺失键会残留上一主题或 accent 派生写下的值。",
       "evidence": [
         {
-          "resource": "repo://src/contexts/ThemeContext.jsx#L388-L399",
-          "version": "repo-lines-v1:sha256:22e9cd8e456ed2969d53dba6952d8e4019891e247fd58599919b144ab406e9ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxYzE4YTFkYTI5NDNkZDgyNzI3OTZhYWU5YzNiMmYzZTFkNTY2NTk0NjBmOGFjNzRiZTc0YjkwZmU1NDQ1N2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2ODM4ODkwZTcwMWEyMjM0YTU2YTlmYzNhZTIyYTliYjlhNTlmMmExMjM3ZjhlNWJkYzVhYjRhODM2NTg5MDMifQ"
+          "resource": "repo://src/contexts/ThemeContext.jsx#L416-L427",
+          "version": "repo-lines-v1:sha256:5f3b429cabf78f92236f9374ac77d1fadfb8e2efff16b61d030917dbd7191253:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYzZmMzNlMTVkMWNjNjI1NWIwZmY0NWU0ODJjYjZlMTFlNzAyNWYzYmNmYzY2YmVkYzUwNmVhYTkzZGJiOGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzOTk2ZGEyZDhkZmZmMzIwZDM3MTRiZGFlMGQwNzUyNjRjNzVjODQ3NzhlODU0ODNkMGMzODdkNjdlOWQyOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyNzk1MWIwMzBmYTU3NjEwMWJiNjQxNWVmYWRkY2JkZWNhMjQxZDBmYmEzM2NkZTk3YTdiMDllYjllMGNhZWQifQ"
         },
         {
-          "resource": "repo://src/contexts/ThemeContext.jsx#L81-L319",
-          "version": "repo-lines-v1:sha256:299d8636275f5186a604679a1bba490c8b649ab4e30b8130a5f05392f0c09f4a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjM5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYmQ1NWNkOTJkMzNkNGU5MWE2NDNlNjE4YWQxNThhM2UxMDVhNjdmZTFmMjI1YTJkZWJkMzczYWExNGUyOGZkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1MmI1M2I5ODg1MjVkZmVlY2NlNDNmMTIzMGVjZmU4NWIwZTAwMzM4MTYxODg5MTk3M2Q4ZjdmYzYzNWZiNmJhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiNWJiNTVmMDgxNmRlZTA3NjE0MzQ0MTM5NzM3MDIxZDZiMjNhYWQyYjRkYzU1MTgyZTIxMWFhMzIzMDdlOGIyIn0"
+          "resource": "repo://src/contexts/ThemeContext.jsx#L78-L319",
+          "version": "repo-lines-v1:sha256:ea51cf45dd0de25fcd42fe9c25ec6d64263b534f267694f768700fc3f3adb5b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYmQ1NWNkOTJkMzNkNGU5MWE2NDNlNjE4YWQxNThhM2UxMDVhNjdmZTFmMjI1YTJkZWJkMzczYWExNGUyOGZkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjMjJkZWZjZjRlNWJhNGMyYWVmYTk2NjY2ZWVkZDllZGYxOTM5MTNjNmEwNGNlZmZlMDEyYjk1OWJjOWZjMzZmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1MmI1M2I5ODg1MjVkZmVlY2NlNDNmMTIzMGVjZmU4NWIwZTAwMzM4MTYxODg5MTk3M2Q4ZjdmYzYzNWZiNmJhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2MjUxOGFkZDYzYTlmMjhiYmUwNzcxY2EwNWQyODU1OWEzNjYwNDU2YWM1Nzg4YTliZjI3OTVhMjM4NGI2MTBjIn0"
         }
       ]
     },
@@ -21,28 +21,32 @@
       "statement": "generateColorShades 由 6 位 hex 派生 primary 家族：primary 原样返回，primaryLight 为每通道向 255 混合 30%，primaryHover 为每通道乘 0.85，primaryBg 为 rgba(...,0.15)，primaryBorder 为 rgba(...,0.3)；输入非合法 6 位 hex 时返回 null。",
       "evidence": [
         {
-          "resource": "repo://src/contexts/ThemeContext.jsx#L1-L33",
-          "version": "repo-lines-v1:sha256:8fa9ce9e14d067e540ef506e005be627facae6d65db4e20b3ac10422d2eaf7f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxMjA5Y2IzMzJmMDUyYjlkNWNiNmYzZThiODlkZTcyNjgxMzJjYjZlYmU4MGRjZTBkMDVmOWFjNDlkOGVmOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZjc3MzI4YzMwMjhlYzE3YTFhZWM0YjM1MWMxZTRmMzFlYzlhZjUzMmJkYWI2ZWUyNWE5MmIxODYzNzFlYmEifQ"
+          "resource": "repo://src/contexts/ThemeContext.jsx#L16-L33",
+          "version": "repo-lines-v1:sha256:ab167e77520325108f87309504c200084af1c6c2e44bab3dffd83eb1ed54bcdc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiMThjOWE2MDkwNjk3ZDk0ODZkMzI2YmVhZWViZTIzMTQwY2VhY2RhODZiYzFjYzE4ZTE4YWNiZDNlMjE2MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmNTUxODg3NjQ4YTYzYmVlM2Q5YzE1NTEzZjc2MjQ2ZTk4NWMxMmI2Zjc1MGY2NGQ0OGI4NmIwOTI3ZjlkNTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZjc3MzI4YzMwMjhlYzE3YTFhZWM0YjM1MWMxZTRmMzFlYzlhZjUzMmJkYWI2ZWUyNWE5MmIxODYzNzFlYmEifQ"
         }
       ]
     },
     {
       "id": "claim_0f9715829c4d4b8ea5cd136c9cf53ca5",
-      "statement": "applyAccentColor 会把 accent 写入 27 个派生变量（primary 家族 9 个加 --ring、--selection-bg、--gradient-bg1/2、--btn-gradient 系列、--glow-primary 系列、--mesh-color-1/2、--border-gradient-primary、--scrollbar-thumb-hover、--card-shadow-hover，以及 --primary-rgb、--btn-gradient-hover、--btn-text、--primary-foreground、--on-primary），其中多组按 isDark 使用不同 alpha；它在主题表 effect 之后执行，所以 --primary 家族的最终值由 accent 而非主题表决定。",
+      "statement": "applyAccentColor 把 accent 写入 primary 家族 9 个变量及 ring、selection-bg、gradient-bg1/2、btn-gradient 系列、glow-primary 系列、mesh-color-1/2、border-gradient-primary、scrollbar-thumb-hover、primary-rgb、btn-gradient-hover、btn-text、primary-foreground、on-primary 等派生变量，并新增计算 --link-color：把 accent 按 0/0.2/0.4/0.6/0.8 向当前主题 foreground 混合，取第一个对 card 与 background 对比度都 ≥4.5 的候选，否则回落 foreground。它在主题表 effect 之后执行，所以 primary 家族最终值由 accent 而非主题表决定。",
       "evidence": [
         {
-          "resource": "repo://src/contexts/ThemeContext.jsx#L327-L371",
-          "version": "repo-lines-v1:sha256:96fdbfa52949fc5225ac7ab3a07a5114ec22d526d0d41665babe903727362c7a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MjkyNDk5NWQ4ZjEzYzAzMjZhZjA2M2IxYjUxY2FlYTI2MGU1MjQ4NGViYjAyZmMwNDg3NjA4NWUzM2VlODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlYTMxMGZkMTcyNGJiNGU3YzJkZDNhYzk2YWM0NDAwNDg2ZDg5MDYyZTY0NWMyMTIwMjQ5NmFlYzVmNTg3ZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2NWY1NmVkZWYxY2Y4NjQ2MTExMGU0YWYxYmI2YjcxYTgwMmJjMzQwNjhjYTcyNzc2NGU5NmM1NzAzZWMwYjQifQ"
+          "resource": "repo://src/contexts/ThemeContext.jsx#L326-L381",
+          "version": "repo-lines-v1:sha256:e9d0cb343bd2905899036193cf7dec39de23d95dce823e33f5028d45fcf79e98:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MjkyNDk5NWQ4ZjEzYzAzMjZhZjA2M2IxYjUxY2FlYTI2MGU1MjQ4NGViYjAyZmMwNDg3NjA4NWUzM2VlODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlYTMxMGZkMTcyNGJiNGU3YzJkZDNhYzk2YWM0NDAwNDg2ZDg5MDYyZTY0NWMyMTIwMjQ5NmFlYzVmNTg3ZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0M2Y4MzlhY2MwZGRiMmJmYjExMTVlMWUxMzhiZjY2NTFlOTljZmY0ZTM1NTU2NTliMjQzN2FlZDQzYTA1ZTkifQ"
         }
       ]
     },
     {
       "id": "claim_a9a4a3ce397b4aceb04d0ad8b333fe64",
-      "statement": "明暗模式与主题色分别持久化在 localStorage 的 theme（dark/light/system，默认 system）与 accent_color（默认 #6366f1）中；setThemeModeTo 只接受三值白名单、setAccentColor 只接受 /^#[0-9a-fA-F]{6}$/，且仅在 themeMode 为 system 时注册 matchMedia 的 prefers-color-scheme 监听。",
+      "statement": "明暗与主题色分别持久化在 localStorage 的 theme（dark/light/system，默认 system）与 accent_color（合法 hex，否则用户自定义色为 null）中；accentColor 按「显式自定义色 → appleGlass 模式的 glassAccent（暗 #71b5ff / 亮 #0066cc）→ 默认 #6366f1」解析。setThemeModeTo 只接受三值白名单、setAccentColor 只接受 /^#[0-9a-fA-F]{6}$/，且仅在 themeMode 为 system 时注册 matchMedia 的 prefers-color-scheme 监听。玻璃开关另用 appleGlassBeta 与 glassNavigation 两个独立键。",
       "evidence": [
         {
-          "resource": "repo://src/contexts/ThemeContext.jsx#L372-L411",
-          "version": "repo-lines-v1:sha256:ca7c2e911f9b5df08d23de41f3e622e6c16210f0ee60f3d78fa88d251f070832:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllNjg4ZTIxYmU0MDUxN2VhOTVmYWEyODExYjg1NjdlZDU3Y2I4NDc1MDU3YWY5YmZhZTAyMDIxYjAyY2NkY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMzc4OWRhNGY1MGI4NWY0MGNhNDkxZWYzNjZiNjdmMzNiNzliNmVmYjk1ZDEzYzBjMTM2MmVkNTUyYTU2NGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwNTkyMDI0MzNkM2U4MWQ2M2Y1Y2RkNDg1N2E1YTEzMGQ4NGI0MThmNWY4ZGQzNTc0MWVhYjk1ZjA0M2Q3NTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViMzc4ZTkxMDE4MmFlMmJlMmE1MGJiYjFmNDk1ODM2ZGQ1OTk4ODcyOGRhNWJhZTFiYzFlM2Q4OTk4MTE5OTQifQ"
+          "resource": "repo://src/contexts/ThemeContext.jsx#L403-L412",
+          "version": "repo-lines-v1:sha256:83e3263fb301b962dbe039b4f3df5c0123ead7c2a9b022b3d0a8b316fa5efad8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZTMwNzVjOGY4NmYzMjQzYWY2NDE1OTEzNjFkNThlYmJmN2RmYmRiNWFmNzY2ZTY2NjdhMTA2MmE1NjhiOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5NTVlNGI2MWUzNTEzZDc0OTc3MDg2NTk2ZTY5MWExZmI1MDcxOTM3MTRmNjNlZTU1M2Y5NDU5YTEzMjVhZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzOTk2ZGEyZDhkZmZmMzIwZDM3MTRiZGFlMGQwNzUyNjRjNzVjODQ3NzhlODU0ODNkMGMzODdkNjdlOWQyOWMifQ"
+        },
+        {
+          "resource": "repo://src/contexts/ThemeContext.jsx#L437-L452",
+          "version": "repo-lines-v1:sha256:168b6d6c3e2f9a8f7199be584f2f9f24a6eb1aa8ae314f08d0d3c4d24da85929:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMzc4OWRhNGY1MGI4NWY0MGNhNDkxZWYzNjZiNjdmMzNiNzliNmVmYjk1ZDEzYzBjMTM2MmVkNTUyYTU2NGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiZmY0OGIxMWMyNzg4ODQ5ODA5N2E0ZGFmMjhiMzRjODczZWY1MDM2YzI4YWRjZmQzNDAyN2MxZTkwNGRhNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwYjE4NjQ1YWU5MjAzYmI0YzhjYWVkN2E0ZDMwNWM4MGEyMzIyY2JlZDdmNjljNDM0YjBkNTBhYTkyZjhiYjYifQ"
         }
       ]
     },
@@ -61,7 +65,7 @@
       "statement": "壁纸注入在 AppContent 内按三档语义决策：用户 backgroundPrefs.image 且 enabled 为真时用用户壁纸（含自调 opacity/blur）；有壁纸但 enabled 为 false 时不回落站点默认；壁纸槽为空或未登录时回落站点默认主题壁纸（opacity 默认 30、blur 默认 0）；无可用壁纸时移除 --bg-image/--bg-opacity/--bg-blur 与 data-custom-bg；壁纸 URL 经 assetUrl 补全源站。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L451-L475",
+          "resource": "repo://src/App.jsx#L460-L484",
           "version": "repo-lines-v1:sha256:321ae388832978aa8f8d00e8ded319f52efdbc34783add3649d3d09216993530:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4YTY1ZDMzMDAwZTRhY2M5ZWMwZmVjOTRkZmYyZWQ2ODVhOWM5MTA0NWM4ZGFmM2I2NTEwZDcyOThkMDRjOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2OWM2MjQ1MGEwMmI1Yjg0MDAxMzg2ODU0NGRlYWMzZjM3NmQyMzA5ODYwN2EwNWU0ZTI1YzE3Yjg0YjAwNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2NDAyMzQ0MWViMDMxMTRjOWE4OGZjNDNjZTA3NjRlNTJiMTE4MWQwMjliMmMxNmQ4Yzg4Y2UxYTA1NDgxOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlZGZkZWVjNzZjNTdhNGQwM2VmMjVhNDQ0MGY4ZTBmZjlmMDA1MDg4NjQ5M2IwYTk3NzU4MDBiZjY3NWJjYjMifQ"
         },
         {
@@ -72,15 +76,19 @@
     },
     {
       "id": "claim_568c761f838647c3981d12b8392f9273",
-      "statement": "data-custom-bg 是壁纸层的总开关，被两处消费：index.css 用它把 body::before 从 mesh 渐变切换为 var(--bg-image)（含 --bg-opacity 透明度与 --bg-blur 模糊）并隐藏噪点层 body::after；FooterBeian 用 MutationObserver 观察该属性，仅在启用自定义背景时给右下角信息加毛玻璃底。",
+      "statement": "data-custom-bg 是壁纸层总开关：index.css 的 html[data-custom-bg] body::before 用 var(--bg-image) 铺图并套 var(--bg-opacity) 透明度与 var(--bg-blur) 模糊，另有 html[data-custom-bg] #main-content 一组规则把卡片/玻璃层改半透明、部分控件回退不透明底；AppContent 用 MutationObserver 观察该属性到 hasCustomBg state，仅在启用时给内联的右下角站点信息加毛玻璃底（rgba(var(--background-rgb),0.6)+blur(8px)）。注意观察器在 App.jsx 而非独立 FooterBeian 组件。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L433-L477",
-          "version": "repo-lines-v1:sha256:02075962d8107527e9390d1ed663177d15508c67718f6a26711d06fd53667899:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNThiZDhjNGNkNGU0ZDVhMzZjNTY0ZTA0ZGJlZDBkMDA0ZjYwYzRkOTAyM2ZjNzYxNTZhNjQ3Y2E3MmE0NTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmYjg5NWM4MThlZWE1N2VjOGI2MjI0ZTg3NGVkMjhjYzY3ZmY3NTcwYWE2ZDg4NTAzMDMyYjE4OTE2ZWE3ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5YWY0YjczYzU3ZTdjOWFkNWUyOTMyOTYwZjdiY2UzYTQ3MWQ2MjNjYTY1OGM1ZTQyZjBmNDhiZDU1ZGIwODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjZTEyMDJiMzYxZDhkODg4NTM3YWRhZDg2Mzk0ODMyZjAyODU0MmJhYzQzNTk5ODkwMDUyM2YwMDQxYzU1NzYifQ"
+          "resource": "repo://src/App.jsx#L203-L211",
+          "version": "repo-lines-v1:sha256:eced22c13829359afaf38a1b13489724887c48c49d8b1251872c647171228277:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2U0OWFhMTk3ODQ0MGM0MDI0NzFhYWM2N2U5OGI5NjBlMzVkMTBkN2VlMDcxOTAwMTAwNjhmOGFhNjkwNjk3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDVhMzg5NjI0YTc1OTMxMjQ2YzkyMTYwOTdiMGEzNzYwM2RhYTRkNjMzMWViNTMzNTNlNTkyZTlhOTQxNTlhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTAxMjAxMDIwMzgyOGE0NzkwOTM2ZTMxMTBmMWQxNWEzNmM2OTA5NzliNTA5ZWI5ZTIyNWUyMjA4ZTBkMzE5MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDZkNTczMjY2ODY3MTNiYmZhZTkxYzM1MDg1Mjg4YjJiYjYyMjBjNTFmZmRlYTYyYWEyMWJjZmE5NTZkMDBlZCJ9"
         },
         {
-          "resource": "repo://src/index.css#L188-L210",
-          "version": "repo-lines-v1:sha256:1fbde233092f9c278fbd84f259a08d638a8e88cf629bac1e1e0bcbfce05c358b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ODQ0ZjRmNTAxNzk5NzEzZWNhNzJkN2VkNDljMDU4YjRiOGVmYzY0Yzk5ZTRlNzU1NTc4YmU4YmExNGNhMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1M2MxNjQwNDFhNjIyZGM5MWJjYmI0NDVhNTcxZjZlMGRmNTkxN2Q4YTQ1ZGY0NjVhM2RmNGY0YThiZjU2ZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkMDE4NmY1Yzk0N2FiM2NmYWNjN2I5NTI1ODNmMDM3MmFiN2I5ZWRjMWFiNzIxYzVmOTBhNTUzZGQ0MDVlZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjMzRhMzgyZDgyNTM2ODRhZWFiZTVkYzVhYWQzM2ZmYWJjN2MyYzg2NGNjYWVmMmZjZTA4NWZhZjg2MWM4MGUifQ"
+          "resource": "repo://src/App.jsx#L224-L232",
+          "version": "repo-lines-v1:sha256:8e024a5606a77868f162564219e6af706a8475029a8597f6ddc644acea064193:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY3YzU5NmVkMmM3MmJlMzQ5NmMzMjk3NTIwN2Q0YzhkZjA3ODRmNmQ1YzRiMzcyMjQzYzE2ZTg1YzBhYTBmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzEyYTIwZjE3N2QxNTIzMzllNTljYWU1MTQyNjZjYjk0NjljN2Y0ZTVjOWY3ZjBhZGJkODJjNTUwNTAxMjM5YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTFiN2UxZjJmMjVjOGQ2MzkxYzdjYmE4MzE1MDQ5M2IyYzEzOTFiZGFjNTNiNjA0ZWIyMmI4ZTVmNDYwMmVlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODQ0MTZlOWI3YmE0NWU3YjlhZTM4MDY4MjIxN2E3MmVlZTBmOGQzMTJkOWU2MDQ1Y2NlNjhjODc0MDZlYjFlNSJ9"
+        },
+        {
+          "resource": "repo://src/index.css#L161-L172",
+          "version": "repo-lines-v1:sha256:e35075f1c364413aac6979c1259c6f91fde8f7766cc78faf8208bce5824371d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ODQ0ZjRmNTAxNzk5NzEzZWNhNzJkN2VkNDljMDU4YjRiOGVmYzY0Yzk5ZTRlNzU1NTc4YmU4YmExNGNhMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMDYxODhmOWU4YmQzYTRmNGVmOGMzZGE2YjM5YWMxYWY1MjhkOTJkYzliODU1N2FlYzEyYjY4YjU2OTY5ODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1OTkxMTY3MjQ0YzZhOGNlMzU1MGMwMTBmZmQ3ZWU2NmZjMjVjZjA0ZDRlYTlhOTU1MzFhYTQ1MjU1MmE4YzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzZjYzZWJiOGViNjliZWUxNTRlOTBiMjRmZDNjYzU4MTRhZDkzYjFiM2U1YmJmMDliMjIyYzM5M2M3NDdlNDYifQ"
         }
       ]
     },
@@ -89,7 +97,7 @@
       "statement": "站点默认主题壁纸由 AppContent 挂载时的一次 GET /api/themes/active 取回并存为 defaultThemeWallpaper，该请求不响应主题选择事件；因此后台更换站点默认主题后，已打开的页面需刷新才会更新兜底壁纸。",
       "evidence": [
         {
-          "resource": "repo://src/App.jsx#L435-L449",
+          "resource": "repo://src/App.jsx#L444-L458",
           "version": "repo-lines-v1:sha256:026d8ca9af33ff55c9117e780033a7c648e49bdcd52a879567b86aa99ec43409:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyNjMwMDVkYmM4MzUxMDhlNDlmNGM3YzNjMzFhYTg5MTMyNGQ5ZjUyODI5ZWNlOWJkNzAzZDBhOTYwNjhiNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxMzQ1M2VkM2IyODM4MWJhZjFiMTI4ZjU5ZmIwMWRlOGVkZTM2Mjk5ZjBhYTZlMDI3ODJjZGU1YjBmMDNkYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3ZTEyNjM0OWI0MzA3N2E5MmIxNGFkNTM2ZTBkZWUzYTY5MzUwZTg4MDkzZmI0NGZhYzNhZWZlOThmMzllYjYifQ"
         }
       ]
@@ -127,7 +135,7 @@
       "statement": "主题应用（doApply）只把 wallpaperThemeId 写入 PUT /api/themes/selection（单壁纸槽，后端对缺失键保持原值），随后把响应里的 backgroundPrefs 同步进本地 user 让壁纸立即生效、合法 accentColor 交给 setAccentColor；新建主题保存成功会自动应用一次，删除主题时若占用壁纸槽则一并清空；原双槽写入与 theme-selection-changed 事件广播已随图标引擎删除。",
       "evidence": [
         {
-          "resource": "repo://src/components/ThemeColorPicker.jsx#L85-L97",
+          "resource": "repo://src/components/ThemeColorPicker.jsx#L89-L101",
           "version": "repo-lines-v1:sha256:73fba61f8205eb4b4605ffd40ed4569095113b5a14e171bc916e4798bf2a2a1c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwNTFiYWI2ODNmODlkN2ZmNzEwNDZmNmViMDUxNDFkOTdiNDZiZTk1NmQ3Y2I0ZmVhMzFlNTZiZjk5YTZkNzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlOTI0OWZlODIzNTg3NWJlYjYyZmFiM2U0YTMwODkwZWNiODAwNjdhZDFiMzQwOGJkZWJlZGU2YWVlNGExYzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjOTQ5NmMyY2I2Y2E2OGU3ZjVkYjQzMWMxMDZmZTBmODgxNTExZGRjNTZkM2I4OTdhNDc1MGZkNjViNDcwOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2MjJjZWZlZDYwMzNjNTBkZmE5NThlMGJjZTA3ZjAxYjI0ZjlmNDJjYzZjYzA0NjM4MjBlNmQxMTEyMGNmOTQifQ"
         },
         {
@@ -166,25 +174,33 @@
     },
     {
       "id": "claim_8f425aa8db004f0985bde2f4429de244",
-      "statement": "三档明暗设置（跟随系统/浅色/深色）在 /settings 的主题行与左下角常驻的 ThemeColorPicker 悬浮面板中共用同一个 themeMode state；悬浮面板分「外观」与「主题」两个 tab，未登录时仍可改明暗与主题色，但应用主题被拦下并给出登录提示。",
+      "statement": "三档明暗设置（跟随系统/浅色/深色）在 /settings 的主题行与左下角常驻的 ThemeColorPicker 悬浮面板中共用同一个 themeMode state；悬浮面板分「外观」与「主题」两个 tab，外观 tab 另有 Apple 玻璃（Beta，带确认弹窗）与液态导航两个开关，以及主题色预设与自定义取色器；未登录时仍可改明暗与主题色，但应用主题被拦下并给出登录提示。",
       "evidence": [
         {
-          "resource": "repo://src/components/ThemeColorPicker.jsx#L32-L172",
-          "version": "repo-lines-v1:sha256:d0bea4968ef21c8b0530e161755a0260a7cbfaf622002354e5837b293e9c41cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4ZmRmZmExNDU4MjMwZjQ0ZjBlY2ZkYmYxMWVlZDcwOGE0YTEzYjU2M2Q2NWQzOWJhYjAzZjM2MDc1ZGEzNTg5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkMzE5ZjYwNWMyY2ZkMDM0OTcxZGU2ZGJlZWIyNDU0ZTg3NWE5NjM5ZjA2ZjM1NWM0NmY0ZGU4YTNjYTRiOWM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiYjNkNDkzMDEzYzA5MTMzNjQxMDZjOGE0NDVmMGY5YWYzODQ0OWFkNjNmNTAyMDhkNThhNzViN2ZiNTYyMDMwIn0"
+          "resource": "repo://src/components/ThemeColorPicker.jsx#L235-L240",
+          "version": "repo-lines-v1:sha256:c51d1866c8806100c7fa18fc47dbbbeabdc52e00a6bbede599cabf74f9729bb3:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmZmNDZhZTNkOTRjYzAwZGIwMjc0MjQ0ZTk1MzQxZWQ4ZTg4MTRhNzc4YTE4ZTU2Y2I0MGI1YWRkZmYwMzkxNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzJiMmY2YTMzOTgwMzM4MGQ2NjZkOTQyMjI1NmZkNWM2MTZkNTE5M2MwYjUzNGUwYjI0N2I2MWI4ZTYxMDM1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDBiZjRhNTM0MzNhZTJmMzlkYTJhYjEwZWVkZjcwYzEwZTg2NTU5ZmVlYWM4MDU4MWJhYmQyM2RjZTYzN2IzZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGQyNjM3NTAwYWRlYzVjYzU1N2M1MWIzYmI4ZjA4N2E2NWM5NWY2YTZhZDM1ZmU2Y2QyNjhjMTNjOWZiY2QzNSJ9"
+        },
+        {
+          "resource": "repo://src/components/ThemeColorPicker.jsx#L265-L274",
+          "version": "repo-lines-v1:sha256:8ee6f61fcfad973ebc378f0ae186f4681444de7f76c318ad18e753f50a9d9faa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4OWUyZjMxNWZkZTgwMzA3YWJlNDdjYTliOWYxNjM2YTkyNzE2YzIxM2YzNjFlNWI2ZDQxOWQ3Y2MyZGNhODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5MGYzOGY4YjExZWMzMWIzZmUwN2MyNjg2OGFlYzI5NDQ5NmM1MTcyMTY3Y2YwZWU4N2NlY2E4MGVmNDk0MjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkZmNmZWFmZmM5OWI5NTIxN2E1MzEwN2RlN2UyMTlmMDI3YzNlOGIyNTFkMTE2YjFmZTVhOWZjNzE4M2U3ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlZTNiZWI0ZmNjYjAzMjRjMzY1MzIyMzBkNmVhMTZmN2JiYjI2M2I2ZDdmZDI0OWQxZjQ3NjhiODVhNTQwYjEifQ"
+        },
+        {
+          "resource": "repo://src/components/ThemeColorPicker.jsx#L28-L32",
+          "version": "repo-lines-v1:sha256:bfcd5eb83c77c624c1ae4dc95b70795ffd2d07c094abb9fa935996e6825362e3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg5NmUyOGRlYmQ0NGMxNDRlODQ5N2EzZmVjMmZjM2Y0NGI0MDRiMjQxOWZhNmQ5ZDUyNWM3ZTI0NDJlZGE5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTU5ZDJiYTllNmJmZmNlMjMzZDRiZTc4Y2Y2MzRmYzI3MWMyY2ZmOWM3ZjJlZmU1Mzg5ODEwYmZiZjlkNTM4YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTUzNjM4NmUwZmU4N2FkYjkzYmZkZmJhMjVlYjg5Njg3NTliNGM0MmU0NzAyNjI2ZjljMzNhN2U0OTU0MjgxYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzkyMGE5MmYyYTNiMjkyZjgzMGI0NmIwNDY2MzNkZmRmOWU0ZWM2ZmViNTVkYTc4OWYyNWY1YmNkODk0NmRjZCJ9"
         }
       ]
     },
     {
       "id": "claim_4b5a7b4f5a04460b93755f7f75d4af17",
-      "statement": "ThemeContext 导出 WCAG 对比度工具：relativeLuminance(hex) 按 WCAG 2.x 计算相对亮度、contrastRatio(a,b) 返回 1~21、getOnPrimaryColor(hex) 默认白字且仅当黑字对比度明显更高时返回 #0c0d0e（写入 --btn-text/--primary-foreground/--on-primary）、getAccentContrastWarning(hex, theme) 在主题色与当前背景对比度低于 3:1 时返回 light/dark 告警标记；这些函数只读不写，供 ThemeColorPicker 选色面板即席提示。",
+      "statement": "ThemeContext 导出 WCAG 对比度工具：relativeLuminance(hex) 按 WCAG 2.x 算相对亮度（0~1）、contrastRatio(a,b) 返回 1~21、getOnPrimaryColor(hex) 取与黑/白对比度更高的一端（黑字更高返回 #000000，否则 #ffffff，无旧的 1.15 倍阈值也不再返回 #0c0d0e，写入 --btn-text/--primary-foreground/--on-primary）、getAccentContrastWarning(hex, theme) 在主题色与当前背景（浅 #f4f6fb / 深 #070b18）对比度低于 3:1 时返回 light/dark 告警标记；这些函数只读不写，供 ThemeColorPicker 选色面板即席提示。",
       "evidence": [
         {
-          "resource": "repo://src/components/ThemeColorPicker.jsx#L157-L172",
-          "version": "repo-lines-v1:sha256:940e58b3928253d0c3b858604efc524fbaa61e87345dc0fa7b3c17b90d9c27ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmZGZmYTE0NTgyMzBmNDRmMGVjZmRiZjExZWVkNzA4YTRhMTNiNTYzZDY1ZDM5YmFiMDNmMzYwNzVkYTM1ODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4OTlmNGVkYzk0NmY5YzUyZTljYmEwNzI0NDJkMmI4MGJhOTM1ODA0NzQ4YzAzM2JmY2VhMmQwYTY3NDBjNzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiM2Q0OTMwMTNjMDkxMzM2NDEwNmM4YTQ0NWYwZjlhZjM4NDQ5YWQ2M2Y1MDIwOGQ1OGE3NWI3ZmI1NjIwMzAifQ"
+          "resource": "repo://src/components/ThemeColorPicker.jsx#L305-L335",
+          "version": "repo-lines-v1:sha256:af9e6b7af935accf3a7e37744ee60f9d481843eb4536c87caafa0789bab91f49:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2MDhjYWY4OWM4YzIwMDBiYTAxNDlkZmE5Y2MwNjk3N2Y4ODFkMmIzNGI2MjQ1NTI3NmU5OTNkODdhM2MzMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiZjgxMzdiOGYzYWFkYTgwNDEzNmE5NjQyZWJmOTI4Njk0ZDUxMTgyMGZlY2I1NDcxNWM2MTM1ZDY0MTY0YzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5Y2JhNjlhZGU2NTA2ZjgwNDE0OGU5OTc0ZDZjNjIyOTFhZjY4ZjIxNGFmODk5ODMyYzA1MjY0YjIwZDA3NzEifQ"
         },
         {
-          "resource": "repo://src/contexts/ThemeContext.jsx#L372-L421",
-          "version": "repo-lines-v1:sha256:b23d11a3c529a60d33e184983e0608b7bb754d27e84850e76164074af9a655cd:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllNjg4ZTIxYmU0MDUxN2VhOTVmYWEyODExYjg1NjdlZDU3Y2I4NDc1MDU3YWY5YmZhZTAyMDIxYjAyY2NkY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MWZmZGFjYWUzNjQxMTg3NGFkNDNmYjA5NTk4OWE1ZWNmMzQ3ZmUzMDNkNDYyNDBmM2FmOGU5ZTQxZmM3NmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwNTkyMDI0MzNkM2U4MWQ2M2Y1Y2RkNDg1N2E1YTEzMGQ4NGI0MThmNWY4ZGQzNTc0MWVhYjk1ZjA0M2Q3NTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2NDUwYmEwN2MzYTVjMjQwYmM2NzdmODM1ZTk1ZjUyYmI3NjFmY2I4MTBmNWQxNzMwNWNlM2IxZWQ5NmY5ZjIifQ"
+          "resource": "repo://src/contexts/ThemeContext.jsx#L42-L71",
+          "version": "repo-lines-v1:sha256:c93e50c29d8722bf13c2e524ddd453ba6d91b698ad1a5d1be9fd3112f7da7481:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzYzBiMWU0ZGUxZWU2ZWYxMDBhYjQxMTRlNGI5NjAzZGU2M2FiMGMwNjA2ODMzMDgwNGY1MTE2NDgwOGY4MTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyZDczNmRhMDQ3MzdmYmIyODJjOTBiZWZhNzljYjk5MGE3ODg1ZmI1YjI0MzE1NWI5M2FmNDAzMDc0ZDU2NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmZmFkYjY0YzllMDRlNWE1ZjVlYjkxYWU1M2U5MWU2ZDJmOWRkODgwMTc2ZmNlMTYyY2VhZGM5NjhkMDliZGMifQ"
         }
       ]
     },
@@ -233,7 +249,7 @@
           "version": "repo-lines-v1:sha256:c64a79edec2b245d127d8df97f5d6d96c90fc99d610d138357c12b22f664ddf7:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmJlZGQzNmY2ZjQzZTE5ZWY0MmQ3YzA2YTBiNmZiODNmNzMwMjgyZGM3YWVlZThlYjFiMTVlMWQyMDVmYjAwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2EzZTQ2Zjk0Mjc2YjZmNmY0ZWQxZjAyYWY3OGJlZjZhMmVlMWM0MzlkZDU1ODRiOTczOTQ4MzEzMjE0ZDJiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDcxMWQxZDlkOWY0MjdkY2RhY2ViZmI3MmJhOTcxMTRkZGYzYzNjNTc3NGM3N2JlYWM5NWJhNzFlN2MzODY3ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjA4YjIyMjk3MGE0ZjY2ODFjNTI3M2QzMGI2ZDYzOTAwNzc4NzM1YzJmMDBmNTgyNjA1ZjIyNmY3ZDQ2MjBjMCJ9"
         },
         {
-          "resource": "repo://src/utils/refineDataProvider.js#L110-L115",
+          "resource": "repo://src/utils/refineDataProvider.js#L115-L120",
           "version": "repo-lines-v1:sha256:90c24fa3a1c0734c770f089c0276d55f78c4fa08c41cc5cea5dbceecce4c13e0:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjA3ZDgxMTg2NWRmZTUxODA0NDkyNjZiMTMzN2VlYTQyNDIxYjVlNDNlMjY4NzRkNjViOGUyZjk3ZGNmMDg5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZiYmFkOGE1OGI5NDdjMjM1Y2JhM2U5MTMzM2ZiYmEwNjNiOGY2MTY5ZmQwOTU1YzNkOTI2OWY2MjlmZTcyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDE3YjJmMGFmNmQ0MThlMTk5MDhjZGQyMzY2ZTI3OTRmYjM4Mjg5MGU1YWEyMzYxMzk4MWQ1MzliMWMzNjBjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzIxMTc4MTU4NWE2Mzc5MzAwZjliZTk2Njk0N2ZlNmI3NzlkYmU0ZWI5ODdiMzUzMzY5ZGJiNzdjODBhOWEwYSJ9"
         }
       ]
@@ -267,18 +283,58 @@
       "statement": "主题色预设来自 ThemeContext 导出的 PRESET_COLORS，共 9 个固定 hex（#4f46e5、#7c3aed、#be185d、#dc2626、#ea580c、#ca8a04、#15803d、#0e7490、#1d4ed8），经 Provider 以 presetColors 下发给 ThemeColorPicker，再加自定义取色器。",
       "evidence": [
         {
-          "resource": "repo://src/components/ThemeColorPicker.jsx#L63-L63",
+          "resource": "repo://src/components/ThemeColorPicker.jsx#L67-L67",
           "version": "repo-lines-v1:sha256:0d9a96207155372f1369aa8e5c4b3170336932fd2b18a4056614c7c3fd5f5ebb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ5YTk2MjA3MTU1MzcyZjEzNjlhYThlNWM0YjMxNzAzMzY5MzJmZDJiMThhNDA1NjYxNGM3YzNmZDVmNWViYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ5YTk2MjA3MTU1MzcyZjEzNjlhYThlNWM0YjMxNzAzMzY5MzJmZDJiMThhNDA1NjYxNGM3YzNmZDVmNWViYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGM2YmNiMTU2YWZjNGEzOWQzMjJiMTdkMWU3MGNjZmRkMDQ1ZDQyZjk5ZTFhZGIxOTBhZDRiMGUwY2JjZmQ4NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2E1ZjBkNGZmZTM2ZmI0NDUxOGFiMWNmYzQwYTNkYjViOTljMGZhYTFlY2QxYjQxNDY2YjkzNjMyOTAzYjRiYiJ9"
         },
         {
-          "resource": "repo://src/contexts/ThemeContext.jsx#L76-L79",
+          "resource": "repo://src/contexts/ThemeContext.jsx#L73-L76",
           "version": "repo-lines-v1:sha256:fab878b039927891a1d5aed0d9498a96f940f83de19be30dbc46559562700cc8:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2MxNWZmYzUyOWI3N2Q3ZjQzZTUxYjM1OTM0OWViYTRhMzZiMDlkM2EyYjkxMGI5YjA2Y2Y0MzcyYWUxNTcwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAyZDJjMGQ2ZGM1ZTc0ZDkyZmExNGI5MWRiZWEyNjQwOTBiZWIzNWZkYjkxODhkOWIzNDExODFkY2U5ZjRjZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDY3ZmU3NmIwYjUzMjU0NTUzNGMyNmRiMGFiZDgwOTRjMDYwNTdmNmVkOWUwNTIyZjNjM2U3NWQ0NmM2ZDMzOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjc3YTg2NGU1N2M4OTY2MjUzOWJlN2NhYzNkYzNmNTVkMzVhMGRhMDIyNWZlMWU1NWE0MTk0OGU5OWQ2ZTg4MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8d912f197510445486c0ff25df826bc7",
+      "statement": "ThemeContext 新增两个纯前端液态玻璃开关：appleGlass 写 localStorage.appleGlassBeta 并用 useLayoutEffect 切换 document.documentElement 的 data-apple-glass 属性；glassNavigation 写 localStorage.glassNavigation，Provider 对外暴露的 glassNavigation = appleGlass || glassNavigation（玻璃模式下视为已包含，面板开关禁用）。main.jsx 全局引入 styles/appleGlass.css 覆盖 html[data-apple-glass] body 的整套浅色玻璃色板。",
+      "evidence": [
+        {
+          "resource": "repo://src/contexts/ThemeContext.jsx#L390-L401",
+          "version": "repo-lines-v1:sha256:75b9f1fb300cb97019cb8a9f4d494b64f67898f06700fec05cc0ab9bb040c3eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2YTY5NmI0NGY4YjY4ZjFlNTA0M2Y5MDZmMjc1NTk5ODYyY2QxNTEwZWRkYWJhYmVkNDQxYTgwZjEzODljZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzOGQ0YjYyNGI2Y2FjYjE3MmMyMDViNTEyMTA4NWRjOTcxNDc3MjQ3ZTlhNDNlYzE0MzQxNzc4YWY4ODhjNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4YzkyZjEyODk1MjM2YjU4N2U0ZjY4ZmI2MTRmMzNjZGQwOGY3NzIwMzM5NDNkZTljYzM4ZTc1ZjFjM2MyZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiZmJjNGJjODA1ZGJjMzQ0MzQ1Yjc0ZTBiNDdiOGEwZjhjMjlkZTExODlmMzY0YTEwZDY3ZmI5NTU3ZDhhZjIifQ"
+        },
+        {
+          "resource": "repo://src/main.jsx#L6-L7",
+          "version": "repo-lines-v1:sha256:b3146d2d2d7b9644dba0b0e9f9fa24166ef0c48d9c076a5fab1c1e2f8be8f88c:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ZjMGNiODM2MjZiNjY5Y2Q0ODNjYjYxNzE3MWQ5YzYxZDc0NmNhNGJkYzRmZmU0YzAyNWU5M2JkODhiNTE3NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDZhMDhjNjZhZDYyYjZiOTAxMGIwNjRiZTVhZjNkNjEwYmViY2E1ZGI0MjIwZjg1NWRhM2IwNmM4N2JhNGIzMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjdkMGViOTA5MmQ2OTQxNjg5MmNjMTFkYzI2ZjA1N2I0NGYzYzUxMDZmNGViYjgyNmUyNGM3Njc5ODVhZTU0OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmI0ZjFmZTQwMWQyNTJkZWNjYjI3ZTNiNDM4MTU3ODI0MDkwMTcyYjQyOTgzMjdlNGQ5YjVkZjM4MjdhMTFjZCJ9"
+        },
+        {
+          "resource": "repo://src/styles/appleGlass.css#L22-L40",
+          "version": "repo-lines-v1:sha256:8ad838203a1bbc494d3a867a94abf9eafe5d3a649bf86a9ef955a6114eae6761:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZmJlZjQzYjE3MTE3ZjU0ZTYzOWZjODMwNjlkNmM2NDliZjhiOTM3NWE3ODU0NzZhNzljYjE5ZTcxYmExMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzMGQ1ZmM0YWU1NGRlMzA5ODMzZWZmMTdiZDhlNTU4M2UzMzNjMjhjYWRjMjhkZWE4NTFjZTU5ZTM0OTY2ZDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmYTM0NGQxNzMzYWE5NTVkYjhmZjA0NGU5N2U3NDI2OWVjZjA3YmRmNTk2NjkzMzc0Y2EwZDM1NmFjMTI5OWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1YTQxNjljODVhYzU1ZTNmMWU0YzAwYWE5YzhkOGY2ZDgyNmI1Y2UxZjA4Y2NkN2Y2ZWZhMmFhMDIxM2Y1YmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_086c30877dfc4e928db2f80444f3cc11",
+      "statement": "新版前台的四份外观样式按需引入：boot.js 引入 styles/siteVersion.css（站点版本切换器）、main.jsx 引入 styles/appleGlass.css（Apple 玻璃）、NavBar.jsx 引入 styles/liquidNav.css（.site-header[data-liquid] 液态导航与弹簧指示器）、Home.jsx 引入 styles/home.css（首页机械计数器等）。",
+      "evidence": [
+        {
+          "resource": "repo://src/boot.js#L2-L2",
+          "version": "repo-lines-v1:sha256:8d22807f6a2cae1e6a1032ae223ecb16ddad8176413a92ddc1f145f54f5276bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGQyMjgwN2Y2YTJjYWUxZTZhMTAzMmFlMjIzZWNiMTZkZGFkODE3NjQxM2E5MmRkYzFmMTQ1ZjU0ZjUyNzZiYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGQyMjgwN2Y2YTJjYWUxZTZhMTAzMmFlMjIzZWNiMTZkZGFkODE3NjQxM2E5MmRkYzFmMTQ1ZjU0ZjUyNzZiYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTNmZmVlOWI5M2E2NjIwOTc5MzVmMGRjMmRiODkwMjM4ZGJjMDk1OGM1MjIxNjcyMDhiMDU4NTZhZDVjYzA2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjViNTY3MjFmMThiZjZhYWIzZDAwMmFkYzg2MjUzNzE5NjBiM2NlZjU3NWVkNDcyOWFhNzU4ZjdmOGFlNjBmMiJ9"
+        },
+        {
+          "resource": "repo://src/components/Home.jsx#L11-L11",
+          "version": "repo-lines-v1:sha256:5193b83955d529467a5d6cc016f5819a4701ddefe217a2c67b3ad44270b8006f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTE5M2I4Mzk1NWQ1Mjk0NjdhNWQ2Y2MwMTZmNTgxOWE0NzAxZGRlZmUyMTdhMmM2N2IzYWQ0NDI3MGI4MDA2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTE5M2I4Mzk1NWQ1Mjk0NjdhNWQ2Y2MwMTZmNTgxOWE0NzAxZGRlZmUyMTdhMmM2N2IzYWQ0NDI3MGI4MDA2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2UyZmJjZmY3YzYzZmQzZjM3ODFjNWMxNjBjNWUwMGE4Mzg2YWE2YTEwYzU4ZjY5MzM1OGMwNjhmZTUwN2QwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDRjZmYzZWZlODMzNDZjY2U1YjViYzE3ODRkN2YwYjM3YmM1YmQyOGU3MjY3N2IzZjgxYjJiNTA3MjhmOGIzOCJ9"
+        },
+        {
+          "resource": "repo://src/components/NavBar.jsx#L16-L16",
+          "version": "repo-lines-v1:sha256:bbb0e9dbd37228bb630eda868098833315b8372f9429f591a8edfaf57de4f7cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmJiMGU5ZGJkMzcyMjhiYjYzMGVkYTg2ODA5ODgzMzMxNWI4MzcyZjk0MjlmNTkxYThlZGZhZjU3ZGU0ZjdjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmJiMGU5ZGJkMzcyMjhiYjYzMGVkYTg2ODA5ODgzMzMxNWI4MzcyZjk0MjlmNTkxYThlZGZhZjU3ZGU0ZjdjYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWUxMWZjMGM5YjdhODAyNTMyOTQzNjQzODlhOGI3N2JkMmZjZWMyYzhhZmZlZjE2MWQ2MGVhYzYzZTYwMjMyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDEzNzNlN2QwYjViNDRmY2ZiZDNmOTI5N2IxY2FhZjBmYTQ2YzQ5Y2ZmMmNiYmYzYmEyYzE2OTY1NjQ4ZTRiYiJ9"
+        },
+        {
+          "resource": "repo://src/styles/liquidNav.css#L33-L50",
+          "version": "repo-lines-v1:sha256:942cec2c118b2d77602535c8c2e00a1e1723ea1f0647fa8f950580ef32dff20a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0OThlMjM2ZmU3ZTc0OTA2ZGM2YjJiNjkzOTUzNDI1NGFiNTc2ODRmZWZiMTJmMWFlY2YzM2JjZmZjYzgyYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkMGQ2ZjJkMjk1NDQyZjk3YWNiZDQ1OTdhZGY3OWQxNGM3N2UyMTYwYjljYmY1MzgwM2IwZmY5MmEzYTQyZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3Y2Q3NzRlNjJhMGI1M2E3ZTI3ODQ2ZmU2OGM0NDJlNmY3M2U5ZjJjNTBiODM5NDBkNTkzNDUxZTRmZjc0ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyN2MxMTFjY2FjNjk4Njg2YWMxMjgwMjc3OTllMjQzNTVjNWU2MjRjMmNmNzE3NjZhNTllYjgzNzMzMjdjOWEifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-02T06:01:58.390Z"
+    "at": "2026-12-09T18:11:17.720Z"
   }
 }

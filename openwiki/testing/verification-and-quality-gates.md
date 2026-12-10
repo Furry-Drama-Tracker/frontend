@@ -1,8 +1,8 @@
 ---
 type: quality-gates
 title: 验证与质量门禁（无测试框架）
-description: 本仓库没有测试运行器、也没有 CI 质量门禁，唯一自动化检查是 npm run lint（ESLint 9 flat config，--max-warnings 0）；本页给出 lint 的真实语义与范围、生产构建与 preview 冒烟的能力边界，以及认证/CSRF 刷新、QQ 登录回调、Altcha 人机校验、主题外观、审核流转、PWA 缓存的可勾选手工回归清单，并记录 playwright 依赖空转的风险与「manifest 不再运行时改写」等易误判预期。
-tags: [verification, lint, eslint-flat-config, build-smoke, manual-regression, pwa-cache, captcha]
+description: 本仓库没有测试运行器、也没有 CI 质量门禁，唯一自动化检查是 npm run lint（ESLint 9 flat config，--max-warnings 0）；本页给出 lint 的真实语义与范围、生产构建与 preview 冒烟的能力边界，以及认证/CSRF 刷新（含 429 保留登录态、访客不刷新）、QQ 登录回调、Altcha 人机校验（onPayload 监听下沉、换绑邮箱接入）、主题外观、站点版本切换、审核流转（含单集链接审核）、PWA 缓存的可勾选手工回归清单，并记录 playwright 依赖空转的风险与「manifest 不再运行时改写」等易误判预期。
+tags: [verification, lint, eslint-flat-config, build-smoke, manual-regression, pwa-cache, captcha, rate-limit, site-version]
 sources:
   - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
     resource: repo://.github/workflows/openwiki-update.yml
@@ -24,6 +24,8 @@ sources:
     resource: repo://src/components/AdminReview.jsx
   - id: openwiki-source-c3990f6bf8f6470b161d22e1
     resource: repo://src/components/CaptchaWidget.jsx
+  - id: openwiki-source-dfbd4ce3ae4f649cb0bca207
+    resource: repo://src/components/ChangeEmail.jsx
   - id: openwiki-source-8e2cf47532f4659008db992a
     resource: repo://src/components/EpisodeDetail.jsx
   - id: openwiki-source-09cb0e4016a5b2a602d84f5d
@@ -38,6 +40,8 @@ sources:
     resource: repo://src/contexts/ThemeContext.jsx
   - id: openwiki-source-db9545db1db6a07d2bbbc612
     resource: repo://src/hooks/useEpisodes.js
+  - id: openwiki-source-7b0e677762ecd65be8cb58ff
+    resource: repo://src/siteVersion.js
   - id: openwiki-source-397248f5d0f5e1b6d6a02a0d
     resource: repo://src/utils/apiBase.js
   - id: openwiki-source-37ca2d167bb7e856d4f1a11c
@@ -46,10 +50,10 @@ sources:
     resource: repo://src/utils/offlineQueue.js
   - id: openwiki-source-581dc5746c844c4ee0b781c7
     resource: repo://vite.config.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:11:17.720Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-09T18:11:17.720Z
 ---
 
 # 验证与质量门禁（无测试框架）
@@ -67,7 +71,7 @@ flowchart TD
   B --> C["npm run build: 转换 打包 生成 sw.js 与 manifest.webmanifest"]
   C -->|"导入解析失败 或 JSX 语法错"| X
   C --> D["npm run preview: 托管 dist, 默认 4173, 无 API 代理"]
-  D --> E["手工回归清单: 认证 主题图标 审核 PWA 文案"]
+  D --> E["手工回归清单: 认证/限流 主题外观/站点版本 审核/单集链接 PWA 文案"]
   E --> F["部署"]
   G["没有测试运行器, 也没有 CI 跑 lint 或 build"] -.->|"门禁只在有人手动执行时存在"| B
 ```
@@ -193,19 +197,30 @@ oxc: { drop: process.env.NODE_ENV === 'production' ? ['console', 'debugger'] : [
 - [ ] **并发刷新 409 视为成功。** 两个标签页同时过期时，后到者收到 409 应当被当成"cookie 已被另一标签页换新"而直接重试原请求，**不登出**。
 - [ ] **刷新成功后 `localStorage.user` 会被合并。** `auth:token-refreshed` 广播里带 `role`、`isEmailVerified`、`forceEmailChange`（以及 `_id`/`accountId`/`username`；`email` 已从合并白名单剔除，快照不再携带邮箱）。测试方法：在另一个标签页用管理员改掉当前用户角色，再触发一次刷新，界面权限应跟着变，无需重新登录。
 - [ ] **刷新失败则统一登出且只跳一次。** `localStorage.user` 被清、`auth:session-expired` 派发一次（1 秒窗口内的并发 401 不重复派发、不重复跳转）；`/login`、`/register`、`/reset-password` 上不会自我重定向；带 `skipRedirect` 的请求（`/api/auth/me`、会话心跳、刷新本身）不会跳转。
+- [ ] **429 刷新限流保留登录态。** 模拟 refresh 端点返回 429（带 `Retry-After`）：前端按秒数（上限 3000ms）重试一次，仍被限流则以 `rateLimited` 结束，401 与 419 两条链都据此**保留本地登录态、不跳登录页、不派发 `auth:session-expired`**；这是 2026 新增的 FDT-05 语义，别按旧逻辑期待"刷新失败=登出"。
+- [ ] **访客不发起无效刷新。** 未登录（无 `localStorage.user`）时制造一个 401，`hasSessionHint()` 应直接 reject，网络面板里**不应出现** `POST /api/auth/refresh`，也不跳登录页。
 - [ ] **`forceEmailChange` 的 403 会更新用户快照。** 超管未改邮箱时后端拦截写操作 → 前端写入 `forceEmailChange: true` 并广播 `auth:force-email-change`，全局拦截层出现（见[路由分区与访问守卫](../architecture/routing-and-guards.md)）。
 - [ ] **会话心跳只在前台跳。** 登录后每 5 分钟 `POST /api/user-sessions/heartbeat`，但 `document.visibilityState === 'hidden'` 时跳过。把标签页挂后台十几分钟再回来，期望先看到 `/api/auth/me` 与 `/api/csrf-token` 各一次（`visibilitychange` 处理器），会话若已过期则按上面的登出路径走。
 - [ ] **绕过 axios 的通道没有拦截器。** 通知的 `EventSource`、任何手写 `fetch` 都不会自动带 CSRF、也不会触发刷新。改动这类代码时必须自己处理（背景见[通知与实时推送](../systems/notifications.md)）。
 - [ ] **QQ 登录是整页跳转的三段式，回调页必须能自愈。** 验证链：点「QQ登录」→ 地址栏跳到第三方授权页且 `sessionStorage.qq_oauth_state` 已写入 → 授权后回到 `/auth/qq/callback` → 自动 `POST /api/auth/qq/callback` 并跳首页。再验证两条失败路径：把 URL 里的 `code` 删掉应停在回调页并提示「缺少授权码」；把 `state` 改成别的值应提示「状态校验失败」且不发起请求。后端未配 `QQ_APPID`/`QQ_APPKEY` 时 `/api/auth/qq/start` 返回 501，此时应给出可读提示。
-- [ ] **人机校验（Altcha）的 payload 只能从组件事件拿。** 反馈、举报、友链申请、剧集写入等 7 处表单都嵌了 `<altcha-widget>`；如果提交时提示「请先完成人机验证」，先在前端确认 `statechange` 事件是否真的把 `payload` 写进了表单 state。单独验证一次：填完表单但不勾验证码直接提交 → 应在**本地**被拦下（前端显式 `captchaRequired`），不发请求；勾选后再提交才应产生请求。
+- [ ] **人机校验（Altcha）的 payload 靠 `statechange` 或 `onPayload` 回调拿。** `CaptchaWidget` 现在自己在 `useEffect` 里绑定 `statechange`（FDT-08），解出 payload 时通过 `onPayload` 回调父组件；登录、注册、邮箱重发、友链申请、反馈、举报、**换绑邮箱（ChangeEmail，新增）**等 7 处表单共用它（剧集写入的 ALTCHA 已移除）。如果提交时提示「请先完成人机验证」，确认回调是否真的把 `payload` 写进了表单 state。单独验证一次：填完表单但不勾验证码直接提交 → 应在**本地**被拦下（前端显式 `captchaRequired`），不发请求；勾选后再提交才应产生请求。换绑邮箱尤其要测：缺 payload 时就地提示不发请求。
 
 ### B. 主题与外观（图标引擎已删除）
 
 - [ ] **`localStorage.theme` 的取值域是 `light` / `dark` / `system`。** 非法值（含 `null`）回退到"跟随系统"，同时监听 `prefers-color-scheme` 变化：改系统外观，页面应即时切换而无需刷新。
 - [ ] **`data-theme` 落在 `document.documentElement` 上**，并且每次主题变更会把整套 CSS 变量重写到根元素；只改 `data-theme` 不会自动改变量。新增 token 必须在暗/亮两套里同时定义（见[主题与外观](../systems/theming-and-icons.md)）。
-- [ ] **`localStorage.accent_color` 必须匹配 `^#[0-9a-fA-F]{6}$`。** 非法值被忽略并回到 `#6366f1`；`setAccentColor` 对非法输入直接 return（不写入、不更新）。
+- [ ] **`localStorage.accent_color` 必须匹配 `^#[0-9a-fA-F]{6}$`。** 非法/缺失值被忽略，用户自定义色回落到 `null`，最终 `accentColor` 在 appleGlass 开启时取 `glassAccent`（暗 `#71b5ff` / 亮 `#0066cc`），否则取 `#6366f1`；`setAccentColor` 对非法输入直接 return（不写入、不更新）。
+- [ ] **Apple 玻璃与液态导航两个开关。** 外观 tab 的两个开关：`data-apple-glass` 属性随 appleGlass 切换（开启需二次确认），appleGlass 开启时液态导航开关禁用且 Provider 的 `glassNavigation` 视为已开；刷新后偏好从 `localStorage.appleGlassBeta` / `glassNavigation` 恢复。验证切主题时玻璃色板与 accent 回落是否同步。
 - [ ] **accent 派生变量在切换明暗后同步重算。** `applyAccentColor` 按 `isDark` 分叉 alpha；切暗/亮后检查 `--primary-bg-strong`、`--selection-bg` 这类分叉变量是否跟上了新明暗。
 - [ ] **UI 图标是 Font Awesome / Simple Icons 编译期组件。** 自研图标引擎（IconContext、`<Icon name=...>`、`/api/icons/*`、`sanitizeSvg`）已整体删除：新增图标直接导入图标常量（`@fortawesome/free-*-svg-icons` 或 `@icons-pack/react-simple-icons`），装饰性图标带 `aria-hidden="true"`；仓库中不应再出现 `IconContext`、`sanitizeSvg` 或 `<Icon name=` 的引用，locale 文案中的 emoji 前缀已剥离（在渲染点补图标）。
+
+### B2. 站点版本切换（modern / classic）
+
+前置：`npm run dev` 在跑，首页可访问。2026 新增的双前端版本：默认 `modern`（源码在 `src/`），`classic` 版分歧文件在 `classic/`。
+
+- [ ] **公共分支有版本切换器。** 首页顶部 `.site-version` 显示 classic/modern 两按钮，`aria-pressed` 对应 `document.documentElement.dataset.siteVersion`；点另一个版本应写 `localStorage.homeLayout` 并整页 reload，重载后按钮高亮与页面样式（主题/壁纸/导航）随之切换。
+- [ ] **`/admin` 强制 classic 且不显示切换器。** 访问任一后台页，`dataset.siteVersion` 恒为 `classic`，页面上没有 `.site-version`；从后台返回前台仍按 `localStorage.homeLayout` 走。
+- [ ] **跨标签页切换不打断本页表单。** `publicVersion` 在页面加载时一次性读取，另一标签页改 `homeLayout` 不会让本页中途 reload（只有用户在本页主动点切换才 reload）。
 
 ### C. 审核流转与可见性
 
@@ -215,7 +230,9 @@ oxc: { drop: process.env.NODE_ENV === 'production' ? ['console', 'debugger'] : [
 - [ ] **驳回必须填理由。** 前端在 `note` 为空时直接报错、不发请求；后端是否同样强制需在另一个仓库核对。改文案/改校验时两边都要看。
 - [ ] **通过/驳回后两个列表都要重取。** 处理函数同时刷新 `pending` 与 `all`，且 approve 的**失败路径也会刷新**（见下一项）；只刷新一个会出现"待审核里消失、全部列表里状态没变"的不一致。
 - [ ] **approve 携带乐观并发绑定。** `PUT /api/review/approve/:id` 的请求体现在带 `expectedUpdatedAt`（审核人所看内容 `updatedAt` 的毫秒值，非法输入在序列化时剔除）；送审内容在查看后被创作者改写时后端回 409 REV0007，前端把错误写进页面并重取两个列表，让审核人看到新内容后重新审批。验证：审核人在待审页停留期间让创作者改同一单集，再点"通过" → 期望红字提示且表格数据更新。
-- [ ] **审核对照表的字段表是显式的。** `PENDING_DIFF_FIELDS` 列了 16 个字段（标题、简介、封面、集数、状态、分类、标签、更新日、首播、`hideCreator`、`customAuthors`、QQ 群等）。**新增可编辑字段而不同步这张表，审核人就会"盲审"**，改动被批准但从未被看见。这是审核流程里最容易被破坏、也最难被发现的不变量。
+- [ ] **审核对照表的字段表是显式的。** `PENDING_DIFF_FIELDS` 列了 17 个字段（标题、中英文简介、封面、extraVideos、单集 coverImage、集数、状态、分类、标签、更新日、首播、`hideCreator`、`customAuthors`、QQ 群链接与号等，2026 新增 `extraVideos` 与 `coverImage`）。**新增可编辑字段而不同步这张表，审核人就会"盲审"**，改动被批准但从未被看见。这是审核流程里最容易被破坏、也最难被发现的不变量。
+- [ ] **单集链接审核独立成页签。** `AdminReview` 新增「单集链接」页签，走 `review-single-links` 资源与 `/api/review/single-links/:id`；创作者提交的单集封面/播放链接（`linkReview`）在此审核，驳回必须填 `note`、通过走 `mediaReview: true` 并带 `revision`。验证：以 creator 提交一条单集链接 → 管理员在该页签能看到、能驳回（空 note 被拦）与通过。
+- [ ] **审核通过走 `mediaReview`。** 剧集审核通过请求体现在带 `mediaReview: true`（含 extraVideos 的需先查看媒体详情再审批），验收时确认请求体与审核差异表里 extraVideos 一栏一致。
 - [ ] **前台可见性只能在真实数据上验。** 审核通过后，用无痕窗口以游客身份刷新首页与 `/episode/:id`，期望内容出现；驳回后期望消失，且创作者侧能看到驳回理由（状态徽章见 `ReviewStatusBadge`）。前端不做可见性过滤，全部依赖后端返回值。
 - [ ] **仪表盘徽章不是实时的。** `/api/admin/pending-counts` 只在进入仪表盘时取一次，且失败被 `.catch(() => {})` 吞掉，**"0"既可能是真的没有待办，也可能是请求失败**。验证待办数字时请刷新仪表盘，并确认网络面板里该请求是 200。
 
@@ -248,7 +265,7 @@ oxc: { drop: process.env.NODE_ENV === 'production' ? ['console', 'debugger'] : [
 
 - 想真正用它，需要补齐三件事：配置文件、测试目录与脚本（例如 `playwright.config.js` + `e2e/` + `"test:e2e": "playwright test"`），并且要显式 `npx playwright install` 下载浏览器（`playwright` 包本身不再在安装时自动下载）。这些都**尚未存在**，不要凭空执行。
 - 更便宜的第一步是把已有的两道静态门禁搬进 CI：新建一个工作流（或在现有工作流里加 job），跑 `npm ci` + `npm run lint` + `npm run build`。注意现有 `openwiki-update.yml` 的 `add-paths` 只提交 `openwiki`、`AGENTS.md`、工作流自身与 `CLAUDE.md`，**它不是、也不该被当成质量门禁**；质量检查要独立触发（`pull_request` / `push`）。
-- 如果只想补一点点行为覆盖，优先级建议按本页清单的失败代价排序：**419/401 刷新**（会把人踢下线）> **审核对照表字段**（会导致盲审）> **Altcha 校验载荷**（投稿/反馈/举报/友链全被后端拦下，且前端反馈离现场很远）> **PWA 缓存**（用户看到旧数据）。
+- 如果只想补一点点行为覆盖，优先级建议按本页清单的失败代价排序：**419/401 刷新与 429 限流**（会把人踢下线或误登出）> **审核对照表字段与单集链接审核**（会导致盲审）> **Altcha 校验载荷**（投稿/反馈/举报/友链/换绑邮箱全被后端拦下，且前端反馈离现场很远）> **站点版本切换**（modern/classic 样式错乱）> **PWA 缓存**（用户看到旧数据）。
 
 ## 相关页面
 

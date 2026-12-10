@@ -30,16 +30,18 @@ sources:
     resource: repo://src/components/NavBar.jsx
   - id: openwiki-source-9793b3dd98a0e62ec68a07c3
     resource: repo://src/contexts/AuthContext.jsx
+  - id: openwiki-source-7b0e677762ecd65be8cb58ff
+    resource: repo://src/siteVersion.js
   - id: openwiki-source-254119f695d9c1c6bc387805
     resource: repo://src/utils/adminApi.js
   - id: openwiki-source-37ca2d167bb7e856d4f1a11c
     resource: repo://src/utils/axiosConfig.js
   - id: openwiki-source-0772ae522304487a6af3bee6
     resource: repo://src/utils/clearClientData.js
-generated: { by: "workbuddy", at: "2026-12-01T17:27:21.346Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:11:17.720Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:21.346Z
+    at: 2026-12-09T18:11:17.720Z
 ---
 
 # 路由分区与访问守卫
@@ -57,9 +59,11 @@ verified:
 | 公共树 | `pathname` 不以 `/admin` 开头 | `skip-link` → `AnnouncementBanner` → `NavBarErrorBoundary`/`NavBar` → `.container#main-content` → `.page-enter`（`key={location.pathname}`）→ `Suspense` → `Routes` | 26 条扁平路由（含 `*` 兜底） | `path="*"` → `NotFound` |
 | 后台树 | `pathname` 以 `/admin` 开头 | 无前台骨架，只有 `Suspense` → 后台 `Routes` | `/admin` 跳板 + `/admin` 布局路由及其 23 个子路径 | **无** `*` 兜底 |
 
-两个分区之前还有一道共同前置：`initializing` 为真时直接返回一个 `common.loading` 占位页，所以后台页面同样要等 `AuthContext` 的 `GET /api/auth/me` 初始化结束（无论用户是否登录）。`FooterBeian` 与一批全局浮层（`FeedbackModal`、`ThemeColorPicker`、`OfflineIndicator`、`InstallPrompt`、`AnnouncementPopup`、`ForceEmailChange`、`Force2FASetup`、`apiError` 提示条）都只出现在公共分支的返回值里，后台分支一条都不渲染。这个不对称有实际后果，见后文「forceEmailChange 拦截层」。
+两个分区之前还有一道共同前置：`initializing || needsReload` 为真时直接返回一个 `common.loading` 占位页，所以后台页面同样要等 `AuthContext` 的 `GET /api/auth/me` 初始化结束（无论用户是否登录），并且站点版本与路由不匹配时会先整页 reload 再渲染路由。`needsReload` 由 `AppContent` 比较 `document.documentElement.dataset.siteVersion` 与路由应有的版本得出：`/admin` 期望 `classic`、公共页期望首次读取的 `publicVersion`；`publicVersion` 用 `useState` 只读一次，避免其他标签页切换版本时把本页正在填的表单重载掉。`FooterBeian` 与一批全局浮层（`FeedbackModal`、`ThemeColorPicker`、`OfflineIndicator`、`InstallPrompt`、`AnnouncementPopup`、`ForceEmailChange`、`Force2FASetup`、`apiError` 提示条）都只出现在公共分支的返回值里，后台分支一条都不渲染。这个不对称有实际后果，见后文「forceEmailChange 拦截层」。
 
 `.page-enter` 的 `key={location.pathname}` 意味着前台每次换路径都会重新挂载页面组件、重置页面内 state 并重放进入动画；后台分支没有这层包装。
+
+公共分区在 `.container#main-content` 内、`.page-enter` 之前还渲染一个 **站点版本切换器**（`.site-version`）：两个按钮对应 `classic` / `modern`，`aria-pressed` 取自当前 `data-site-version`，点击调用 `switchVersion(name)`（写 `localStorage.homeLayout` 后整页 reload）。后台分支不渲染它，`/admin` 始终走 classic。相关分流机制见[启动链与全局 Provider 树](./boot-and-providers.md)与[架构总览](./overview.md)。
 
 ## 公共路由树
 
