@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-09T18:54:56.573Z",
+  "updatedAt": "2026-12-12T01:18:45.610Z",
   "command": "update",
   "gitHead": "a0292862a3406a96806a19b6616d888df9530b5b",
-  "model": "host-agent/workbuddy",
-  "status": "complete",
+  "model": "dots3-note-prev",
+  "status": "interrupted",
   "language": "zh-CN"
 }
