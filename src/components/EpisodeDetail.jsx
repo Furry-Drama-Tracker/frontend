@@ -215,9 +215,9 @@ const EpisodeDetail = ({ user }) => {
     try {
       const urlObj = new URL(url);
       const h = urlObj.hostname;
+      // 只内嵌哔哩哔哩：YouTube / Niconico 等境外平台不再以 iframe 加载，
+      // 只作为普通外链展示（避免在播放时把用户 IP 与 UA 交给境外站点）。
       const isBilibili = h === 'bilibili.com' || h.endsWith('.bilibili.com') || h === 'b23.tv';
-      const isYoutube = h === 'youtube.com' || h.endsWith('.youtube.com') || h === 'youtu.be';
-      const isNico = h === 'nicovideo.jp' || h.endsWith('.nicovideo.jp');
       if (isBilibili) {
         const bvMatch = url.match(/\/(BV[\w]+)/);
         const aidMatch = url.match(/\/av(\d+)/);
@@ -225,14 +225,6 @@ const EpisodeDetail = ({ user }) => {
         const pageParam = /^[1-9]\d*$/.test(page) ? `&p=${page}` : '';
         if (bvMatch) return `https://player.bilibili.com/player.html?bvid=${bvMatch[1]}&autoplay=0&high_quality=1${pageParam}`;
         if (aidMatch) return `https://player.bilibili.com/player.html?aid=${aidMatch[1]}&autoplay=0&high_quality=1${pageParam}`;
-      }
-      if (isYoutube) {
-        const videoId = url.match(/(?:v=|youtu\.be\/)([\w-]+)/);
-        if (videoId) return `https://www.youtube.com/embed/${videoId[1]}?autoplay=0`;
-      }
-      if (isNico) {
-        const smMatch = url.match(/(sm\d+)/);
-        if (smMatch) return `https://embed.nicovideo.jp/watch/${smMatch[1]}`;
       }
     } catch (e) {}
     return null;
