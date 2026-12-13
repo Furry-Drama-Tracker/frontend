@@ -614,6 +614,7 @@ export default {
     loginDesc: 'Enter a second-factor code to complete login.',
     verify: 'Verify',
     enterCode: 'Enter 6-digit code',
+    stepUpLabel: 'Two-factor code (authenticator or backup code)',
     methodTotp: 'Authenticator',
     methodEmailOtp: 'Email code',
     emailCode: 'Email code',

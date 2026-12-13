@@ -132,7 +132,9 @@ const AdminReview = () => {
     }
   };
 
-  const handleReject = async (id) => {
+  // handleReject 与 approve 同源携带 expectedUpdatedAt（ADR-029：绑定必传，
+  // 缺失即 400 REV0012）。409/400 后刷新表格让管理员看到最新内容。
+  const handleReject = async (episode) => {
     if (!reviewNote.trim()) {
       setError(t('adminReview.rejectReasonRequired'));
       return;
@@ -140,14 +142,15 @@ const AdminReview = () => {
     setError('');
     try {
       await customMutation({
-        url: `/api/review/reject/${id}`,
+        url: `/api/review/reject/${episode._id}`,
         method: 'put',
-        values: { note: reviewNote },
+        values: { note: reviewNote, expectedUpdatedAt: toEpochMs(episode.updatedAt) },
       });
       setReviewNote('');
       refreshTables();
     } catch (err) {
       setError(formatApiError(err, t('adminReview.reviewFailed')));
+      refreshTables();
     }
   };
 
@@ -320,7 +323,7 @@ const AdminReview = () => {
             <Button size="mini" type="primary" onClick={() => handleApprove(episode)}>
               {t('adminReview.approve')}
             </Button>
-            <Button size="mini" status="danger" onClick={() => handleReject(episode._id)}>
+            <Button size="mini" status="danger" onClick={() => handleReject(episode)}>
               {t('adminReview.reject')}
             </Button>
           </Space>
@@ -382,7 +385,7 @@ const AdminReview = () => {
             <Button size="mini" type="primary" onClick={() => handleApprove(episode)}>
               {t('adminReview.approve')}
             </Button>
-            <Button size="mini" status="danger" onClick={() => handleReject(episode._id)}>
+            <Button size="mini" status="danger" onClick={() => handleReject(episode)}>
               {t('adminReview.reject')}
             </Button>
           </Space>

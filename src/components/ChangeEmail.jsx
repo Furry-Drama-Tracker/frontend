@@ -17,12 +17,18 @@ const ChangeEmail = ({ user }) => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [newEmail, setNewEmail] = useState('');
+  const [twoFAToken, setTwoFAToken] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   // altcha PoW：后端 RequestEmailChange 强制校验，页面必须真的把 payload 带上
   // （FDT-04：此前只提交 password/newEmail，被服务端一律 400）。
   const [altchaPayload, setAltchaPayload] = useState(null);
+
+  // 2FA 账户改绑邮箱需第二因素复核（backend ADR-029 / X-a677b815ac）：
+  // 会话+密码攻击者原本可直接夺走邮箱恢复通道。令牌经 x-2fa-token 头传递，
+  // TOTP 或备份码均可。user.twoFactorEnabled 来自 /me（权威源）。
+  const needs2FA = Boolean(user?.twoFactorEnabled);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -31,6 +37,10 @@ const ChangeEmail = ({ user }) => {
 
     if (!password || !newEmail) {
       setError(t('common.requiredFields'));
+      return;
+    }
+    if (needs2FA && !twoFAToken.trim()) {
+      setError(t('twoFactor.enterCode'));
       return;
     }
 
@@ -49,11 +59,15 @@ const ChangeEmail = ({ user }) => {
 
     setLoading(true);
     try {
+      const headers = {
+        ...getAuthHeaders(),
+        ...(needs2FA && twoFAToken.trim() ? { 'x-2fa-token': twoFAToken.trim() } : {}),
+      };
       const res = await axios.post(API.AUTH.REQUEST_EMAIL_CHANGE, {
         password,
         newEmail,
         altcha: altchaPayload
-      }, { headers: getAuthHeaders() });
+      }, { headers });
       setSuccess(res.data.message);
     } catch (err) {
       setError(formatApiError(err, t('common.operationFailed')));
@@ -117,6 +131,19 @@ const ChangeEmail = ({ user }) => {
           <div className="form-group">
             <CaptchaWidget onPayload={setAltchaPayload} />
           </div>
+          {needs2FA && (
+            <div className="form-group">
+              <label>{t('twoFactor.stepUpLabel')}</label>
+              <input
+                value={twoFAToken}
+                onChange={(e) => setTwoFAToken(e.target.value)}
+                placeholder={t('twoFactor.enterCode')}
+                inputMode="text"
+                autoComplete="one-time-code"
+                required
+              />
+            </div>
+          )}
           <div className="form-group" style={{display: 'flex', gap: '10px'}}>
             <button type="submit" disabled={loading || !password || !newEmail}>
               {loading ? t('common.sending') : t('auth.sendVerificationEmail')}

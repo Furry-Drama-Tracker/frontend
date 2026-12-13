@@ -614,6 +614,7 @@ export default {
     loginDesc: '请输入第二因素验证码以完成登录。',
     verify: '验证',
     enterCode: '请输入6位验证码',
+    stepUpLabel: '两步验证码（验证器或备份码）',
     methodTotp: '验证器',
     methodEmailOtp: '邮箱验证码',
     emailCode: '邮箱验证码',

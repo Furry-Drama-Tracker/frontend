@@ -74,6 +74,12 @@ const AdminThemeReview = () => {
     setReviewError('');
   };
 
+  // toEpochMs 把后端 updatedAt（RFC3339 字符串）转为毫秒时间戳；非法输入返回 undefined。
+  const toEpochMs = (value) => {
+    const n = new Date(value).getTime();
+    return Number.isFinite(n) ? n : undefined;
+  };
+
   const handleReview = async () => {
     if (reviewAction === 'reject' && !reviewNote.trim()) {
       setReviewError(t('adminThemeReview.rejectNoteRequired'));
@@ -83,7 +89,13 @@ const AdminThemeReview = () => {
       await reviewTheme({
         url: `/api/themes/${reviewTarget._id}/review`,
         method: 'post',
-        values: { action: reviewAction, note: reviewNote.trim() },
+        // approve 携带 expectedUpdatedAt（ADR-029：内容绑定必传——owner 在管理员
+        // 查看后改了主题 → 409 THM0080，强制重看）；reject 后端不要求绑定。
+        values: {
+          action: reviewAction,
+          note: reviewNote.trim(),
+          ...(reviewAction === 'approve' ? { expectedUpdatedAt: toEpochMs(reviewTarget.updatedAt) } : {}),
+        },
       });
       notify(reviewAction === 'approve'
         ? t('adminThemeReview.approveSuccess', { name: reviewTarget.name })
