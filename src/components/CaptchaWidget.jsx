@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useRef } from 'react';
+import React, { forwardRef, useCallback, useEffect, useRef } from 'react';
 import { useI18n } from '../contexts/I18nContext';
 import { apiUrl } from '../utils/apiBase';
 
@@ -39,11 +39,16 @@ const CaptchaWidget = forwardRef(function CaptchaWidget(
 
   // 保留 ref 转发：Login / Register / VerifyEmail 仍按 ref + 自己的监听在用，
   // 这里同时把节点记到内部 ref，保证新旧两种用法都能拿到同一个元素。
-  const setElementRef = (node) => {
+  //
+  // 必须用 useCallback 固定引用：React 在每次渲染都会对比 callback ref 的
+  // 引用，若它每次都是新函数，重渲染时会先调用旧 ref(null) 再调用新 ref(node)。
+  // 父组件（Login/VerifyEmail/classic Login）的 ref 收到 null 会清空已解出的
+  // payload，导致控件显示已通过、提交时却仍提示「请先完成人机验证」。
+  const setElementRef = useCallback((node) => {
     elementRef.current = node;
     if (typeof ref === 'function') ref(node);
     else if (ref) ref.current = node;
-  };
+  }, [ref]);
 
   return (
     // altcha v3 启动时会清空组件自身属性，theme="cupcake" 挂不住样式选择器；
