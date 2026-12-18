@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { librejsLicense } from './librejs-license.js'
 
 // index.html 里的构建期占位符替换：
 //   __API_BASE_URL__   CSP connect-src、RSS 链接、启动遮罩里的备案号请求都需要提前
@@ -133,7 +134,11 @@ export default defineConfig(({ mode }) => {
           runtimeCaching: []
         },
         devOptions: { enabled: false }
-      })
+      }),
+      // Must stay after VitePWA: wraps PWA-generated sw.js / workbox-*.js once
+      // they exist, while chunks are wrapped earlier so Workbox hashes the
+      // final (licensed) file contents.
+      librejsLicense()
     ],
     resolve: {
       dedupe: ['react', 'react-dom'],

@@ -30,6 +30,7 @@
     <meta name="msapplication-TileColor" content="#6366f1" />
     <link rel="alternate" type="application/rss+xml" title="兽剧聚合平台 - 更新订阅" href="__API_BASE_URL__/api/rss" />
     <script>
+      // @license magnet:?xt=urn:btih:1f739d935676111cfff4b4693e3816e664797050&dn=gpl-3.0.txt GPL-3.0
       // 早期语言检测：在 React 挂载前就根据用户偏好设置 <html lang>，
       // 让浏览器翻译功能在初始加载时就能正确识别页面语言，而非回退到"检测到的语言"。
       (function() {
@@ -49,6 +50,7 @@
           if (m2) m2.setAttribute('content', fullLocale);
         } catch (e) {}
       })();
+      // @license-end
     </script>
   </head>
   <body>
@@ -56,6 +58,7 @@
     <!-- noscript 中英双语：避免浏览器通过纯中文内容误判页面语言 -->
     <noscript>兽剧聚合平台 / Furry Drama Hub — 请启用 JavaScript / Please enable JavaScript to view this site.</noscript>
     <script>
+      // @license magnet:?xt=urn:btih:1f739d935676111cfff4b4693e3816e664797050&dn=gpl-3.0.txt GPL-3.0
       // IE 和不兼容浏览器检测（在 ES Module 加载前运行，使用 ES5 语法保证兼容）
       (function() {
         // JSON polyfill（兼容 IE6/7）
@@ -232,6 +235,7 @@
           xhr.send();
         } catch (e) {}
       })();
+      // @license-end
     </script>
     <script type="module" src="/src/boot.js"></script>
 

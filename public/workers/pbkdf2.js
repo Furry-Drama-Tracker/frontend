@@ -1,3 +1,8 @@
+// @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&dn=expat.txt Expat
+/*!
+ * Altcha (MIT License) — static third-party copy redistributed with the frontend.
+ * Copyright (c) Daniel Regeci, BAU Software s.r.o. See node_modules/altcha/LICENSE.txt.
+ */
 (function() {
   "use strict";
   function bufferStartsWith(buffer, prefix) {
@@ -177,3 +182,4 @@
     deriveKey
   });
 })();
+// @license-end
