@@ -9,6 +9,7 @@ import { SiteSettingsProvider, useSiteSettings } from './contexts/SiteSettingsCo
 import useTranslation from './hooks/useTranslation';
 import { assetUrl } from './utils/apiBase';
 import { stripEmbeddedSuffix, formatErrorMessage, copyText } from './utils/errorMeta';
+import { getPendingLoginNext, clearPendingLoginNext } from './utils/loginNext';
 import NavBar from './components/NavBar';
 import Modal from './components/Modal';
 import AdminErrorBoundary from './components/AdminErrorBoundary';
@@ -408,6 +409,21 @@ function AppContent() {
   const apiErrorTimer = useRef(null);
   const location = useLocation();
 
+  // Finish the forced-2FA / forced-email-change flows on the public app, then
+  // return to admin-ng when the login page was opened with a safe `next` path.
+  const handleForceUpdate = (updates) => {
+    const next = getPendingLoginNext();
+    const merged = {
+      ...(user || {}),
+      ...(typeof updates === 'function' ? updates(user || {}) : updates),
+    };
+    updateUser(updates);
+    if (next && !merged.forceEmailChange && !merged.force2FASetup) {
+      clearPendingLoginNext();
+      window.location.assign(next);
+    }
+  };
+
   const isAdminRoute = location.pathname.startsWith('/admin');
   const version = document.documentElement.dataset.siteVersion;
   // Read the public preference once per document. A switch in another tab
@@ -639,10 +655,10 @@ function AppContent() {
       <InstallPrompt />
       <AnnouncementPopup />
       {user?.forceEmailChange && (
-        <ForceEmailChange onUpdate={updateUser} onLogout={logout} />
+        <ForceEmailChange onUpdate={handleForceUpdate} onLogout={logout} />
       )}
       {user?.force2FASetup && !user?.forceEmailChange && (
-        <Force2FASetup onUpdate={updateUser} onLogout={logout} />
+        <Force2FASetup onUpdate={handleForceUpdate} onLogout={logout} />
       )}
       {apiError && (
         <div style={{

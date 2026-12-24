@@ -55,6 +55,15 @@ Vite proxies `/api` and `/uploads` to `http://localhost:5000` (the backend). If 
 
 **当前状态（2026-11）**：`src/admin-kit/` 已删除；后台外壳、控制台、审核页、友链、剧集回收站、用户与剧集页已使用 Arco 组件，其余页面使用项目自有的 `src/styles/admin.css`（基于 Arco token）。Refine 数据层已接入：`src/utils/refineDataProvider.js` 与 `src/utils/refineAuthProvider.js` 复用 `adminApi`/`axiosConfig.js`，`<Refine>` 在 `AdminLayout.jsx` 内挂载（`syncWithLocation: false`）。上述五页（AdminUsers → AdminEpisodes → AdminEpisodeTrash → AdminFriendLinks → AdminReview）已完成迁移；其余页面仍为手写 fetch，可按需继续。用户列表的角色筛选与创作者剧集搜索因后端暂无对应查询参数，由 dataProvider 在 Refine 内做客户端过滤。
 
+## admin-ng Standalone SPA (2026-12)
+
+- `admin-ng/` 是独立 npm workspace（`@fdt/admin-ng`），挂载在 `/admin-ng/`、构建到 `dist/admin-ng/`；现有 `/admin/*` 与 `src/` 里的旧后台保持不动（用户明确要求）。公共前台继续由根包构建到 `dist/`。
+- 技术栈：Vite 8 + React 19 + Arco Design React 2.66；基础设施用 TypeScript，页面组件沿用现有后台的 JSX 复制件。UI/token 仍来自 `admin-ng/src/styles/admin.css`（从 `src/styles/admin.css` 复制，保持外观冻结）。
+- 单一清单：`admin-ng/src/routes/catalog.ts` 定义路由、菜单分组、页面标题 key 与允许角色；`App.tsx` 据此生成 `<Route>` 和 `RoleRoute`，`AdminLayout.tsx` 据此过滤菜单，`vite.config.ts` 据此生成路由静态壳。新增/调整后台页面时先改 catalog。
+- 认证：`admin-ng/src/auth/AdminSessionContext.tsx` 调 `/api/admin/verify` 与 `/api/auth/me`；401 → 公共 `/login?next=<admin-ng 绝对地址>`，403 → 无权限页，`force2FASetup/forceEmailChange` → 引导到公共前台；后台无登录页。登录回跳的安全校验在 `src/utils/loginNext.js`，覆盖密码/2FA/Passkey/QQ 与强制安全设置完成后的回跳。
+- 构建注意：公共 `vite.config.js` 在 `os.cpus().length === 0` 的受限容器（本机 Android/proot）中把 Workbox 降为 development 模式，绕开 `@rollup/plugin-terser` worker pool `maxWorkers=0` 导致的构建挂起；正常主机仍是 production。公共 PWA 必须保持 `globIgnores: ['admin-ng/**']` 与 `navigateFallbackDenylist` 中的 `/admin-ng` 规则。
+- 测试：本机使用 DocumentDB（不安装 MongoDB）；E2E 至少覆盖 creator/admin/superadmin 三角色的菜单/路由/直接访问与普通 user 的 403 页面；设计与验证记录见 `docs/admin-ng-spa.md`。
+
 ## Third-Party Assets & Licenses（硬性规则）
 
 - **禁止从 IDE 内置库或模板提取资产**（Trae `design_libraries`、OpenCode 内置资源、主题预览页、其他产品截图）。AI 工具可能把这些描述为「成熟设计系统」「借鉴」。提取就是复制，这些库是专有资产。

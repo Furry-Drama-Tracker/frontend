@@ -1,0 +1,455 @@
+import React, { useState } from 'react';
+import { formatApiError } from '../utils/errorMeta';
+import { useCustomMutation, useList, useUpdate } from '@refinedev/core';
+import { Link, useNavigate, useOutletContext } from 'react-router-dom';
+import { assetUrl } from '../utils/apiBase';
+import ImageUploader from './ImageUploader';
+import ReviewStatusBadge from './ReviewStatusBadge';
+import { Button, Popconfirm } from '@arco-design/web-react';
+import { useI18n } from '../contexts/I18nContext';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowLeft, faUser } from '@fortawesome/free-solid-svg-icons';
+
+// 把 socialLinks(Map 或对象) 转为 [{name,url}] 数组
+const linksToArr = (links) => {
+  if (!links) return [];
+  const obj = (typeof links === 'object' && !(links instanceof Map))
+    ? links
+    : Object.fromEntries(links);
+  return Object.entries(obj).map(([name, url]) => ({ name, url }));
+};
+
+const hasPending = (profile) => {
+  const pc = profile?.pendingChanges;
+  if (!pc) return false;
+  return !!(pc.displayName || pc.avatar || pc.bio || (pc.socialLinks && Object.keys(pc.socialLinks).length > 0) || pc.qqGroupLink);
+};
+
+const AdminCreatorProfiles = () => {
+  const { admin } = useOutletContext();
+  const [editingId, setEditingId] = useState(null);
+  const [editForm, setEditForm] = useState({ displayName: '', avatar: '', bio: '', socialLinks: [], qqGroupLink: '' });
+  const [message, setMessage] = useState('');
+  const [messageIsError, setMessageIsError] = useState(false);
+  // 审核相关状态
+  const [reviewingId, setReviewingId] = useState(null);     // 展开待审核修改的 profileId
+  const [rejectNoteMap, setRejectNoteMap] = useState({});   // { [profileId]: note }
+  const navigate = useNavigate();
+  const { t } = useI18n();
+
+  const { query: listQuery, result: listResult } = useList({
+    resource: 'creator-profiles-admin',
+    pagination: { mode: 'off' },
+  });
+
+  const { mutateAsync: updateProfile, mutation: updateMutation } = useUpdate();
+  const { mutateAsync: customMutation, mutation: reviewMutation } = useCustomMutation();
+
+  const profiles = listResult.data || [];
+  const loading = listQuery.isLoading;
+  const saving = updateMutation.isPending;
+  const reviewBusy = reviewMutation.isPending;
+
+  React.useEffect(() => {
+    if (admin && admin.role !== 'superadmin') {
+      navigate('/admin-ng/dashboard', { replace: true });
+    }
+  }, [admin, navigate]);
+
+  const showMessage = (text, isError = false) => {
+    setMessage(text);
+    setMessageIsError(isError);
+  };
+
+  const startEdit = (profile) => {
+    setEditingId(profile._id);
+    const links = profile.socialLinks
+      ? (typeof profile.socialLinks === 'object' && !(profile.socialLinks instanceof Map)
+        ? profile.socialLinks
+        : Object.fromEntries(profile.socialLinks))
+      : {};
+    setEditForm({
+      displayName: profile.displayName || '',
+      avatar: profile.avatar || '',
+      bio: profile.bio || '',
+      socialLinks: Object.entries(links).map(([name, url]) => ({ name, url })),
+      qqGroupLink: profile.qqGroupLink || ''
+    });
+    setMessage('');
+  };
+
+  const handleSave = async () => {
+    try {
+      const linksObj = {};
+      editForm.socialLinks.forEach(item => {
+        if (item.name.trim()) linksObj[item.name.trim()] = item.url.trim();
+      });
+      await updateProfile({
+        resource: 'creator-profiles-admin',
+        id: editingId,
+        values: {
+          displayName: editForm.displayName,
+          avatar: editForm.avatar,
+          bio: editForm.bio,
+          socialLinks: linksObj,
+          qqGroupLink: editForm.qqGroupLink
+        },
+      });
+      showMessage(t('adminCreatorProfiles.saveSuccess'));
+    } catch (err) {
+      showMessage(formatApiError(err, t('adminCreatorProfiles.saveFailed')), true);
+    }
+  };
+
+  // 通过审核：将 pendingChanges 应用到正式字段
+  const handleApprove = async (profileId) => {
+    try {
+      await customMutation({
+        url: `/api/admin/creator-profiles/${profileId}/approve`,
+        method: 'put',
+        values: {},
+      });
+      showMessage(t('adminCreatorProfiles.approveSuccess'));
+      setReviewingId(null);
+      listQuery.refetch();
+    } catch (err) {
+      showMessage(formatApiError(err, t('adminCreatorProfiles.reviewFailed')), true);
+    }
+  };
+
+  // 拒绝审核：保留 pendingChanges 供创作者修改重提，正式字段不变
+  const handleReject = async (profileId) => {
+    try {
+      const note = (rejectNoteMap[profileId] || '').slice(0, 500);
+      await customMutation({
+        url: `/api/admin/creator-profiles/${profileId}/reject`,
+        method: 'put',
+        values: { note },
+      });
+      showMessage(t('adminCreatorProfiles.rejectSuccess'));
+      setReviewingId(null);
+      setRejectNoteMap(prev => ({ ...prev, [profileId]: '' }));
+      listQuery.refetch();
+    } catch (err) {
+      showMessage(formatApiError(err, t('adminCreatorProfiles.reviewFailed')), true);
+    }
+  };
+
+  if (!admin || admin.role !== 'superadmin') return null;
+  if (loading) return <div className="admin-panel"><h2>{t('common.loading')}</h2></div>;
+
+  return (
+    <div className="admin-panel">
+      <div className="admin-page-header">
+        <div>
+          <h1 className="admin-page-title">{t('adminCreatorProfiles.title')}</h1>
+        </div>
+        <div className="admin-page-actions">
+          <button onClick={() => setEditingId(null)} className="btn btn-md btn-outline">
+            <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" /> {t('adminCreatorProfiles.backToList')}
+          </button>
+        </div>
+      </div>
+
+      {editingId ? (
+        <div className="form-container" style={{ maxWidth: '700px', margin: '0 auto' }}>
+          <div className="form-group">
+            <label>{t('adminCreatorProfiles.displayName')}</label>
+            <input
+              type="text"
+              value={editForm.displayName}
+              onChange={(e) => setEditForm({...editForm, displayName: e.target.value})}
+              placeholder={t('adminCreatorProfiles.displayNamePlaceholder')}
+            />
+          </div>
+
+          <div className="form-group">
+            <label>{t('adminCreatorProfiles.avatar')}</label>
+            <ImageUploader
+              value={editForm.avatar}
+              onChange={(avatar) => setEditForm({...editForm, avatar})}
+              label=""
+              aspectRatio={1}
+              outputWidth={200}
+              outputHeight={200}
+            />
+          </div>
+
+          <div className="form-group">
+            <label>{t('adminCreatorProfiles.bio')}</label>
+            <textarea
+              value={editForm.bio}
+              onChange={(e) => setEditForm({...editForm, bio: e.target.value})}
+              placeholder={t('adminCreatorProfiles.bioPlaceholder')}
+              rows={4}
+              style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--card)', color: 'var(--foreground)', border: '1px solid var(--border)', resize: 'vertical' }}
+            />
+          </div>
+
+          <div className="form-group">
+            <label>{t('adminCreatorProfiles.socialLinks')}</label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {editForm.socialLinks.map((item, index) => (
+                <div key={index} style={{
+                  background: 'var(--hover-bg)', border: '1px solid var(--border)',
+                  borderRadius: '8px', padding: '12px'
+                }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>{t('adminCreatorProfiles.linkIndex')} {index + 1}</span>
+                    <button
+                      type="button"
+                      onClick={() => setEditForm({...editForm, socialLinks: editForm.socialLinks.filter((_, i) => i !== index)})}
+                      style={{
+                        background: 'var(--destructive-bg)', border: '1px solid var(--destructive-border)',
+                        color: 'var(--destructive-text)', borderRadius: '6px', padding: '4px 10px',
+                        cursor: 'pointer', fontSize: '12px', lineHeight: 1
+                      }}
+                    >{t('common.delete')}</button>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <input
+                      type="text"
+                      value={item.name}
+                      onChange={(e) => {
+                        const newList = [...editForm.socialLinks];
+                        newList[index] = {...newList[index], name: e.target.value};
+                        setEditForm({...editForm, socialLinks: newList});
+                      }}
+                      placeholder={t('adminCreatorProfiles.platformNamePlaceholder')}
+                      style={{ width: '100%' }}
+                    />
+                    <input
+                      type="text"
+                      value={item.url}
+                      onChange={(e) => {
+                        const newList = [...editForm.socialLinks];
+                        newList[index] = {...newList[index], url: e.target.value};
+                        setEditForm({...editForm, socialLinks: newList});
+                      }}
+                      placeholder={t('adminCreatorProfiles.linkUrlPlaceholder')}
+                      style={{ width: '100%' }}
+                    />
+                  </div>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => setEditForm({...editForm, socialLinks: [...editForm.socialLinks, { name: '', url: '' }]})}
+                style={{
+                  background: 'var(--primary-bg-subtle)', border: '1px dashed var(--primary)',
+                  color: 'var(--primary)', borderRadius: '8px', padding: '10px',
+                  cursor: 'pointer', fontSize: '14px'
+                }}
+              >{t('adminCreatorProfiles.addSocialLink')}</button>
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label>{t('adminCreatorProfiles.qqGroupLink')}</label>
+            <input
+              type="text"
+              value={editForm.qqGroupLink}
+              onChange={(e) => setEditForm({...editForm, qqGroupLink: e.target.value})}
+              placeholder={t('adminCreatorProfiles.qqGroupLinkPlaceholder')}
+            />
+            <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginTop: '4px' }}>{t('adminCreatorProfiles.qqGroupLinkHint')}</p>
+          </div>
+
+          {message && (
+            <div style={{
+              padding: '10px 16px', borderRadius: '8px', marginBottom: '16px',
+              background: messageIsError ? 'var(--destructive-bg)' : 'var(--success-bg)',
+              color: messageIsError ? 'var(--destructive-text)' : 'var(--success-text)',
+              border: `1px solid ${messageIsError ? 'var(--destructive-border)' : 'var(--success-border)'}`
+            }}>{message}</div>
+          )}
+
+          <Button type="primary" onClick={handleSave} loading={saving}>
+            {t('adminCreatorProfiles.saveProfile')}
+          </Button>
+        </div>
+      ) : (
+        <div>
+          {profiles.length === 0 ? (
+            <p style={{ color: 'var(--text-secondary)', textAlign: 'center', padding: '40px' }}>
+              {t('adminCreatorProfiles.noProfiles')}
+            </p>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
+              {profiles.map(profile => {
+                const pending = hasPending(profile);
+                const expanded = reviewingId === profile._id;
+                const pc = profile.pendingChanges || {};
+                const pcLinks = linksToArr(pc.socialLinks);
+                const curLinks = linksToArr(profile.socialLinks);
+                return (
+                <div key={profile._id} style={{
+                  background: 'var(--card)', borderRadius: '12px', padding: '20px',
+                  border: '1px solid var(--border)', transition: 'border-color 0.2s',
+                  borderColor: pending ? 'var(--warning-border)' : 'var(--border)'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+                    {profile.avatar ? (
+                      <img src={assetUrl(profile.avatar)} alt={profile.displayName} style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover' }} />
+                    ) : (
+                      <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'var(--hover-bg-strong)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}><FontAwesomeIcon icon={faUser} aria-hidden="true" /></div>
+                    )}
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <h3 style={{ margin: 0, fontSize: '16px' }}>{profile.displayName}</h3>
+                        <ReviewStatusBadge status={profile.reviewStatus || 'approved'} />
+                      </div>
+                      {profile.creatorId && (
+                        <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: 'var(--text-tertiary)' }}>
+                          {profile.creatorId.username || profile.creatorId.accountId} ({profile.creatorId.email})
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  {profile.bio && (
+                    <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '12px', lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                      {profile.bio}
+                    </p>
+                  )}
+                  {/* 拒绝备注展示 */}
+                  {profile.reviewStatus === 'rejected' && profile.reviewNote && (
+                    <div style={{
+                      padding: '8px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '12px',
+                      background: 'var(--destructive-bg)', color: 'var(--destructive-text)',
+                      border: '1px solid var(--destructive-border)'
+                    }}>
+                      {t('adminCreatorProfiles.reviewNote')}：{profile.reviewNote}
+                    </div>
+                  )}
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: pending ? '8px' : '0' }}>
+                    <button
+                      onClick={() => startEdit(profile)}
+                      style={{
+                        flex: 1, padding: '8px 12px', borderRadius: '8px', cursor: 'pointer',
+                        background: 'var(--primary-bg)', border: '1px solid var(--primary-border)',
+                        color: 'var(--primary-light)', fontSize: '13px', fontWeight: 500
+                      }}
+                    >{t('common.edit')}</button>
+                    {profile.creatorId && (
+                      <Link
+                        to={`/creator/${profile.creatorId._id}`}
+                        style={{
+                          flex: 1, padding: '8px 12px', borderRadius: '8px', cursor: 'pointer',
+                          background: 'var(--hover-bg)', border: '1px solid var(--border)',
+                          color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 500,
+                          textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                        }}
+                      >{t('adminCreatorProfiles.viewPage')}</Link>
+                    )}
+                  </div>
+
+                  {/* 待审核修改入口 */}
+                  {pending && (
+                    <button
+                      onClick={() => setReviewingId(expanded ? null : profile._id)}
+                      style={{
+                        width: '100%', marginTop: '8px', padding: '8px 12px', borderRadius: '8px',
+                        cursor: 'pointer', fontSize: '13px', fontWeight: 500,
+                        background: 'var(--warning-bg)', color: 'var(--warning-text)',
+                        border: '1px solid var(--warning-border)'
+                      }}
+                    >{expanded ? t('adminCreatorProfiles.hidePending') : t('adminCreatorProfiles.viewPending')}</button>
+                  )}
+
+                  {/* 待审核修改对比面板 */}
+                  {pending && expanded && (
+                    <div style={{
+                      marginTop: '12px', padding: '14px', borderRadius: '10px',
+                      background: 'var(--hover-bg)', border: '1px solid var(--border)'
+                    }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                        {/* 当前线上版本 */}
+                        <div>
+                          <p style={{ margin: '0 0 8px 0', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)' }}>{t('adminCreatorProfiles.currentVersion')}</p>
+                          {profile.avatar ? (
+                            <img src={assetUrl(profile.avatar)} alt="" style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', marginBottom: '6px' }} />
+                          ) : (
+                            <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'var(--hover-bg-strong)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', marginBottom: '6px' }}><FontAwesomeIcon icon={faUser} aria-hidden="true" /></div>
+                          )}
+                          <p style={{ margin: '0 0 4px 0', fontSize: '13px', fontWeight: 500 }}>{profile.displayName}</p>
+                          <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: 'var(--text-secondary)', maxHeight: '60px', overflow: 'hidden' }}>{profile.bio || t('adminCreatorProfiles.bioEmpty')}</p>
+                          <p style={{ margin: '4px 0 0 0', fontSize: '11px', color: 'var(--text-tertiary)' }}>
+                            {curLinks.length > 0 ? curLinks.map(l => l.name).join('、') : t('adminCreatorProfiles.linkEmpty')}
+                          </p>
+                          <p style={{ margin: '4px 0 0 0', fontSize: '11px', color: 'var(--text-tertiary)', wordBreak: 'break-all' }}>
+                            {t('adminCreatorProfiles.qqGroupLink')}：{profile.qqGroupLink ? profile.qqGroupLink : t('adminCreatorProfiles.noQqGroup')}
+                          </p>
+                        </div>
+                        {/* 待审核版本 */}
+                        <div style={{ borderLeft: '2px solid var(--warning-border)', paddingLeft: '12px' }}>
+                          <p style={{ margin: '0 0 8px 0', fontSize: '12px', fontWeight: 600, color: 'var(--warning-text)' }}>{t('adminCreatorProfiles.pendingVersion')}</p>
+                          {pc.avatar ? (
+                            <img src={assetUrl(pc.avatar)} alt="" style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', marginBottom: '6px' }} />
+                          ) : (
+                            <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'var(--hover-bg-strong)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', marginBottom: '6px' }}><FontAwesomeIcon icon={faUser} aria-hidden="true" /></div>
+                          )}
+                          <p style={{ margin: '0 0 4px 0', fontSize: '13px', fontWeight: 500 }}>{pc.displayName || '-'}</p>
+                          <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: 'var(--text-secondary)', maxHeight: '60px', overflow: 'hidden' }}>{pc.bio || t('adminCreatorProfiles.bioEmpty')}</p>
+                          <p style={{ margin: '4px 0 0 0', fontSize: '11px', color: 'var(--text-tertiary)' }}>
+                            {pcLinks.length > 0 ? pcLinks.map(l => l.name).join('、') : t('adminCreatorProfiles.linkEmpty')}
+                          </p>
+                          <p style={{ margin: '4px 0 0 0', fontSize: '11px', color: 'var(--text-tertiary)', wordBreak: 'break-all' }}>
+                            {t('adminCreatorProfiles.qqGroupLink')}：{pc.qqGroupLink ? pc.qqGroupLink : t('adminCreatorProfiles.noQqGroup')}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* 拒绝备注输入 */}
+                      <div style={{ marginBottom: '12px' }}>
+                        <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px' }}>{t('adminCreatorProfiles.reviewNote')}</label>
+                        <textarea
+                          value={rejectNoteMap[profile._id] || ''}
+                          onChange={(e) => setRejectNoteMap(prev => ({ ...prev, [profile._id]: e.target.value }))}
+                          placeholder={t('adminCreatorProfiles.reviewNotePlaceholder')}
+                          rows={2}
+                          maxLength={500}
+                          style={{
+                            width: '100%', padding: '8px', borderRadius: '6px', fontSize: '13px',
+                            background: 'var(--card)', color: 'var(--foreground)',
+                            border: '1px solid var(--border)', resize: 'vertical'
+                          }}
+                        />
+                      </div>
+
+                      {/* 审核操作按钮 */}
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <Popconfirm title={t('adminCreatorProfiles.approveConfirm')} onOk={() => handleApprove(profile._id)}>
+                          <Button
+                            long
+                            status="success"
+                            disabled={reviewBusy}
+                            loading={reviewBusy && reviewMutation.variables?.url?.includes(profile._id) && reviewMutation.variables?.url?.includes('approve')}
+                          >
+                            {reviewBusy ? t('adminCreatorProfiles.reviewing') : t('adminCreatorProfiles.approve')}
+                          </Button>
+                        </Popconfirm>
+                        <Popconfirm title={t('adminCreatorProfiles.rejectConfirm')} onOk={() => handleReject(profile._id)}>
+                          <Button
+                            long
+                            status="danger"
+                            disabled={reviewBusy}
+                            loading={reviewBusy && reviewMutation.variables?.url?.includes(profile._id) && reviewMutation.variables?.url?.includes('reject')}
+                          >
+                            {reviewBusy ? t('adminCreatorProfiles.reviewing') : t('adminCreatorProfiles.reject')}
+                          </Button>
+                        </Popconfirm>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );})}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default AdminCreatorProfiles;
+
