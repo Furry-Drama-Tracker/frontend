@@ -1,7 +1,5 @@
-import adminApi from '../utils/adminApi';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { formatApiError } from '../utils/errorMeta';
-import { useCreate, useDelete, useList, useUpdate } from '@refinedev/core';
 import {
   Alert,
   Button,
@@ -17,6 +15,14 @@ import { useOutletContext } from 'react-router-dom';
 import { assetUrl } from '../utils/apiBase';
 import ImageUploader from './ImageUploader';
 import { useI18n } from '../contexts/I18nContext';
+import { useBannersQuery, useWelcomeBannerQuery } from '../features/banners/queries';
+import {
+  useCreateBanner,
+  useDeleteBanner,
+  useUpdateBanner,
+  useUpdateBannerActive,
+  useUpdateWelcomeBanner,
+} from '../features/banners/mutations';
 
 const EMPTY_FORM = { title: '', titleEn: '', subtitle: '', subtitleEn: '', image: '', link: '', order: 0, active: true };
 
@@ -29,16 +35,16 @@ const AdminBanners = () => {
   const [form] = Form.useForm();
   const { t } = useI18n();
 
-  const { query: listQuery, result: listResult } = useList({
-    resource: 'banners',
-    pagination: { mode: 'off' },
-  });
-
-  const { mutateAsync: createBanner, mutation: createMutation } = useCreate();
-  const { mutateAsync: updateBanner, mutation: updateMutation } = useUpdate();
-  const { mutateAsync: deleteBanner, mutation: deleteMutation } = useDelete();
-
-  const banners = listResult.data || [];
+  const {
+    data: banners = [],
+    isLoading,
+    isError: isListError,
+    error: listError,
+  } = useBannersQuery();
+  const createBannerMutation = useCreateBanner();
+  const updateBannerMutation = useUpdateBanner();
+  const updateBannerActiveMutation = useUpdateBannerActive();
+  const deleteBannerMutation = useDeleteBanner();
 
   const openAddForm = () => {
     setError('');
@@ -72,10 +78,10 @@ const AdminBanners = () => {
     const payload = { ...values, order: values.order ?? 0 };
     try {
       if (editingBanner) {
-        await updateBanner({ resource: 'banners', id: editingBanner._id, values: payload });
+        await updateBannerMutation.mutateAsync({ id: editingBanner._id, payload });
         setSuccess(t('adminBanners.editSuccess'));
       } else {
-        await createBanner({ resource: 'banners', values: payload });
+        await createBannerMutation.mutateAsync(payload);
         setSuccess(t('adminBanners.addSuccess'));
       }
       setShowForm(false);
@@ -88,7 +94,7 @@ const AdminBanners = () => {
   const handleDelete = async (id) => {
     setError('');
     try {
-      await deleteBanner({ resource: 'banners', id });
+      await deleteBannerMutation.mutateAsync(id);
       setSuccess(t('adminBanners.deleteSuccess'));
     } catch (err) {
       setError(formatApiError(err, t('adminBanners.deleteFailed')));
@@ -98,7 +104,7 @@ const AdminBanners = () => {
   const handleToggleActive = async (banner) => {
     setError('');
     try {
-      await updateBanner({ resource: 'banners', id: banner._id, values: { active: !banner.active } });
+      await updateBannerActiveMutation.mutateAsync({ id: banner._id, active: !banner.active });
     } catch (err) {
       setError(formatApiError(err, t('adminBanners.operationFailed')));
     }
@@ -117,10 +123,10 @@ const AdminBanners = () => {
         </div>
       </div>
 
-      {(error || listQuery.isError) && (
+      {(error || isListError) && (
         <Alert
           type="error"
-          content={error || formatApiError(listQuery.error, t('adminBanners.title'))}
+          content={error || formatApiError(listError, t('adminBanners.title'))}
           closable
           onClose={() => setError('')}
           style={{ marginBottom: 16 }}
@@ -134,7 +140,7 @@ const AdminBanners = () => {
 
       {banners.length === 0 ? (
         <div style={{ padding: '60px', textAlign: 'center', color: 'var(--color-text-2)', background: 'var(--card)', borderRadius: '12px', border: '1px solid var(--color-border-2)' }}>
-          {listQuery.isLoading ? t('common.loading') : t('adminBanners.noBanners')}
+          {isLoading ? t('common.loading') : t('adminBanners.noBanners')}
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '20px' }}>
@@ -154,11 +160,11 @@ const AdminBanners = () => {
                 </div>
                 <Space size="small" style={{ display: 'flex' }}>
                   <Button size="small" style={{ flex: 1 }} onClick={() => openEditForm(banner)}>{t('adminBanners.edit')}</Button>
-                  <Button size="small" style={{ flex: 1 }} loading={updateMutation.isPending && updateMutation.variables?.id === banner._id} onClick={() => handleToggleActive(banner)}>
+                  <Button size="small" style={{ flex: 1 }} loading={updateBannerActiveMutation.isPending && updateBannerActiveMutation.variables?.id === banner._id} onClick={() => handleToggleActive(banner)}>
                     {banner.active ? t('adminBanners.disable') : t('adminBanners.enable')}
                   </Button>
                   <Popconfirm title={t('adminBanners.deleteConfirm')} onOk={() => handleDelete(banner._id)}>
-                    <Button size="small" status="danger" style={{ flex: 1 }} loading={deleteMutation.isPending && deleteMutation.variables?.id === banner._id}>
+                    <Button size="small" status="danger" style={{ flex: 1 }} loading={deleteBannerMutation.isPending && deleteBannerMutation.variables === banner._id}>
                       {t('adminBanners.delete')}
                     </Button>
                   </Popconfirm>
@@ -231,7 +237,7 @@ const AdminBanners = () => {
             <Button
               type="primary"
               htmlType="submit"
-              loading={createMutation.isPending || updateMutation.isPending}
+              loading={createBannerMutation.isPending || updateBannerMutation.isPending}
             >
               {editingBanner ? t('adminBanners.save') : t('adminBanners.add')}
             </Button>
@@ -263,27 +269,25 @@ export default AdminBanners;
 
 function WelcomeSlot() {
   const { t } = useI18n();
-  const [image, setImage] = useState(null);
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    const controller = new AbortController();
-    adminApi.get('/api/banners/welcome', { signal: controller.signal })
-      .then(res => setImage(res.data.image))
-      .catch(err => {
-        if (!controller.signal.aborted) setError(formatApiError(err, t('adminBanners.operationFailed')));
-      });
-    return () => controller.abort();
-  }, [t]);
+  const {
+    data: welcome,
+    isError: isWelcomeError,
+    error: welcomeError,
+  } = useWelcomeBannerQuery();
+  const updateWelcomeBannerMutation = useUpdateWelcomeBanner();
+  const image = welcome?.image ?? null;
+  const loadError = isWelcomeError
+    ? formatApiError(welcomeError, t('adminBanners.operationFailed'))
+    : '';
 
   const save = async () => {
     setSaving(true);
     setError('');
     try {
-      const res = await adminApi.put('/api/banners/welcome', { image: draft });
-      setImage(res.data.image);
+      await updateWelcomeBannerMutation.mutateAsync(draft);
       setDraft(null);
     } catch (err) {
       setError(formatApiError(err, t('adminBanners.editFailed')));
@@ -304,7 +308,7 @@ function WelcomeSlot() {
         </div>
         <Button disabled={image === null} onClick={() => setDraft(image)}>{t('adminBanners.edit')}</Button>
       </div>
-      {draft === null && error && <Alert type="error" content={error} />}
+      {draft === null && (error || loadError) && <Alert type="error" content={error || loadError} />}
       <Modal title={t('siteVersion.welcome')} visible={draft !== null} unmountOnExit
         onCancel={() => { if (!saving) { setDraft(null); setError(''); } }}
         onOk={save} confirmLoading={saving} okText={t('common.save')}

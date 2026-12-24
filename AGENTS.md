@@ -63,6 +63,7 @@ Vite proxies `/api` and `/uploads` to `http://localhost:5000` (the backend). If 
 - 认证：`admin-ng/src/auth/AdminSessionContext.tsx` 调 `/api/admin/verify` 与 `/api/auth/me`；401 → 公共 `/login?next=<admin-ng 绝对地址>`，403 → 无权限页，`force2FASetup/forceEmailChange` → 引导到公共前台；后台无登录页。登录回跳的安全校验在 `src/utils/loginNext.js`，覆盖密码/2FA/Passkey/QQ 与强制安全设置完成后的回跳。
 - 构建注意：公共 `vite.config.js` 在 `os.cpus().length === 0` 的受限容器（本机 Android/proot）中把 Workbox 降为 development 模式，绕开 `@rollup/plugin-terser` worker pool `maxWorkers=0` 导致的构建挂起；正常主机仍是 production。公共 PWA 必须保持 `globIgnores: ['admin-ng/**']` 与 `navigateFallbackDenylist` 中的 `/admin-ng` 规则。
 - 测试：本机使用 DocumentDB（不安装 MongoDB）；E2E 至少覆盖 creator/admin/superadmin 三角色的菜单/路由/直接访问与普通 user 的 403 页面；设计与验证记录见 `docs/admin-ng-spa.md`。
+- 数据层：`admin-ng` 已移除 Refine，统一用 `admin-ng/src/features/<domain>/{types,schemas,api,queries,mutations}.ts` 的领域 hooks 与 `admin-ng/src/api/http.ts`；服务端状态用 TanStack Query，写入载荷用 Zod 校验，请求仍由 `utils/axiosConfig.js` 的同一 axios 单例处理 cookie/CSRF/刷新。
 
 ## Third-Party Assets & Licenses（硬性规则）
 

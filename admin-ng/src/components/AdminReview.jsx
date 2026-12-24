@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import { formatApiError } from '../utils/errorMeta';
-import { useCustomMutation, useList, useTable } from '@refinedev/core';
-import { useNavigate, useOutletContext } from 'react-router-dom';
 import {
   Alert,
   Button,
@@ -21,6 +19,20 @@ import { useI18n } from '../contexts/I18nContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFilm } from '@fortawesome/free-solid-svg-icons';
 import ReviewStatusBadge from './ReviewStatusBadge';
+import {
+  useAllReviewsQuery,
+  useAssignableReviewsQuery,
+  usePendingReviewsQuery,
+  useReviewCreatorsQuery,
+  useSingleLinkReviewsQuery,
+} from '../features/review/queries';
+import {
+  useApproveReview,
+  useAssignReviewEditor,
+  useDecideSingleLink,
+  useRejectReview,
+  useRemoveReviewEditor,
+} from '../features/review/mutations';
 
 const LinkReviewActions = ({ busy, onDecision }) => {
   const { t } = useI18n();
@@ -41,64 +53,46 @@ const LinkReviewActions = ({ busy, onDecision }) => {
 };
 
 const AdminReview = () => {
-  const { admin } = useOutletContext();
   const [activeTab, setActiveTab] = useState('pending');
   const [reviewNote, setReviewNote] = useState('');
   const [assignEpisodeId, setAssignEpisodeId] = useState('');
   const [assignEditorId, setAssignEditorId] = useState('');
   const [detailEpisode, setDetailEpisode] = useState(null);
   const [error, setError] = useState('');
-  const navigate = useNavigate();
+  const [pendingPage, setPendingPage] = useState(1);
+  const [pendingPageSize, setPendingPageSize] = useState(20);
+  const [linkPage, setLinkPage] = useState(1);
+  const [linkPageSize, setLinkPageSize] = useState(20);
+  const [allPage, setAllPage] = useState(1);
+  const [allPageSize, setAllPageSize] = useState(20);
   const { t, locale } = useI18n();
 
-  React.useEffect(() => {
-    if (admin.role !== 'admin' && admin.role !== 'superadmin') {
-      navigate('/admin-ng/dashboard', { replace: true });
-    }
-  }, [admin, navigate]);
-
-  const pendingTable = useTable({
-    resource: 'review-pending',
-    pagination: { currentPage: 1, pageSize: 20, mode: 'server' },
-    queryOptions: { enabled: activeTab === 'pending' },
+  const pendingQuery = usePendingReviewsQuery(
+    { page: pendingPage, pageSize: pendingPageSize },
+    activeTab === 'pending',
+  );
+  const linksQuery = useSingleLinkReviewsQuery({
+    page: linkPage,
+    pageSize: linkPageSize,
   });
+  const allQuery = useAllReviewsQuery(
+    { page: allPage, pageSize: allPageSize },
+    activeTab === 'all' || activeTab === 'assign',
+  );
+  const assignableQuery = useAssignableReviewsQuery(activeTab === 'assign');
+  const creatorsQuery = useReviewCreatorsQuery();
 
-  const linkTable = useTable({
-    resource: 'review-single-links',
-    pagination: { currentPage: 1, pageSize: 20, mode: 'server' },
-    queryOptions: { enabled: admin.role === 'admin' || admin.role === 'superadmin' },
-  });
+  const approveMutation = useApproveReview();
+  const rejectMutation = useRejectReview();
+  const assignEditorMutation = useAssignReviewEditor();
+  const removeEditorMutation = useRemoveReviewEditor();
+  const decideLinkMutation = useDecideSingleLink();
 
-  const allTable = useTable({
-    resource: 'review-all',
-    pagination: { currentPage: 1, pageSize: 20, mode: 'server' },
-    queryOptions: { enabled: activeTab === 'all' || activeTab === 'assign' },
-  });
-
-  const { result: creatorsResult } = useList({
-    resource: 'creators',
-    pagination: { mode: 'off' },
-  });
-
-  // 权限分配下拉需要全部剧集：allTable 是 server 分页（每页 20 条），
-  // 直接复用会导致下拉只能选到当前页，这里用 fetchAll 资源拉全量
-  const { result: assignableResult } = useList({
-    resource: 'review-all-full',
-    pagination: { mode: 'off' },
-    queryOptions: { enabled: activeTab === 'assign' },
-  });
-
-  const { mutateAsync: customMutation, mutation: customMutationState } = useCustomMutation();
-
-  const pendingEpisodes = pendingTable.result.data || [];
-  const allEpisodes = allTable.result.data || [];
-  const assignableEpisodes = Array.isArray(assignableResult.data) ? assignableResult.data : [];
-  const creators = Array.isArray(creatorsResult.data) ? creatorsResult.data : [];
-
-  const refreshTables = () => {
-    pendingTable.tableQuery.refetch();
-    allTable.tableQuery.refetch();
-  };
+  const pendingEpisodes = pendingQuery.data?.list || [];
+  const linkEpisodes = linksQuery.data?.list || [];
+  const allEpisodes = allQuery.data?.list || [];
+  const assignableEpisodes = Array.isArray(assignableQuery.data) ? assignableQuery.data : [];
+  const creators = Array.isArray(creatorsQuery.data) ? creatorsQuery.data : [];
 
   // toEpochMs 把后端 updatedAt（RFC3339 字符串）转为毫秒时间戳；非法输入返回 undefined
   //（JSON 序列化时剔除，后端对缺省 0 跳过绑定校验）。
@@ -107,9 +101,7 @@ const AdminReview = () => {
     return Number.isFinite(n) ? n : undefined;
   };
 
-  // handleApprove 携带 expectedUpdatedAt（管理员所看内容的 updatedAt 毫秒值）：
-  // 后端据此做审批内容绑定校验——送审内容在查看后被创作者改写 → 409 REV0007，
-  // 强制重新查看（见 backend ADR-022）。409 后刷新表格让管理员看到新内容。
+  // 带附加视频的送审内容需要先打开详情确认，再提交通过。
   const hasVideoReview = (episode) => Boolean(episode.pendingChanges?.extraVideos || episode.extraVideos?.length);
   const handleApprove = async (episode) => {
     if (hasVideoReview(episode) && detailEpisode !== episode) {
@@ -119,21 +111,22 @@ const AdminReview = () => {
     setDetailEpisode(null);
     setError('');
     try {
-      await customMutation({
-        url: `/api/review/approve/${episode._id}`,
-        method: 'put',
-        values: { mediaReview: true, note: reviewNote, expectedUpdatedAt: toEpochMs(episode.updatedAt) },
+      await approveMutation.mutateAsync({
+        id: episode._id,
+        payload: {
+          mediaReview: true,
+          note: reviewNote,
+          expectedUpdatedAt: toEpochMs(episode.updatedAt),
+        },
       });
       setReviewNote('');
-      refreshTables();
     } catch (err) {
       setError(formatApiError(err, t('adminReview.reviewFailed')));
-      refreshTables();
     }
   };
 
   // handleReject 与 approve 同源携带 expectedUpdatedAt（ADR-029：绑定必传，
-  // 缺失即 400 REV0012）。409/400 后刷新表格让管理员看到最新内容。
+  // 缺失即 400 REV0012）。失败后查询失效会刷新表格，让管理员看到最新内容。
   const handleReject = async (episode) => {
     if (!reviewNote.trim()) {
       setError(t('adminReview.rejectReasonRequired'));
@@ -141,16 +134,13 @@ const AdminReview = () => {
     }
     setError('');
     try {
-      await customMutation({
-        url: `/api/review/reject/${episode._id}`,
-        method: 'put',
-        values: { note: reviewNote, expectedUpdatedAt: toEpochMs(episode.updatedAt) },
+      await rejectMutation.mutateAsync({
+        id: episode._id,
+        payload: { note: reviewNote, expectedUpdatedAt: toEpochMs(episode.updatedAt) },
       });
       setReviewNote('');
-      refreshTables();
     } catch (err) {
       setError(formatApiError(err, t('adminReview.reviewFailed')));
-      refreshTables();
     }
   };
 
@@ -161,14 +151,12 @@ const AdminReview = () => {
     }
     setError('');
     try {
-      await customMutation({
-        url: `/api/review/assign-editor/${assignEpisodeId}`,
-        method: 'put',
-        values: { editorId: assignEditorId },
+      await assignEditorMutation.mutateAsync({
+        episodeId: assignEpisodeId,
+        editorId: assignEditorId,
       });
       setAssignEpisodeId('');
       setAssignEditorId('');
-      refreshTables();
     } catch (err) {
       setError(formatApiError(err, t('adminReview.assignFailed')));
     }
@@ -177,17 +165,11 @@ const AdminReview = () => {
   const handleRemoveEditor = async (episodeId, editorId) => {
     setError('');
     try {
-      await customMutation({
-        url: `/api/review/remove-editor/${episodeId}`,
-        method: 'put',
-        values: { editorId },
-      });
-      refreshTables();
+      await removeEditorMutation.mutateAsync({ episodeId, editorId });
     } catch (err) {
       setError(formatApiError(err, t('adminReview.removeFailed')));
     }
   };
-
   const PENDING_DIFF_FIELDS = [
     { key: 'title', label: t('adminEpisodes.titleLabel') },
     { key: 'titleEn', label: t('adminEpisodes.englishName') },
@@ -414,18 +396,20 @@ const AdminReview = () => {
   const decideLinks = async (single, status, note) => {
     setError('');
     try {
-      await customMutation({
-        url: `/api/review/single-links/${single._id}`,
-        method: 'put',
-        values: { mediaReview: true, revision: single.linkReview.revision, status, note: note.trim() },
+      await decideLinkMutation.mutateAsync({
+        id: single._id,
+        payload: {
+          mediaReview: true,
+          revision: single.linkReview.revision,
+          status,
+          note: note.trim(),
+        },
       });
-      if (linkTable.result.data.length === 1 && linkTable.currentPage > 1) {
-        linkTable.setCurrentPage(linkTable.currentPage - 1);
+      if (linkEpisodes.length === 1 && linkPage > 1) {
+        setLinkPage(linkPage - 1);
       }
     } catch (err) {
       setError(formatApiError(err, t('adminReview.reviewFailed')));
-    } finally {
-      linkTable.tableQuery.refetch();
     }
   };
 
@@ -456,13 +440,14 @@ const AdminReview = () => {
     { title: t('adminReview.actions'), width: 220, render: (_, row) => (
       <LinkReviewActions
         key={row.linkReview.revision}
-        busy={customMutationState.isPending}
+        busy={decideLinkMutation.isPending}
         onDecision={(status, note) => decideLinks(row, status, note)}
       />
     ) },
   ];
 
-  const currentQuery = (activeTab === 'links' ? linkTable : activeTab === 'pending' ? pendingTable : allTable).tableQuery;
+  const currentQuery =
+    activeTab === 'links' ? linksQuery : activeTab === 'pending' ? pendingQuery : allQuery;
   const queryError = currentQuery.isError ? formatApiError(currentQuery.error, '') : '';
 
   return (
@@ -474,8 +459,8 @@ const AdminReview = () => {
       </div>
 
       <Tabs activeTab={activeTab} onChange={setActiveTab} className="admin-tabs">
-        <Tabs.TabPane key="pending" title={`${t('adminReview.pendingReview')} (${pendingTable.result.total || 0})`} />
-        <Tabs.TabPane key="links" title={`${t('adminReview.singleLinks')} (${linkTable.result.total || 0})`} />
+        <Tabs.TabPane key="pending" title={`${t('adminReview.pendingReview')} (${pendingQuery.data?.total || 0})`} />
+        <Tabs.TabPane key="links" title={`${t('adminReview.singleLinks')} (${linksQuery.data?.total || 0})`} />
         <Tabs.TabPane key="all" title={t('adminReview.allEpisodes')} />
         <Tabs.TabPane key="assign" title={t('adminReview.permissionAssignment')} />
       </Tabs>
@@ -494,16 +479,19 @@ const AdminReview = () => {
         <>
           <AdminResponsiveTable
             columns={linkColumns}
-            data={linkTable.result.data || []}
-            loading={linkTable.tableQuery.isLoading}
+            data={linkEpisodes}
+            loading={linksQuery.isLoading}
             pagination={false}
           />
-          {linkTable.result.total > linkTable.pageSize && (
+          {(linksQuery.data?.total || 0) > linkPageSize && (
             <Pagination
-              current={linkTable.currentPage}
-              pageSize={linkTable.pageSize}
-              total={linkTable.result.total}
-              onChange={linkTable.setCurrentPage}
+              current={linkPage}
+              pageSize={linkPageSize}
+              total={linksQuery.data?.total || 0}
+              onChange={(page, size) => {
+                setLinkPage(page);
+                setLinkPageSize(size);
+              }}
             />
           )}
         </>
@@ -515,21 +503,21 @@ const AdminReview = () => {
             rowKey="_id"
             columns={pendingColumns}
             data={pendingEpisodes}
-            loading={pendingTable.tableQuery.isLoading}
+            loading={pendingQuery.isLoading}
             pagination={false}
             scroll={{ x: 1000 }}
             noDataElement={<Empty description={t('adminReview.noPendingEpisodes')} />}
           />
-          {(pendingTable.result.total || 0) > 0 && (
+          {(pendingQuery.data?.total || 0) > 0 && (
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
               <Pagination
-                current={pendingTable.currentPage}
-                pageSize={pendingTable.pageSize}
-                total={pendingTable.result.total || 0}
+                current={pendingPage}
+                pageSize={pendingPageSize}
+                total={pendingQuery.data?.total || 0}
                 showTotal
                 onChange={(page, size) => {
-                  pendingTable.setCurrentPage(page);
-                  pendingTable.setPageSize(size);
+                  setPendingPage(page);
+                  setPendingPageSize(size);
                 }}
               />
             </div>
@@ -543,21 +531,21 @@ const AdminReview = () => {
             rowKey="_id"
             columns={allColumns}
             data={allEpisodes}
-            loading={allTable.tableQuery.isLoading}
+            loading={allQuery.isLoading}
             pagination={false}
             scroll={{ x: 900 }}
             noDataElement={<Empty description={t('adminReview.noPendingEpisodes')} />}
           />
-          {(allTable.result.total || 0) > 0 && (
+          {(allQuery.data?.total || 0) > 0 && (
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
               <Pagination
-                current={allTable.currentPage}
-                pageSize={allTable.pageSize}
-                total={allTable.result.total || 0}
+                current={allPage}
+                pageSize={allPageSize}
+                total={allQuery.data?.total || 0}
                 showTotal
                 onChange={(page, size) => {
-                  allTable.setCurrentPage(page);
-                  allTable.setPageSize(size);
+                  setAllPage(page);
+                  setAllPageSize(size);
                 }}
               />
             </div>
@@ -593,7 +581,7 @@ const AdminReview = () => {
               options={creators.map((creator) => ({ value: creator._id, label: creator.username }))}
             />
           </div>
-          <Button type="primary" loading={customMutationState.isPending} onClick={handleAssignEditor}>
+          <Button type="primary" loading={assignEditorMutation.isPending} onClick={handleAssignEditor}>
             {t('adminReview.assignPermission')}
           </Button>
         </div>

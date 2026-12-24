@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { formatApiError } from '../utils/errorMeta';
-import { useCreate, useCustomMutation, useDelete, useList, useUpdate } from '@refinedev/core';
 import {
   Button,
   Checkbox,
@@ -14,6 +13,14 @@ import {
 import { useI18n } from '../contexts/I18nContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBell, faBullhorn, faChartColumn, faDesktop, faEnvelope, faTriangleExclamation, faWandMagicSparkles, faWrench } from '@fortawesome/free-solid-svg-icons';
+import { useAnnouncementsQuery } from '../features/announcements/queries';
+import {
+  useCreateAnnouncement,
+  useDeleteAnnouncement,
+  useSendAnnouncementEmail,
+  useSendAnnouncementNotification,
+  useUpdateAnnouncement,
+} from '../features/announcements/mutations';
 
 const emptyForm = {
   title: '', titleEn: '', content: '', contentEn: '',
@@ -44,19 +51,19 @@ const AdminAnnouncements = () => {
   const [messageIsError, setMessageIsError] = useState(false);
   const [form] = Form.useForm();
 
-  const { query: listQuery, result: listResult } = useList({
-    resource: 'announcements',
-    pagination: { mode: 'off' },
-  });
+  const {
+    data: list = [],
+    isLoading: loading,
+    isError: isListError,
+    error: listError,
+  } = useAnnouncementsQuery();
+  const createAnnouncementMutation = useCreateAnnouncement();
+  const updateAnnouncementMutation = useUpdateAnnouncement();
+  const deleteAnnouncementMutation = useDeleteAnnouncement();
+  const sendEmailMutation = useSendAnnouncementEmail();
+  const sendNotificationMutation = useSendAnnouncementNotification();
 
-  const { mutateAsync: createAnnouncement, mutation: createMutation } = useCreate();
-  const { mutateAsync: updateAnnouncement, mutation: updateMutation } = useUpdate();
-  const { mutateAsync: deleteAnnouncement, mutation: deleteMutation } = useDelete();
-  const { mutateAsync: customMutation, mutation: customMutationState } = useCustomMutation();
-
-  const list = listResult.data || [];
-  const loading = listQuery.isLoading;
-  const saving = createMutation.isPending || updateMutation.isPending;
+  const saving = createAnnouncementMutation.isPending || updateAnnouncementMutation.isPending;
 
   const showMessage = (text, isError = false) => {
     setMessage(text);
@@ -99,9 +106,9 @@ const AdminAnnouncements = () => {
     };
     try {
       if (editing && editing._id) {
-        await updateAnnouncement({ resource: 'announcements', id: editing._id, values: payload });
+        await updateAnnouncementMutation.mutateAsync({ id: editing._id, payload });
       } else {
-        await createAnnouncement({ resource: 'announcements', values: payload });
+        await createAnnouncementMutation.mutateAsync(payload);
       }
       showMessage(t('adminAnnouncements.saveSuccess'));
       setEditing(null);
@@ -112,7 +119,7 @@ const AdminAnnouncements = () => {
 
   const handleDelete = async (id) => {
     try {
-      await deleteAnnouncement({ resource: 'announcements', id });
+      await deleteAnnouncementMutation.mutateAsync(id);
     } catch (e) {
       showMessage(formatApiError(e, t('adminAnnouncements.deleteFailed')), true);
     }
@@ -120,9 +127,8 @@ const AdminAnnouncements = () => {
 
   const handleSendEmail = async (a) => {
     try {
-      const res = await customMutation({ url: `/api/announcements/${a._id}/send-email`, method: 'post', values: {} });
-      showMessage(res.data?.message || t('adminAnnouncements.sendSuccess'));
-      listQuery.refetch();
+      const res = await sendEmailMutation.mutateAsync(a._id);
+      showMessage(res?.message || t('adminAnnouncements.sendSuccess'));
     } catch (e) {
       showMessage(formatApiError(e, t('adminAnnouncements.sendFailed')), true);
     }
@@ -130,9 +136,8 @@ const AdminAnnouncements = () => {
 
   const handleSendNotification = async (a) => {
     try {
-      const res = await customMutation({ url: `/api/announcements/${a._id}/send-notification`, method: 'post', values: {} });
-      showMessage(res.data?.message || t('adminAnnouncements.sendSuccess'));
-      listQuery.refetch();
+      const res = await sendNotificationMutation.mutateAsync(a._id);
+      showMessage(res?.message || t('adminAnnouncements.sendSuccess'));
     } catch (e) {
       showMessage(formatApiError(e, t('adminAnnouncements.sendFailed')), true);
     }
@@ -256,8 +261,8 @@ const AdminAnnouncements = () => {
         </div>
       </div>
 
-      {(messageNode || listQuery.isError) && (
-        messageNode || <AlertLike message={formatApiError(listQuery.error, t('adminAnnouncements.loadFailed'))} isError onClose={() => {}} />
+      {(messageNode || isListError) && (
+        messageNode || <AlertLike message={formatApiError(listError, t('adminAnnouncements.loadFailed'))} isError onClose={() => {}} />
       )}
 
       {loading ? (
@@ -289,7 +294,7 @@ const AdminAnnouncements = () => {
                 <Space size="mini" style={{ flexShrink: 0 }}>
                   <Button size="mini" type="text" onClick={() => startEdit(a)}>{t('common.edit')}</Button>
                   <Popconfirm title={t('adminAnnouncements.confirmDelete')} onOk={() => handleDelete(a._id)}>
-                    <Button size="mini" type="text" status="danger" loading={deleteMutation.isPending && deleteMutation.variables?.id === a._id}>
+                    <Button size="mini" type="text" status="danger" loading={deleteAnnouncementMutation.isPending && deleteAnnouncementMutation.variables === a._id}>
                       {t('common.delete')}
                     </Button>
                   </Popconfirm>
@@ -302,14 +307,14 @@ const AdminAnnouncements = () => {
               <div style={{ display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>
                 {a.sendEmail && !a.emailSent && (
                   <Popconfirm title={t('adminAnnouncements.confirmSendEmail')} onOk={() => handleSendEmail(a)}>
-                    <Button size="mini" loading={customMutationState.isPending && customMutationState.variables?.url?.includes(a._id)}>
+                    <Button size="mini" loading={sendEmailMutation.isPending && sendEmailMutation.variables === a._id}>
                       <FontAwesomeIcon icon={faEnvelope} style={{ fontSize: 12 }} aria-hidden="true" /> {t('adminAnnouncements.sendEmailNow')}
                     </Button>
                   </Popconfirm>
                 )}
                 {a.sendNotification && !a.notificationSent && (
                   <Popconfirm title={t('adminAnnouncements.confirmSendNotification')} onOk={() => handleSendNotification(a)}>
-                    <Button size="mini" loading={customMutationState.isPending && customMutationState.variables?.url?.includes(a._id)}>
+                    <Button size="mini" loading={sendNotificationMutation.isPending && sendNotificationMutation.variables === a._id}>
                       <FontAwesomeIcon icon={faBell} style={{ fontSize: 12 }} aria-hidden="true" /> {t('adminAnnouncements.sendNotificationNow')}
                     </Button>
                   </Popconfirm>

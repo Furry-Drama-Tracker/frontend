@@ -1,6 +1,5 @@
 ﻿import React, { useMemo, useState } from 'react';
 import { formatApiError } from '../utils/errorMeta';
-import { useCreate, useDelete, useList, useTable, useUpdate } from '@refinedev/core';
 import {
   Alert,
   Button,
@@ -19,6 +18,13 @@ import { assetUrl } from '../utils/apiBase';
 import { useI18n } from '../contexts/I18nContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLink } from '@fortawesome/free-solid-svg-icons';
+import { useFriendLinksQuery } from '../features/friendLinks/queries';
+import {
+  useCreateFriendLink,
+  useDeleteFriendLink,
+  useUpdateFriendLink,
+  useUpdateFriendLinkStatus,
+} from '../features/friendLinks/mutations';
 
 const TAB_KEYS = ['pending', 'approved', 'rejected'];
 
@@ -30,45 +36,45 @@ const getStatus = (link) => {
 const AdminFriendLinks = () => {
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState('approved');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [formVisible, setFormVisible] = useState(false);
   const [editingLink, setEditingLink] = useState(null);
   const [error, setError] = useState('');
   const [form] = Form.useForm();
 
-  const { tableQuery, result, currentPage, setCurrentPage, pageSize, setPageSize } = useTable({
-    resource: 'friend-links',
-    pagination: { currentPage: 1, pageSize: 10, mode: 'client' },
-    filters: {
-      permanent: [{ field: 'status', operator: 'eq', value: activeTab }],
-    },
-    sorters: {
-      permanent: [{ field: 'order', order: 'asc' }],
-    },
-  });
+  const { data: allLinksData = [], isLoading } = useFriendLinksQuery();
+  const createMutation = useCreateFriendLink();
+  const updateMutation = useUpdateFriendLink();
+  const reviewMutation = useUpdateFriendLinkStatus();
+  const deleteMutation = useDeleteFriendLink();
 
-  const { query: allLinksQuery, result: allLinksResult } = useList({
-    resource: 'friend-links',
-    pagination: { mode: 'off' },
-    sorters: [{ field: 'order', order: 'asc' }],
-  });
+  // The backend returns all links, so the page keeps sorting (order asc),
+  // status tabs and pagination on the client.
+  const allLinks = useMemo(() => (
+    [...allLinksData].sort((a, b) => {
+      const left = a.order;
+      const right = b.order;
+      if (left === right) return 0;
+      if (left == null) return 1;
+      if (right == null) return -1;
+      return left > right ? 1 : -1;
+    })
+  ), [allLinksData]);
 
-  const { mutateAsync: createLink, mutation: createMutation } = useCreate();
-  const { mutateAsync: updateLink, mutation: updateMutation } = useUpdate();
-  const { mutateAsync: deleteLink, mutation: deleteMutation } = useDelete();
+  const filteredLinks = useMemo(
+    () => allLinks.filter((link) => getStatus(link) === activeTab),
+    [allLinks, activeTab],
+  );
 
-  const links = result.data || [];
-  const allLinks = allLinksResult.data || [];
+  const total = filteredLinks.length;
+  const links = filteredLinks.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const tabCounts = useMemo(() => ({
     pending: allLinks.filter((link) => getStatus(link) === 'pending').length,
     approved: allLinks.filter((link) => getStatus(link) === 'approved').length,
     rejected: allLinks.filter((link) => getStatus(link) === 'rejected').length,
   }), [allLinks]);
-
-  const refresh = () => {
-    tableQuery.refetch();
-    allLinksQuery.refetch();
-  };
 
   const openCreateForm = () => {
     setEditingLink(null);
@@ -110,12 +116,11 @@ const AdminFriendLinks = () => {
     };
     try {
       if (editingLink) {
-        await updateLink({ resource: 'friend-links', id: editingLink._id, values: payload });
+        await updateMutation.mutateAsync({ id: editingLink._id, payload });
       } else {
-        await createLink({ resource: 'friend-links', values: payload });
+        await createMutation.mutateAsync(payload);
       }
       closeForm();
-      refresh();
     } catch (err) {
       setError(formatApiError(err, t('adminFriendLinks.operationFailed')));
     }
@@ -125,8 +130,7 @@ const AdminFriendLinks = () => {
     if (!window.confirm(t('adminFriendLinks.deleteConfirm'))) return;
     setError('');
     try {
-      await deleteLink({ resource: 'friend-links', id });
-      refresh();
+      await deleteMutation.mutateAsync(id);
     } catch (err) {
       setError(formatApiError(err, t('adminFriendLinks.deleteFailed')));
     }
@@ -136,8 +140,7 @@ const AdminFriendLinks = () => {
     if (status === 'rejected' && !window.confirm(t('adminFriendLinks.rejectConfirm'))) return;
     setError('');
     try {
-      await updateLink({ resource: 'friend-links', id, values: { status } });
-      refresh();
+      await reviewMutation.mutateAsync({ id, payload: { status } });
     } catch (err) {
       setError(formatApiError(err, t('adminFriendLinks.reviewFailed')));
     }
@@ -297,7 +300,7 @@ const AdminFriendLinks = () => {
               <Checkbox>{t('adminFriendLinks.active')}</Checkbox>
             </Form.Item>
             <Space>
-              <Button type="primary" htmlType="submit" loading={createMutation.isPending || updateMutation.isPending}>
+              <Button type="primary" htmlType="submit" loading={createMutation.isPending || updateMutation.isPending || reviewMutation.isPending}>
                 {editingLink ? t('adminFriendLinks.saveChanges') : t('adminFriendLinks.add')}
               </Button>
               <Button onClick={closeForm}>{t('adminFriendLinks.cancel')}</Button>
@@ -316,7 +319,7 @@ const AdminFriendLinks = () => {
         rowKey="_id"
         columns={columns}
         data={links}
-        loading={tableQuery.isLoading}
+        loading={isLoading}
         pagination={false}
         scroll={{ x: 900 }}
         noDataElement={
@@ -332,12 +335,12 @@ const AdminFriendLinks = () => {
         }
       />
 
-      {(result.total || 0) > 0 && (
+      {total > 0 && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
           <Pagination
             current={currentPage}
             pageSize={pageSize}
-            total={result.total || 0}
+            total={total}
             showTotal
             sizeCanChange
             onChange={(page, size) => {

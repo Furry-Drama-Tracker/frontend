@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { formatApiError } from '../utils/errorMeta';
-import { useCustomMutation, useTable } from '@refinedev/core';
 import { Alert, Button, Input, Pagination, Space, Tag } from '@arco-design/web-react';
 import { useOutletContext } from 'react-router-dom';
 import { useI18n } from '../contexts/I18nContext';
+import { useReportsQuery } from '../features/reports/queries';
+import { useResolveReport } from '../features/reports/mutations';
 
 const PAGE_SIZE = 10;
 
@@ -12,27 +13,33 @@ const AdminReports = () => {
   const { admin } = useOutletContext();
   const [statusFilter, setStatusFilter] = useState('pending');
   const [error, setError] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
 
-  const { tableQuery, result, currentPage, setCurrentPage } = useTable({
-    resource: 'reports',
-    pagination: { currentPage: 1, pageSize: PAGE_SIZE, mode: 'server' },
-    filters: { permanent: [{ field: 'status', value: statusFilter }] },
+  const {
+    data,
+    isLoading,
+    isError: isListError,
+    error: listError,
+  } = useReportsQuery({
+    page: currentPage,
+    limit: PAGE_SIZE,
+    status: statusFilter || undefined,
   });
 
   // tab 徽标需要独立的 pending 总数（切到其他 tab 后 result.total 是当前 tab 的数）：
   // 在 pending tab 下把 result.total 记录下来供其他 tab 展示
   const [pendingTotal, setPendingTotal] = useState(0);
 
-  const { mutateAsync: resolveReport, mutation: resolveMutation } = useCustomMutation();
+  const resolveReportMutation = useResolveReport();
 
-  const reports = result.data || [];
-  const total = result.total || 0;
+  const reports = data?.reports || [];
+  const total = data?.total || 0;
 
   useEffect(() => {
-    if (statusFilter === 'pending' && !tableQuery.isLoading) {
+    if (statusFilter === 'pending' && !isLoading) {
       setPendingTotal(total);
     }
-  }, [statusFilter, tableQuery.isLoading, total]);
+  }, [statusFilter, isLoading, total]);
 
   const reasonLabels = {
     inappropriate: t('adminReports.reasonInappropriate'),
@@ -50,12 +57,10 @@ const AdminReports = () => {
   const handleResolve = async (report, status, note) => {
     setError('');
     try {
-      await resolveReport({
-        url: `/api/reports/resolve/${report._id}`,
-        method: 'put',
-        values: { status, resolveNote: note },
+      await resolveReportMutation.mutateAsync({
+        id: report._id,
+        payload: { status, resolveNote: note },
       });
-      tableQuery.refetch();
     } catch (err) {
       setError(formatApiError(err, t('adminReports.loading')));
     }
@@ -63,8 +68,8 @@ const AdminReports = () => {
 
   if (!admin) return null;
 
-  const queryError = tableQuery.isError
-    ? formatApiError(tableQuery.error, t('adminReports.loading'))
+  const queryError = isListError
+    ? formatApiError(listError, t('adminReports.loading'))
     : '';
 
   return (
@@ -96,7 +101,7 @@ const AdminReports = () => {
         />
       )}
 
-      {tableQuery.isLoading ? (
+      {isLoading ? (
         <div style={{ textAlign: 'center', padding: '40px', color: 'var(--color-text-2)' }}>{t('adminReports.loading')}</div>
       ) : reports.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '40px', color: 'var(--color-text-2)' }}>{t('adminReports.noReports')}</div>
@@ -111,7 +116,7 @@ const AdminReports = () => {
               locale={locale}
               t={t}
               onResolve={handleResolve}
-              resolving={resolveMutation.isPending && resolveMutation.variables?.url?.includes(r._id)}
+              resolving={resolveReportMutation.isPending && resolveReportMutation.variables?.id === r._id}
             />
           ))}
         </div>

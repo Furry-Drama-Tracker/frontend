@@ -98,6 +98,7 @@ npm run preview    # 本地托管 dist/（不做 /api、/uploads 反代，预览
 ### 独立后台 `admin-ng`（`/admin-ng/*`）
 
 - 与现有 `/admin/*` 并存的独立 SPA，**原 `/admin` 完全保留不动**；构建到 `dist/admin-ng/`，拥有独立入口、样式、i18n、会话守卫和构建流程
+- 数据层已从 Refine 收敛为 TanStack Query 领域 hooks + Zod 写入边界校验，统一走 `axiosConfig.js` 的 cookie/CSRF/刷新拦截器；详细模式见 `docs/admin-ng-spa.md`
 - 复用现有 cookie/CSRF/双 token 认证与 RBAC；无独立登录页，未登录跳公共 `/login?next=<admin-ng 路径>`，403 显示无权限页
 - 沿用当前后台的 `admin.css` token、菜单与操作路径；路由/菜单/角色由 `admin-ng/src/routes/catalog.ts` 单一清单驱动
 - 公共 PWA 不预缓存/不回退 `/admin-ng/`；后台不注册 Service Worker；每个已知后台路由生成静态 `index.html` 壳
@@ -113,7 +114,8 @@ npm run preview    # 本地托管 dist/（不做 /api、/uploads 反代，预览
 | 构建 | Vite 8（Oxc 转换，es2019 目标，生产构建剥离 console/debugger）；admin-ng 为独立 Vite 配置/工作区包 |
 | 路由 | react-router-dom v7，前台/旧后台同树，admin-ng 独立入口（路径前缀 `/admin-ng/`），React.lazy 分包 |
 | 全局状态 | 4 个 React Context（Auth/Theme/I18n/SiteSettings）+ `window` 自定义事件，无外部状态库 |
-| 后台数据层 | Refine（headless，MIT）+ TanStack Query + Arco Design React（MIT） |
+| 旧后台（`/admin`）数据层 | Refine（headless，MIT）+ TanStack Query + Arco Design React（MIT） |
+| `admin-ng` 数据层 | TanStack Query 领域 hooks + Zod 边界校验 + 统一 axios 拦截器 + Arco Design React（MIT） |
 | HTTP | 公共前台全局 axios 单例；admin-ng 独立 axiosConfig（同一语义 + `next` 登录回跳），均处理 CSRF、401/419 自动刷新重试 |
 | 样式 | 纯 CSS 变量主题系统；后台基于 Arco token（`src/styles/admin.css`） |
 | 图标 | Font Awesome + Simple Icons（编译期导入，无运行时图标引擎） |

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { formatApiError } from '../utils/errorMeta';
-import { useTable, useUpdate } from '@refinedev/core';
 import { Alert, Button, Input, Pagination, Tag } from '@arco-design/web-react';
 import { useOutletContext } from 'react-router-dom';
 import { useI18n } from '../contexts/I18nContext';
+import { useFeedbackQuery } from '../features/feedback/queries';
+import { useReplyFeedback } from '../features/feedback/mutations';
 
 const PAGE_SIZE = 20;
 
@@ -15,32 +16,35 @@ const AdminFeedback = () => {
   const [success, setSuccess] = useState('');
   const [replyText, setReplyText] = useState('');
   const [replyingId, setReplyingId] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
 
-  const filters = [];
-  if (statusFilter) filters.push({ field: 'status', value: statusFilter });
-
-  const { tableQuery, result, currentPage, setCurrentPage } = useTable({
-    resource: 'feedback',
-    pagination: { currentPage: 1, pageSize: PAGE_SIZE, mode: 'server' },
-    filters: { permanent: filters },
+  const {
+    data,
+    isLoading,
+    isError: isListError,
+    error: listError,
+  } = useFeedbackQuery({
+    page: currentPage,
+    limit: PAGE_SIZE,
+    status: statusFilter || undefined,
   });
 
-  const { mutateAsync: updateFeedback, mutation: updateMutation } = useUpdate();
+  const replyFeedbackMutation = useReplyFeedback();
 
-  const list = result.data || [];
-  const total = result.total || 0;
+  const list = data?.list || [];
+  const total = data?.total || 0;
 
   // 状态筛选或回复后当前页可能被筛空：回退到第 1 页
   useEffect(() => {
-    if (!tableQuery.isLoading && list.length === 0 && currentPage > 1) {
+    if (!isLoading && list.length === 0 && currentPage > 1) {
       setCurrentPage(1);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tableQuery.isLoading, list.length]);
+  }, [isLoading, list.length]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [statusFilter, setCurrentPage]);
+  }, [statusFilter]);
 
   if (!admin) return null;
 
@@ -48,10 +52,12 @@ const AdminFeedback = () => {
     setError('');
     setSuccess('');
     try {
-      await updateFeedback({ resource: 'feedback', id: fb._id, values: { status: 'replied', reply: replyText } });
+      await replyFeedbackMutation.mutateAsync({
+        id: fb._id,
+        payload: { status: 'replied', reply: replyText },
+      });
       setReplyingId(null);
       setReplyText('');
-      tableQuery.refetch();
       setSuccess(t('adminFeedback.replySent') || t('adminFeedback.send'));
     } catch (err) {
       setError(formatApiError(err, t('adminFeedback.send')));
@@ -63,8 +69,8 @@ const AdminFeedback = () => {
   const statusColors = { pending: 'var(--warning-text)', read: 'var(--info-text)', replied: 'var(--success-text)' };
   const statusBgs = { pending: 'var(--warning-bg)', read: 'var(--info-bg)', replied: 'var(--success-bg)' };
 
-  const queryError = tableQuery.isError
-    ? formatApiError(tableQuery.error, t('adminFeedback.title'))
+  const queryError = isListError
+    ? formatApiError(listError, t('adminFeedback.title'))
     : '';
 
   return (
@@ -100,7 +106,7 @@ const AdminFeedback = () => {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        {tableQuery.isLoading ? (
+        {isLoading ? (
           <p style={{ textAlign: 'center', color: 'var(--color-text-2)', padding: '40px' }}>{t('common.loading')}</p>
         ) : list.map(fb => (
           <div key={fb._id} style={{ background: 'var(--card)', borderRadius: '10px', padding: '16px', border: '1px solid var(--color-border-2)' }}>
@@ -125,7 +131,7 @@ const AdminFeedback = () => {
                 <Button
                   type="primary"
                   size="small"
-                  loading={updateMutation.isPending && updateMutation.variables?.id === fb._id}
+                  loading={replyFeedbackMutation.isPending && replyFeedbackMutation.variables?.id === fb._id}
                   onClick={() => handleReply(fb)}
                 >
                   {t('adminFeedback.send')}
@@ -137,7 +143,7 @@ const AdminFeedback = () => {
             )}
           </div>
         ))}
-        {!tableQuery.isLoading && list.length === 0 && (
+        {!isLoading && list.length === 0 && (
           <p style={{ textAlign: 'center', color: 'var(--color-text-2)', padding: '40px' }}>{t('adminFeedback.noFeedback')}</p>
         )}
       </div>

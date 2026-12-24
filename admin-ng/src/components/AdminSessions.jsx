@@ -1,47 +1,40 @@
 import React, { useMemo, useState } from 'react';
 import { formatApiError } from '../utils/errorMeta';
-import { useCustomMutation, useList } from '@refinedev/core';
 import { Alert, Button, Popconfirm, Space } from '@arco-design/web-react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
 import { useI18n } from '../contexts/I18nContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGlobe, faLaptop, faMobileScreen, faTabletScreenButton } from '@fortawesome/free-solid-svg-icons';
 import { faChrome, faEdge, faFirefoxBrowser, faSafari } from '@fortawesome/free-brands-svg-icons';
+import { useAdminSessionsQuery } from '../features/sessions/queries';
+import { useAdminLogoutSession } from '../features/sessions/mutations';
 
 const AdminSessions = () => {
-  const { admin } = useOutletContext();
   const [filterAdmin, setFilterAdmin] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const navigate = useNavigate();
   const { t, locale } = useI18n();
 
-  const { query: listQuery, result: listResult } = useList({
-    resource: 'sessions',
-    pagination: { mode: 'off' },
-  });
+  const {
+    data: allSessionsData,
+    isLoading,
+    isError,
+    error: listError,
+    refetch,
+  } = useAdminSessionsQuery();
+  const logoutMutation = useAdminLogoutSession();
 
-  const { mutateAsync: customMutation, mutation: logoutMutation } = useCustomMutation();
-
-  const allSessions = listResult.data || [];
+  const allSessions = useMemo(() => allSessionsData || [], [allSessionsData]);
   // 筛选按钮需要全量账号列表，这里在本地过滤
   const sessions = useMemo(
     () => (filterAdmin ? allSessions.filter(s => s.userId === filterAdmin) : allSessions),
     [allSessions, filterAdmin],
   );
 
-  if (admin && admin.role !== 'superadmin') {
-    navigate('/admin-ng/dashboard', { replace: true });
-    return null;
-  }
-  if (!admin) return null;
-
   const handleLogoutSession = async (id) => {
     setError('');
     try {
-      await customMutation({ url: `/api/user-sessions/admin-ng/${id}`, method: 'delete', values: {} });
+      await logoutMutation.mutateAsync({ type: 'session', id });
       setSuccess(t('adminSessions.deviceLoggedOut'));
-      listQuery.refetch();
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError(formatApiError(err, t('adminSessions.operationFailed')));
@@ -51,9 +44,8 @@ const AdminSessions = () => {
   const handleLogoutAllAdmin = async (userId, username) => {
     setError('');
     try {
-      await customMutation({ url: `/api/user-sessions/admin-ng/user/${userId}/all`, method: 'delete', values: {} });
+      await logoutMutation.mutateAsync({ type: 'user', userId });
       setSuccess(t('adminSessions.allDevicesLoggedOut', { username }));
-      listQuery.refetch();
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError(formatApiError(err, t('adminSessions.operationFailed')));
@@ -91,8 +83,8 @@ const AdminSessions = () => {
   };
 
   const uniqueAdmins = [...new Map(allSessions.map(s => [s.userId, { id: s.userId, username: s.username, role: s.userRole }])).values()];
-  const queryError = listQuery.isError
-    ? formatApiError(listQuery.error, t('adminSessions.loadFailed'))
+  const queryError = isError
+    ? formatApiError(listError, t('adminSessions.loadFailed'))
     : '';
 
   return (
@@ -102,7 +94,7 @@ const AdminSessions = () => {
           <h1 className="admin-page-title">{t('adminSessions.deviceManagement')}</h1>
         </div>
         <div className="admin-page-actions">
-          <Button onClick={() => listQuery.refetch()}>{t('adminSessions.refresh')}</Button>
+          <Button onClick={() => refetch()}>{t('adminSessions.refresh')}</Button>
         </div>
       </div>
 
@@ -133,7 +125,7 @@ const AdminSessions = () => {
         ))}
       </div>
 
-      {listQuery.isLoading ? (
+      {isLoading ? (
         <div style={{ textAlign: 'center', padding: '40px', color: 'var(--color-text-2)' }}>{t('adminSessions.loading')}</div>
       ) : sessions.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '40px', color: 'var(--color-text-2)' }}>{t('adminSessions.noLoginRecords')}</div>
@@ -199,7 +191,7 @@ const AdminSessions = () => {
                   <Popconfirm title={t('adminSessions.confirmLogoutDevice')} onOk={() => handleLogoutSession(session._id)}>
                     <Button
                       status="danger"
-                      loading={logoutMutation.isPending && logoutMutation.variables?.url?.includes(session._id)}
+                      loading={logoutMutation.isPending && logoutMutation.variables?.type === 'session' && logoutMutation.variables?.id === session._id}
                     >
                       {t('adminSessions.logout')}
                     </Button>
@@ -208,7 +200,7 @@ const AdminSessions = () => {
                 {session.isActive && !session.isCurrent && (
                   <Popconfirm title={t('adminSessions.confirmLogoutAll', { username: session.username })} onOk={() => handleLogoutAllAdmin(session.userId, session.username)}>
                     <Button
-                      loading={logoutMutation.isPending && logoutMutation.variables?.url?.includes(session.userId)}
+                      loading={logoutMutation.isPending && logoutMutation.variables?.type === 'user' && logoutMutation.variables?.userId === session.userId}
                     >
                       {t('adminSessions.logoutAll')}
                     </Button>

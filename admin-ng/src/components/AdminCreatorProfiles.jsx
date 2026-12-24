@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { formatApiError } from '../utils/errorMeta';
-import { useCustomMutation, useList, useUpdate } from '@refinedev/core';
-import { Link, useNavigate, useOutletContext } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { assetUrl } from '../utils/apiBase';
 import ImageUploader from './ImageUploader';
 import ReviewStatusBadge from './ReviewStatusBadge';
@@ -9,6 +8,11 @@ import { Button, Popconfirm } from '@arco-design/web-react';
 import { useI18n } from '../contexts/I18nContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faUser } from '@fortawesome/free-solid-svg-icons';
+import { useCreatorProfilesQuery } from '../features/creatorProfiles/queries';
+import {
+  useReviewCreatorProfile,
+  useUpdateCreatorProfile,
+} from '../features/creatorProfiles/mutations';
 
 // 把 socialLinks(Map 或对象) 转为 [{name,url}] 数组
 const linksToArr = (links) => {
@@ -26,7 +30,6 @@ const hasPending = (profile) => {
 };
 
 const AdminCreatorProfiles = () => {
-  const { admin } = useOutletContext();
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({ displayName: '', avatar: '', bio: '', socialLinks: [], qqGroupLink: '' });
   const [message, setMessage] = useState('');
@@ -34,27 +37,16 @@ const AdminCreatorProfiles = () => {
   // 审核相关状态
   const [reviewingId, setReviewingId] = useState(null);     // 展开待审核修改的 profileId
   const [rejectNoteMap, setRejectNoteMap] = useState({});   // { [profileId]: note }
-  const navigate = useNavigate();
   const { t } = useI18n();
 
-  const { query: listQuery, result: listResult } = useList({
-    resource: 'creator-profiles-admin',
-    pagination: { mode: 'off' },
-  });
+  const { data: profilesData, isLoading } = useCreatorProfilesQuery();
+  const updateMutation = useUpdateCreatorProfile();
+  const reviewMutation = useReviewCreatorProfile();
 
-  const { mutateAsync: updateProfile, mutation: updateMutation } = useUpdate();
-  const { mutateAsync: customMutation, mutation: reviewMutation } = useCustomMutation();
-
-  const profiles = listResult.data || [];
-  const loading = listQuery.isLoading;
+  const profiles = profilesData || [];
+  const loading = isLoading;
   const saving = updateMutation.isPending;
   const reviewBusy = reviewMutation.isPending;
-
-  React.useEffect(() => {
-    if (admin && admin.role !== 'superadmin') {
-      navigate('/admin-ng/dashboard', { replace: true });
-    }
-  }, [admin, navigate]);
 
   const showMessage = (text, isError = false) => {
     setMessage(text);
@@ -84,10 +76,9 @@ const AdminCreatorProfiles = () => {
       editForm.socialLinks.forEach(item => {
         if (item.name.trim()) linksObj[item.name.trim()] = item.url.trim();
       });
-      await updateProfile({
-        resource: 'creator-profiles-admin',
+      await updateMutation.mutateAsync({
         id: editingId,
-        values: {
+        payload: {
           displayName: editForm.displayName,
           avatar: editForm.avatar,
           bio: editForm.bio,
@@ -104,14 +95,9 @@ const AdminCreatorProfiles = () => {
   // 通过审核：将 pendingChanges 应用到正式字段
   const handleApprove = async (profileId) => {
     try {
-      await customMutation({
-        url: `/api/admin/creator-profiles/${profileId}/approve`,
-        method: 'put',
-        values: {},
-      });
+      await reviewMutation.mutateAsync({ id: profileId, action: 'approve' });
       showMessage(t('adminCreatorProfiles.approveSuccess'));
       setReviewingId(null);
-      listQuery.refetch();
     } catch (err) {
       showMessage(formatApiError(err, t('adminCreatorProfiles.reviewFailed')), true);
     }
@@ -121,21 +107,15 @@ const AdminCreatorProfiles = () => {
   const handleReject = async (profileId) => {
     try {
       const note = (rejectNoteMap[profileId] || '').slice(0, 500);
-      await customMutation({
-        url: `/api/admin/creator-profiles/${profileId}/reject`,
-        method: 'put',
-        values: { note },
-      });
+      await reviewMutation.mutateAsync({ id: profileId, action: 'reject', note });
       showMessage(t('adminCreatorProfiles.rejectSuccess'));
       setReviewingId(null);
       setRejectNoteMap(prev => ({ ...prev, [profileId]: '' }));
-      listQuery.refetch();
     } catch (err) {
       showMessage(formatApiError(err, t('adminCreatorProfiles.reviewFailed')), true);
     }
   };
 
-  if (!admin || admin.role !== 'superadmin') return null;
   if (loading) return <div className="admin-panel"><h2>{t('common.loading')}</h2></div>;
 
   return (
@@ -423,7 +403,7 @@ const AdminCreatorProfiles = () => {
                             long
                             status="success"
                             disabled={reviewBusy}
-                            loading={reviewBusy && reviewMutation.variables?.url?.includes(profile._id) && reviewMutation.variables?.url?.includes('approve')}
+                            loading={reviewBusy && reviewMutation.variables?.id === profile._id && reviewMutation.variables?.action === 'approve'}
                           >
                             {reviewBusy ? t('adminCreatorProfiles.reviewing') : t('adminCreatorProfiles.approve')}
                           </Button>
@@ -433,7 +413,7 @@ const AdminCreatorProfiles = () => {
                             long
                             status="danger"
                             disabled={reviewBusy}
-                            loading={reviewBusy && reviewMutation.variables?.url?.includes(profile._id) && reviewMutation.variables?.url?.includes('reject')}
+                            loading={reviewBusy && reviewMutation.variables?.id === profile._id && reviewMutation.variables?.action === 'reject'}
                           >
                             {reviewBusy ? t('adminCreatorProfiles.reviewing') : t('adminCreatorProfiles.reject')}
                           </Button>
@@ -452,4 +432,3 @@ const AdminCreatorProfiles = () => {
 };
 
 export default AdminCreatorProfiles;
-

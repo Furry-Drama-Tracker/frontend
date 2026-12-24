@@ -1,6 +1,5 @@
 ﻿import React, { useState } from 'react';
 import { formatApiError } from '../utils/errorMeta';
-import { useCustom, useCustomMutation, useDelete, useTable } from '@refinedev/core';
 import {
   Alert,
   Button,
@@ -14,6 +13,14 @@ import {
 import AdminResponsiveTable from './AdminResponsiveTable';
 import { assetUrl } from '../utils/apiBase';
 import { useI18n } from '../contexts/I18nContext';
+import {
+  useEpisodeTrashQuery,
+  useEpisodeVersionsQuery,
+} from '../features/episodeTrash/queries';
+import {
+  usePurgeEpisode,
+  useRestoreEpisode,
+} from '../features/episodeTrash/mutations';
 
 // 剧集回收站（admin/superadmin）：被删除 / 审核拒绝的剧集在此集中管理。
 // 支持查看进入原因与编辑内容日志（版本快照，可回退依据）、
@@ -22,39 +29,32 @@ const AdminEpisodeTrash = () => {
   const { t, locale } = useI18n();
   const [error, setError] = useState('');
   const [versionsFor, setVersionsFor] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
-  const { tableQuery, result, currentPage, setCurrentPage, pageSize, setPageSize } = useTable({
-    resource: 'episode-trash',
-    pagination: { currentPage: 1, pageSize: 20, mode: 'server' },
+  const {
+    data,
+    isFetching,
+    isError: isListError,
+    error: listError,
+  } = useEpisodeTrashQuery({
+    page: currentPage,
+    pageSize,
   });
 
-  const { mutateAsync: restoreEpisode, mutation: restoreMutation } = useCustomMutation();
-  const { mutateAsync: purgeEpisode, mutation: purgeMutation } = useDelete();
+  const restoreMutation = useRestoreEpisode();
+  const purgeMutation = usePurgeEpisode();
 
-  const versionsUrl = versionsFor
-    ? `/api/episode-trash/${versionsFor._id}/versions`
-    : '/api/episode-trash/versions';
+  const versionsQuery = useEpisodeVersionsQuery(versionsFor?._id);
 
-  const { query: versionsQuery, result: versionsResult } = useCustom({
-    url: versionsUrl,
-    method: 'get',
-    queryOptions: { enabled: !!versionsFor },
-  });
-
-  const items = result.data || [];
-  const versions = Array.isArray(versionsResult.data) ? versionsResult.data : [];
-
-  const refresh = () => tableQuery.refetch();
+  const items = data?.list || [];
+  const total = data?.total || 0;
+  const versions = Array.isArray(versionsQuery.data) ? versionsQuery.data : [];
 
   const handleRestore = async (item) => {
     setError('');
     try {
-      await restoreEpisode({
-        url: `/api/episode-trash/${item._id}/restore`,
-        method: 'put',
-        values: {},
-      });
-      refresh();
+      await restoreMutation.mutateAsync(item._id);
     } catch (err) {
       setError(formatApiError(err, t('adminEpisodeTrash.restoreFailed')));
     }
@@ -63,8 +63,7 @@ const AdminEpisodeTrash = () => {
   const handlePurge = async (item) => {
     setError('');
     try {
-      await purgeEpisode({ resource: 'episode-trash', id: item._id });
-      refresh();
+      await purgeMutation.mutateAsync(item._id);
     } catch (err) {
       setError(formatApiError(err, t('adminEpisodeTrash.purgeFailed')));
     }
@@ -139,7 +138,7 @@ const AdminEpisodeTrash = () => {
             okText={t('adminEpisodeTrash.restore')}
             cancelText={t('common.cancel')}
           >
-            <Button size="mini" loading={restoreMutation.isPending && restoreMutation.variables?.url?.includes(item._id)}>
+            <Button size="mini" loading={restoreMutation.isPending && restoreMutation.variables === item._id}>
               {t('adminEpisodeTrash.restore')}
             </Button>
           </Popconfirm>
@@ -153,7 +152,7 @@ const AdminEpisodeTrash = () => {
             <Button
               size="mini"
               status="danger"
-              loading={purgeMutation.isPending && purgeMutation.variables?.id === item._id}
+              loading={purgeMutation.isPending && purgeMutation.variables === item._id}
             >
               {t('adminEpisodeTrash.purge')}
             </Button>
@@ -189,8 +188,8 @@ const AdminEpisodeTrash = () => {
     },
   ];
 
-  const queryError = tableQuery.isError
-    ? formatApiError(tableQuery.error, t('adminEpisodeTrash.loadFailed'))
+  const queryError = isListError
+    ? formatApiError(listError, t('adminEpisodeTrash.loadFailed'))
     : '';
 
   return (
@@ -202,7 +201,7 @@ const AdminEpisodeTrash = () => {
         </div>
         <div className="admin-page-actions">
           <span style={{ color: 'var(--color-text-3)', fontSize: 13 }}>
-            {t('adminEpisodeTrash.totalCount', { total: result.total || 0 })}
+            {t('adminEpisodeTrash.totalCount', { total })}
           </span>
         </div>
       </div>
@@ -221,18 +220,18 @@ const AdminEpisodeTrash = () => {
         rowKey="_id"
         columns={columns}
         data={items}
-        loading={tableQuery.isLoading}
+        loading={isFetching}
         pagination={false}
         scroll={{ x: 950 }}
         noDataElement={<Empty description={t('adminEpisodeTrash.noItems')} />}
       />
 
-      {(result.total || 0) > 0 && (
+      {total > 0 && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
           <Pagination
             current={currentPage}
             pageSize={pageSize}
-            total={result.total || 0}
+            total={total}
             showTotal
             onChange={(page, size) => {
               setCurrentPage(page);

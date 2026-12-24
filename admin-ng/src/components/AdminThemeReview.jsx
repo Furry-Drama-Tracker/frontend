@@ -1,13 +1,14 @@
 import React, { useState, useCallback } from 'react';
 import { formatApiError } from '../utils/errorMeta';
-import { useCustomMutation, useList } from '@refinedev/core';
-import { Link, useNavigate, useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { assetUrl } from '../utils/apiBase';
 import Modal from './Modal';
 import { computeThemeType, themeTypeBadge } from './ThemeEditorModal';
 import { useI18n } from '../contexts/I18nContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faCircleCheck, faCircleXmark, faComment, faSpinner, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { useThemesQuery } from '../features/themeReview/queries';
+import { useReviewTheme } from '../features/themeReview/mutations';
 
 /**
  * AdminThemeReview 主题审批页（/admin-ng/theme-review，superadmin 专用）。
@@ -21,7 +22,6 @@ import { faCheck, faCircleCheck, faCircleXmark, faComment, faSpinner, faXmark } 
 const AdminThemeReview = () => {
   const { admin } = useOutletContext();
   const { t } = useI18n();
-  const navigate = useNavigate();
 
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -38,22 +38,11 @@ const AdminThemeReview = () => {
     setTimeout(() => setSuccess(''), 3000);
   }, []);
 
-  const { query: listQuery, result: listResult } = useList({
-    resource: 'themes',
-    pagination: { mode: 'off' },
-  });
+  const { data: themesData, isLoading: loading } = useThemesQuery();
+  const reviewMutation = useReviewTheme();
 
-  const { mutateAsync: reviewTheme, mutation: reviewMutation } = useCustomMutation();
-
-  const themes = listResult.data || [];
-  const loading = listQuery.isLoading;
+  const themes = themesData || [];
   const reviewing = reviewMutation.isPending;
-
-  React.useEffect(() => {
-    if (admin && admin.role !== 'superadmin') {
-      navigate('/admin-ng/dashboard', { replace: true });
-    }
-  }, [admin, navigate]);
 
   if (!admin) return null;
 
@@ -86,14 +75,13 @@ const AdminThemeReview = () => {
       return;
     }
     try {
-      await reviewTheme({
-        url: `/api/themes/${reviewTarget._id}/review`,
-        method: 'post',
-        // approve 携带 expectedUpdatedAt（ADR-029：内容绑定必传——owner 在管理员
-        // 查看后改了主题 → 409 THM0080，强制重看）；reject 后端不要求绑定。
-        values: {
+      await reviewMutation.mutateAsync({
+        id: reviewTarget._id,
+        payload: {
           action: reviewAction,
           note: reviewNote.trim(),
+          // approve 携带 expectedUpdatedAt（ADR-029：内容绑定必传——owner 在管理员
+          // 查看后改了主题 → 409 THM0080，强制重看）；reject 后端不要求绑定。
           ...(reviewAction === 'approve' ? { expectedUpdatedAt: toEpochMs(reviewTarget.updatedAt) } : {}),
         },
       });
@@ -101,7 +89,6 @@ const AdminThemeReview = () => {
         ? t('adminThemeReview.approveSuccess', { name: reviewTarget.name })
         : t('adminThemeReview.rejectSuccess', { name: reviewTarget.name }));
       setReviewTarget(null);
-      listQuery.refetch();
     } catch (err) {
       setReviewError(formatApiError(err, t('adminThemeReview.reviewFailed')));
     }

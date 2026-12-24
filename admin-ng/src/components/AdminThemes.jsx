@@ -1,11 +1,17 @@
 import React, { useState, useCallback } from 'react';
 import { formatApiError } from '../utils/errorMeta';
-import { useCreate, useCustomMutation, useDelete, useList, useUpdate } from '@refinedev/core';
 import { Link, useOutletContext } from 'react-router-dom';
 import { Popconfirm } from '@arco-design/web-react';
 import { assetUrl } from '../utils/apiBase';
 import ThemeEditorModal, { computeThemeType, themeTypeBadge } from './ThemeEditorModal';
 import { useI18n } from '../contexts/I18nContext';
+import { useThemesQuery } from '../features/themes/queries';
+import {
+  useAdminUpdateTheme,
+  useCreateTheme,
+  useDeleteTheme,
+  useUpdateTheme,
+} from '../features/themes/mutations';
 
 /**
  * AdminThemes 主题管理页（/admin-ng/themes）。
@@ -36,18 +42,14 @@ const AdminThemes = () => {
     setTimeout(() => setSuccess(''), 3000);
   }, []);
 
-  const { query: listQuery, result: listResult } = useList({
-    resource: 'themes',
-    pagination: { mode: 'off' },
-  });
-
-  const { mutateAsync: createTheme, mutation: createMutation } = useCreate();
-  const { mutateAsync: updateTheme, mutation: updateMutation } = useUpdate();
-  const { mutateAsync: adminUpdateTheme, mutation: adminUpdateMutation } = useCustomMutation();
-  const { mutateAsync: deleteTheme, mutation: deleteMutation } = useDelete();
-
-  const themes = listResult.data || [];
-  const loading = listQuery.isLoading;
+  const {
+    data: themes = [],
+    isLoading: loading,
+  } = useThemesQuery();
+  const createThemeMutation = useCreateTheme();
+  const updateThemeMutation = useUpdateTheme();
+  const adminUpdateThemeMutation = useAdminUpdateTheme();
+  const deleteThemeMutation = useDeleteTheme();
 
   if (!admin) return null;
   const isSuper = admin.role === 'superadmin';
@@ -60,11 +62,11 @@ const AdminThemes = () => {
     setSaving(true);
     try {
       if (editingTheme) {
-        await updateTheme({ resource: 'themes', id: editingTheme._id, values: payload });
+        await updateThemeMutation.mutateAsync({ id: editingTheme._id, payload });
         notify(t('adminThemes.updateSuccess'));
       } else {
         // 站点管理员在后台创建的直接是系统主题。
-        await createTheme({ resource: 'themes', values: { ...payload, isSystem: isSuper } });
+        await createThemeMutation.mutateAsync({ ...payload, isSystem: isSuper });
         notify(t('adminThemes.createSuccess'));
       }
       setEditorOpen(false);
@@ -77,7 +79,7 @@ const AdminThemes = () => {
 
   const handleDelete = async (theme) => {
     try {
-      await deleteTheme({ resource: 'themes', id: theme._id });
+      await deleteThemeMutation.mutateAsync(theme._id);
       notify(t('adminThemes.deleteSuccess'));
     } catch (err) {
       setError(formatApiError(err, t('adminThemes.deleteFailed')));
@@ -88,10 +90,9 @@ const AdminThemes = () => {
   // 关闭 = 取消默认（站点可以没有任何默认主题）。
   const handleSetDefault = async (theme, wantDefault) => {
     try {
-      await adminUpdateTheme({
-        url: `/api/themes/${theme._id}/admin`,
-        method: 'put',
-        values: { isDefault: !!wantDefault },
+      await adminUpdateThemeMutation.mutateAsync({
+        id: theme._id,
+        payload: { isDefault: !!wantDefault },
       });
       notify(wantDefault ? t('adminThemes.defaultSuccess') : t('adminThemes.defaultCleared'));
     } catch (err) {
@@ -101,10 +102,9 @@ const AdminThemes = () => {
 
   const handleToggleEnabled = async (theme) => {
     try {
-      await adminUpdateTheme({
-        url: `/api/themes/${theme._id}/admin`,
-        method: 'put',
-        values: { enabled: !theme.enabled },
+      await adminUpdateThemeMutation.mutateAsync({
+        id: theme._id,
+        payload: { enabled: !theme.enabled },
       });
     } catch (err) {
       setError(formatApiError(err, t('adminThemes.opFailed')));
@@ -114,10 +114,9 @@ const AdminThemes = () => {
   const handleToggleSystem = async (theme) => {
     const toSystem = !theme.isSystem;
     try {
-      await adminUpdateTheme({
-        url: `/api/themes/${theme._id}/admin`,
-        method: 'put',
-        values: { isSystem: toSystem },
+      await adminUpdateThemeMutation.mutateAsync({
+        id: theme._id,
+        payload: { isSystem: toSystem },
       });
       notify(t('adminThemes.classChangeSuccess'));
     } catch (err) {

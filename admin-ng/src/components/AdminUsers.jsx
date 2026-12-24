@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { formatApiError } from '../utils/errorMeta';
-import { useCreate, useDelete, useList, useTable, useUpdate } from '@refinedev/core';
 import {
   Alert,
   Button,
@@ -13,12 +12,19 @@ import {
   Space,
   Tag,
 } from '@arco-design/web-react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { useOutletContext } from 'react-router-dom';
 import AdminResponsiveTable from './AdminResponsiveTable';
 import AdminSearchInput from './AdminSearchInput';
 import { useI18n } from '../contexts/I18nContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faDesktop, faGlobe, faMobileScreen, faMobileScreenButton, faSatelliteDish, faShieldHalved, faTabletScreenButton, faUser } from '@fortawesome/free-solid-svg-icons';
+import { useAdminUsersQuery } from '../features/users/queries';
+import {
+  useCreateAdminUser,
+  useDeleteAdminUser,
+  useUpdateAdminUserAccess,
+  useUpdateAdminUserRole,
+} from '../features/users/mutations';
 
 const DEVICE_TYPE_KEY_MAP = {
   mobile: 'adminUsers.mobile',
@@ -53,60 +59,65 @@ const getDeviceIcon = (type) => {
 const AdminUsers = () => {
   const { t, locale } = useI18n();
   const { admin } = useOutletContext();
-  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [showAddForm, setShowAddForm] = useState(false);
   const [detailUser, setDetailUser] = useState(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [form] = Form.useForm();
 
-  const filters = useMemo(() => {
-    const next = [];
-    if (search.trim()) {
-      next.push({ field: 'search', operator: 'contains', value: search.trim() });
-    }
-    if (roleFilter === 'admin') {
-      next.push({ field: 'role', operator: 'in', value: ADMIN_ROLES });
-    } else if (roleFilter === 'user') {
-      next.push({ field: 'role', operator: 'nin', value: ADMIN_ROLES });
-    }
-    return next;
-  }, [search, roleFilter]);
+  const {
+    data: allUsersData = [],
+    isLoading,
+    isError,
+    error: listError,
+  } = useAdminUsersQuery();
+  const createAdminMutation = useCreateAdminUser();
+  const updateRoleMutation = useUpdateAdminUserRole();
+  const updateAccessMutation = useUpdateAdminUserAccess();
+  const deleteMutation = useDeleteAdminUser();
 
-  const { tableQuery, result, currentPage, setCurrentPage, pageSize, setPageSize } = useTable({
-    resource: 'admin-users',
-    pagination: { currentPage: 1, pageSize: 20, mode: 'client' },
-    filters: { permanent: filters },
-    sorters: { permanent: [{ field: 'createdAt', order: 'desc' }] },
-  });
+  // The backend pages admin users; we load every page and keep sorting
+  // (createdAt desc), search/role filtering and pagination on the client.
+  const sortedUsers = useMemo(() => (
+    [...allUsersData].sort((a, b) => {
+      const left = a.createdAt;
+      const right = b.createdAt;
+      if (left === right) return 0;
+      if (left == null) return 1;
+      if (right == null) return -1;
+      return left > right ? -1 : 1;
+    })
+  ), [allUsersData]);
 
-  const { query: allUsersQuery, result: allUsersResult } = useList({
-    resource: 'admin-users',
-    pagination: { mode: 'off' },
-    sorters: [{ field: 'createdAt', order: 'desc' }],
-  });
+  const filteredUsers = useMemo(() => {
+    const keyword = search.trim().toLowerCase();
+    return sortedUsers.filter((user) => {
+      if (keyword) {
+        const matched = ['accountId', 'username', 'email'].some((field) => (
+          String(user[field] ?? '').toLowerCase().includes(keyword)
+        ));
+        if (!matched) return false;
+      }
+      if (roleFilter === 'admin') return ADMIN_ROLES.includes(user.role);
+      if (roleFilter === 'user') return !ADMIN_ROLES.includes(user.role);
+      return true;
+    });
+  }, [sortedUsers, search, roleFilter]);
 
-  const { mutateAsync: createAdmin, mutation: createMutation } = useCreate();
-  const { mutateAsync: updateUser, mutation: updateMutation } = useUpdate();
-  const { mutateAsync: deleteUser, mutation: deleteMutation } = useDelete();
-
-  const users = result.data || [];
-  const allUsers = allUsersResult.data || [];
+  const allUsers = sortedUsers;
+  const total = filteredUsers.length;
+  const users = filteredUsers.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const adminCount = allUsers.filter((user) => ADMIN_ROLES.includes(user.role)).length;
   const normalCount = allUsers.length - adminCount;
 
   useEffect(() => {
-    if (admin.role !== 'superadmin') {
-      navigate('/admin-ng/dashboard', { replace: true });
-    }
-  }, [admin, navigate]);
-
-  useEffect(() => {
     setCurrentPage(1);
-  }, [search, roleFilter, setCurrentPage]);
+  }, [search, roleFilter]);
 
   if (!admin) return null;
 
@@ -123,11 +134,6 @@ const AdminUsers = () => {
     return key ? t(key) : type;
   };
 
-  const refreshAll = () => {
-    tableQuery.refetch();
-    allUsersQuery.refetch();
-  };
-
   const openAddForm = () => {
     setError('');
     setSuccess('');
@@ -140,10 +146,9 @@ const AdminUsers = () => {
     setError('');
     setSuccess('');
     try {
-      await createAdmin({ resource: 'admin-users', values });
+      await createAdminMutation.mutateAsync(values);
       setShowAddForm(false);
       setSuccess(t('adminUsers.adminCreated'));
-      refreshAll();
     } catch (err) {
       setError(formatApiError(err, t('adminUsers.createFailed')));
     }
@@ -160,24 +165,27 @@ const AdminUsers = () => {
     const roleEndpointRequired =
       newRole === 'superadmin' || user.role === 'superadmin' || user.role === 'creator' || newRole === 'creator';
 
-    let endpoint = `/api/admin/role/${user._id}`;
-    let values = { role: newRole };
+    let useAccessEndpoint = false;
+    let adminAccess = false;
     let successMessage = t('adminUsers.roleUpdated');
 
     if (!roleEndpointRequired && newRole === 'user') {
-      endpoint = `/api/admin/user-admin-access/${user._id}`;
-      values = { adminAccess: false };
+      useAccessEndpoint = true;
+      adminAccess = false;
       successMessage = t('adminUsers.accessRevoked');
     } else if (!roleEndpointRequired && user.role === 'user' && newRole === 'admin') {
-      endpoint = `/api/admin/user-admin-access/${user._id}`;
-      values = { adminAccess: true };
+      useAccessEndpoint = true;
+      adminAccess = true;
       successMessage = t('adminUsers.accessGranted');
     }
 
     try {
-      await updateUser({ resource: 'admin-users', id: user._id, values, meta: { endpoint } });
+      if (useAccessEndpoint) {
+        await updateAccessMutation.mutateAsync({ id: user._id, payload: { adminAccess } });
+      } else {
+        await updateRoleMutation.mutateAsync({ id: user._id, payload: { role: newRole } });
+      }
       setSuccess(successMessage);
-      refreshAll();
     } catch (err) {
       setError(formatApiError(err, t('adminUsers.operationFailed')));
     }
@@ -192,17 +200,16 @@ const AdminUsers = () => {
     setError('');
     setSuccess('');
     try {
-      await deleteUser({ resource: 'admin-users', id: userId });
+      await deleteMutation.mutateAsync(userId);
       setSuccess(t('adminUsers.userDeleted'));
-      refreshAll();
     } catch (err) {
       setError(formatApiError(err, t('adminUsers.deleteFailed')));
     }
   };
 
   const hasFilters = !!search.trim() || roleFilter !== 'all';
-  const queryError = tableQuery.isError
-    ? formatApiError(tableQuery.error, t('adminUsers.operationFailed'))
+  const queryError = isError
+    ? formatApiError(listError, t('adminUsers.operationFailed'))
     : '';
 
   if (showAddForm) {
@@ -238,7 +245,7 @@ const AdminUsers = () => {
               />
             </Form.Item>
             {error && <Alert type="error" content={error} style={{ marginBottom: 16 }} />}
-            <Button type="primary" htmlType="submit" loading={createMutation.isPending}>
+            <Button type="primary" htmlType="submit" loading={createAdminMutation.isPending}>
               {t('adminUsers.add')}
             </Button>
           </Form>
@@ -327,7 +334,7 @@ const AdminUsers = () => {
               size="mini"
               type="text"
               status="danger"
-              loading={deleteMutation.isPending && deleteMutation.variables?.id === user._id}
+              loading={deleteMutation.isPending && deleteMutation.variables === user._id}
               onClick={() => handleDeleteUser(user._id)}
             >
               {t('adminUsers.delete')}
@@ -344,7 +351,7 @@ const AdminUsers = () => {
         <div>
           <h1 className="admin-page-title">{t('adminUsers.accountList')}</h1>
           <p className="admin-page-desc">
-            {t('adminUsers.accountCount', { count: result.total || 0 })} ·{' '}
+            {t('adminUsers.accountCount', { count: total })} ·{' '}
             {t('adminUsers.adminCountLabel', { count: adminCount })} / {t('adminUsers.userCountLabel', { count: normalCount })}
           </p>
         </div>
@@ -401,7 +408,7 @@ const AdminUsers = () => {
         rowKey="_id"
         columns={columns}
         data={users}
-        loading={tableQuery.isLoading || updateMutation.isPending}
+        loading={isLoading || updateRoleMutation.isPending || updateAccessMutation.isPending}
         pagination={false}
         scroll={{ x: 800 }}
         noDataElement={
@@ -409,12 +416,12 @@ const AdminUsers = () => {
         }
       />
 
-      {(result.total || 0) > 0 && (
+      {total > 0 && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
           <Pagination
             current={currentPage}
             pageSize={pageSize}
-            total={result.total || 0}
+            total={total}
             showTotal
             sizeCanChange
             onChange={(page, size) => {

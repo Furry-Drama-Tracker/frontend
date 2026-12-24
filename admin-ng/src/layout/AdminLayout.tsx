@@ -3,7 +3,6 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Button, ConfigProvider, Dropdown, Layout, Menu } from '@arco-design/web-react'
 import zhCN from '@arco-design/web-react/es/locale/zh-CN'
 import enUS from '@arco-design/web-react/es/locale/en-US'
-import { Refine } from '@refinedev/core'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faBars, faEllipsis } from '@fortawesome/free-solid-svg-icons'
 import adminApi from '../utils/adminApi'
@@ -13,8 +12,6 @@ import { publicUrl } from '../utils/publicSite'
 import { useI18n } from '../contexts/I18nContext'
 import { useSiteSettings } from '../contexts/SiteSettingsContext'
 import useTranslation from '../hooks/useTranslation'
-import dataProvider from '../utils/refineDataProvider'
-import authProvider from '../utils/refineAuthProvider'
 import { useAdminSession } from '../auth/AdminSessionContext'
 import { queryClient } from '../api/queryClient'
 import {
@@ -124,130 +121,118 @@ const AdminLayout = () => {
 
   return (
     <ConfigProvider locale={arcoLocale}>
-      <Refine
-        dataProvider={dataProvider as any}
-        authProvider={authProvider as any}
-        options={{
-          syncWithLocation: false,
-          disableTelemetry: true,
-          warnWhenUnsavedChanges: false,
-          mutationMode: 'pessimistic',
-          reactQuery: { clientConfig: queryClient },
-        }}
-      >
-        <Layout className="admin-shell admin-app">
-          <Layout.Header className="admin-topbar">
-            <div className="admin-topbar-left">
+      <Layout className="admin-shell admin-app">
+        <Layout.Header className="admin-topbar">
+          <div className="admin-topbar-left">
+            <Button
+              type="text"
+              className="admin-icon-btn"
+              onClick={() => setCollapsed((value) => !value)}
+              aria-label={t('nav.menu')}
+              aria-expanded={!collapsed}
+              icon={<FontAwesomeIcon icon={faBars} style={{ fontSize: 16 }} aria-hidden="true" />}
+            />
+            <Link className="admin-brand" to="/admin-ng/dashboard">
+              {siteSettings?.navLogo ? (
+                <img
+                  className="admin-brand-mark"
+                  src={assetUrl(siteSettings.navLogo)}
+                  alt=""
+                  style={{ objectFit: 'cover' }}
+                />
+              ) : (
+                <span className="admin-brand-mark" aria-hidden="true">
+                  兽
+                </span>
+              )}
+              <span className="admin-brand-name">
+                {getLocalizedContent(siteSettings || {}, 'siteName') || t('site.defaultName')}
+              </span>
+              <span className="admin-brand-sub">{t('adminLayout.adminBackend')}</span>
+            </Link>
+          </div>
+
+          <div className="admin-topbar-right">
+            <a className="admin-topbar-link" href={publicUrl('/')}>
+              {t('adminLayout.websiteHome')}
+            </a>
+            <span className="admin-user" title={adminName}>
+              {adminName}
+            </span>
+            <Button
+              type="primary"
+              className="admin-console-btn"
+              onClick={() => navigate('/admin-ng/dashboard')}
+            >
+              {t('adminLayout.consoleHome')}
+            </Button>
+            <Dropdown
+              trigger="click"
+              position="br"
+              droplist={
+                <Menu
+                  onClickMenuItem={(key) => {
+                    if (key === 'site') {
+                      window.location.href = publicUrl('/')
+                    } else {
+                      navigate('/admin-ng/dashboard')
+                    }
+                  }}
+                >
+                  <Menu.Item key="site">{t('adminLayout.websiteHome')}</Menu.Item>
+                  <Menu.Item key="console">{t('adminLayout.consoleHome')}</Menu.Item>
+                </Menu>
+              }
+            >
               <Button
                 type="text"
-                className="admin-icon-btn"
-                onClick={() => setCollapsed((value) => !value)}
-                aria-label={t('nav.menu')}
-                aria-expanded={!collapsed}
-                icon={<FontAwesomeIcon icon={faBars} style={{ fontSize: 16 }} aria-hidden="true" />}
+                className="admin-icon-btn admin-mobile-more"
+                aria-label={t('nav.more')}
+                icon={<FontAwesomeIcon icon={faEllipsis} aria-hidden="true" />}
               />
-              <Link className="admin-brand" to="/admin-ng/dashboard">
-                {siteSettings?.navLogo ? (
-                  <img
-                    className="admin-brand-mark"
-                    src={assetUrl(siteSettings.navLogo)}
-                    alt=""
-                    style={{ objectFit: 'cover' }}
-                  />
-                ) : (
-                  <span className="admin-brand-mark" aria-hidden="true">
-                    兽
-                  </span>
-                )}
-                <span className="admin-brand-name">
-                  {getLocalizedContent(siteSettings || {}, 'siteName') || t('site.defaultName')}
-                </span>
-                <span className="admin-brand-sub">{t('adminLayout.adminBackend')}</span>
-              </Link>
-            </div>
+            </Dropdown>
+            <Button status="danger" className="admin-logout-btn" onClick={handleLogout}>
+              {t('adminLayout.logout')}
+            </Button>
+          </div>
+        </Layout.Header>
 
-            <div className="admin-topbar-right">
-              <a className="admin-topbar-link" href={publicUrl('/')}>
-                {t('adminLayout.websiteHome')}
-              </a>
-              <span className="admin-user" title={adminName}>
-                {adminName}
-              </span>
-              <Button
-                type="primary"
-                className="admin-console-btn"
-                onClick={() => navigate('/admin-ng/dashboard')}
-              >
-                {t('adminLayout.consoleHome')}
-              </Button>
-              <Dropdown
-                trigger="click"
-                position="br"
-                droplist={
-                  <Menu
-                    onClickMenuItem={(key) => {
-                      if (key === 'site') {
-                        window.location.href = publicUrl('/')
-                      } else {
-                        navigate('/admin-ng/dashboard')
-                      }
-                    }}
-                  >
-                    <Menu.Item key="site">{t('adminLayout.websiteHome')}</Menu.Item>
-                    <Menu.Item key="console">{t('adminLayout.consoleHome')}</Menu.Item>
-                  </Menu>
-                }
-              >
-                <Button
-                  type="text"
-                  className="admin-icon-btn admin-mobile-more"
-                  aria-label={t('nav.more')}
-                  icon={<FontAwesomeIcon icon={faEllipsis} aria-hidden="true" />}
-                />
-              </Dropdown>
-              <Button status="danger" className="admin-logout-btn" onClick={handleLogout}>
-                {t('adminLayout.logout')}
-              </Button>
-            </div>
-          </Layout.Header>
-
-          <Layout className="admin-body">
-            <Layout.Sider
-              className="admin-sider"
-              width={224}
-              collapsed={collapsed}
-              collapsedWidth={0}
-              trigger={null}
+        <Layout className="admin-body">
+          <Layout.Sider
+            className="admin-sider"
+            width={224}
+            collapsed={collapsed}
+            collapsedWidth={0}
+            trigger={null}
+          >
+            <Menu
+              mode="vertical"
+              selectedKeys={[selectedPath]}
+              onClickMenuItem={handleMenuClick}
             >
-              <Menu
-                mode="vertical"
-                selectedKeys={[selectedPath]}
-                onClickMenuItem={handleMenuClick}
-              >
-                {groups.map((group) => (
-                  <Menu.ItemGroup key={group.key} title={group.title}>
-                    {group.items.map((item) => (
-                      <Menu.Item key={item.path}>{t(item.titleKey)}</Menu.Item>
-                    ))}
-                  </Menu.ItemGroup>
-                ))}
-              </Menu>
-            </Layout.Sider>
+              {groups.map((group) => (
+                <Menu.ItemGroup key={group.key} title={group.title}>
+                  {group.items.map((item) => (
+                    <Menu.Item key={item.path}>{t(item.titleKey)}</Menu.Item>
+                  ))}
+                </Menu.ItemGroup>
+              ))}
+            </Menu>
+          </Layout.Sider>
 
-            {!collapsed && (
-              <div
-                className="admin-sider-backdrop"
-                onClick={() => setCollapsed(true)}
-                aria-hidden="true"
-              />
-            )}
+          {!collapsed && (
+            <div
+              className="admin-sider-backdrop"
+              onClick={() => setCollapsed(true)}
+              aria-hidden="true"
+            />
+          )}
 
-            <Layout.Content className="admin-content" key={location.pathname}>
-              <Outlet context={{ admin }} />
-            </Layout.Content>
-          </Layout>
+          <Layout.Content className="admin-content" key={location.pathname}>
+            <Outlet context={{ admin }} />
+          </Layout.Content>
         </Layout>
-      </Refine>
+      </Layout>
     </ConfigProvider>
   )
 }

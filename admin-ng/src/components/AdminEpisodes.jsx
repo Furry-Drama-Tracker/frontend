@@ -1,6 +1,5 @@
-﻿import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { formatApiError } from '../utils/errorMeta';
-import { useCreate, useCustomMutation, useDelete, useList, useOne, useTable, useUpdate } from '@refinedev/core';
 import { useOutletContext } from 'react-router-dom';
 import {
   Alert,
@@ -25,6 +24,24 @@ import ReviewStatusBadge from './ReviewStatusBadge';
 import useMediaQuery from '../hooks/useMediaQuery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBell, faFilm, faGripVertical } from '@fortawesome/free-solid-svg-icons';
+import {
+  filterCreatorEpisodes,
+  useAdminEpisodesQuery,
+  useEpisodeDetailQuery,
+  useEpisodeCreatorsQuery,
+  useMyEpisodesQuery,
+} from '../features/episodes/queries';
+import { useCategoriesQuery } from '../features/categories/queries';
+import {
+  useCreateEpisode,
+  useCreateSingleEpisode,
+  useDeleteEpisode,
+  useDeleteSingleEpisode,
+  useReorderSingleEpisodes,
+  useResubmitEpisode,
+  useUpdateEpisode,
+  useUpdateSingleEpisode,
+} from '../features/episodes/mutations';
 
 // Keep uploads attached to their row if another video is removed mid-upload.
 let nextVideoKey = 0;
@@ -82,57 +99,64 @@ const AdminEpisodes = () => {
   const [newSingleEpisode, setNewSingleEpisode] = useState(EMPTY_SINGLE_EPISODE);
   const [error, setError] = useState('');
   const [historyEpisodeId, setHistoryEpisodeId] = useState(null);
+  const [episodesPage, setEpisodesPage] = useState(1);
+  const [episodesPageSize, setEpisodesPageSize] = useState(20);
 
   const isCreator = admin?.role === 'creator';
-  const episodesResource = isCreator ? 'my-episodes' : 'episodes';
+  const searchKeyword = episodesSearch.trim();
 
-  const listFilters = useMemo(() => (
-    episodesSearch.trim()
-      ? [{ field: 'search', operator: 'contains', value: episodesSearch.trim() }]
-      : []
-  ), [episodesSearch]);
+  const adminEpisodesQuery = useAdminEpisodesQuery(
+    { page: episodesPage, pageSize: episodesPageSize, search: searchKeyword || undefined },
+    !isCreator,
+  );
+  const myEpisodesQuery = useMyEpisodesQuery(isCreator);
+  const singleEpisodeQuery = useEpisodeDetailQuery(editingEpisode?._id);
+  const categoriesQuery = useCategoriesQuery();
+  const creatorsQuery = useEpisodeCreatorsQuery(!isCreator);
 
-  const episodesTable = useTable({
-    resource: episodesResource,
-    pagination: { currentPage: 1, pageSize: 20, mode: isCreator ? 'client' : 'server' },
-    filters: { permanent: listFilters },
-    sorters: { permanent: [{ field: 'updatedAt', order: 'desc' }] },
-  });
+  const createEpisodeMutation = useCreateEpisode();
+  const updateEpisodeMutation = useUpdateEpisode();
+  const deleteEpisodeMutation = useDeleteEpisode();
+  const resubmitEpisodeMutation = useResubmitEpisode();
+  const createSingleEpisodeMutation = useCreateSingleEpisode();
+  const updateSingleEpisodeMutation = useUpdateSingleEpisode();
+  const deleteSingleEpisodeMutation = useDeleteSingleEpisode();
+  const reorderSingleEpisodesMutation = useReorderSingleEpisodes();
+  const singleEpisodeSaving =
+    createSingleEpisodeMutation.isPending || updateSingleEpisodeMutation.isPending;
 
-  const { result: categoriesResult } = useList({
-    resource: 'categories',
-    pagination: { mode: 'off' },
-  });
+  const myEpisodes = myEpisodesQuery.data || [];
+  const filteredMyEpisodes = useMemo(
+    () => filterCreatorEpisodes(myEpisodes, episodesSearch),
+    [myEpisodes, episodesSearch],
+  );
+  const pagedMyEpisodes = useMemo(() => {
+    const start = (episodesPage - 1) * episodesPageSize;
+    return filteredMyEpisodes.slice(start, start + episodesPageSize);
+  }, [filteredMyEpisodes, episodesPage, episodesPageSize]);
 
-  const { result: creatorsResult } = useList({
-    resource: 'creators',
-    pagination: { mode: 'off' },
-    queryOptions: { enabled: !isCreator },
-  });
+  const episodes = isCreator
+    ? pagedMyEpisodes
+    : (adminEpisodesQuery.data?.episodes || []);
+  const episodesTotal = isCreator
+    ? filteredMyEpisodes.length
+    : (adminEpisodesQuery.data?.total || 0);
+  const episodesLoading = isCreator
+    ? myEpisodesQuery.isLoading
+    : adminEpisodesQuery.isLoading;
+  const episodesError = isCreator ? myEpisodesQuery.error : adminEpisodesQuery.error;
 
-  const { query: singleEpisodeQuery, result: singleEpisodeResult } = useOne({
-    resource: 'episodes',
-    id: editingEpisode?._id,
-    meta: { endpoint: `/api/episodes/${editingEpisode?._id}?manage=1`, viewer: admin?._id },
-    queryOptions: { enabled: !!editingEpisode?._id },
-  });
-
-  const { mutateAsync: createEpisode, mutation: createEpisodeMutation } = useCreate();
-  const { mutateAsync: updateEpisode, mutation: updateEpisodeMutation } = useUpdate();
-  const { mutateAsync: deleteEpisode, mutation: deleteEpisodeMutation } = useDelete();
-  const { mutateAsync: runCustomMutation, mutation: customMutationState } = useCustomMutation();
-
-  const episodes = episodesTable.result.data || [];
-  const categories = Array.isArray(categoriesResult.data) ? categoriesResult.data : [];
-  const creators = Array.isArray(creatorsResult.data) ? creatorsResult.data : [];
+  const categories = Array.isArray(categoriesQuery.data) ? categoriesQuery.data : [];
+  const creators = Array.isArray(creatorsQuery.data) ? creatorsQuery.data : [];
+  const singleEpisodeResult = singleEpisodeQuery.data;
   const singleEpisodes = Array.isArray(singleEpisodeResult?.episodes)
     ? singleEpisodeResult.episodes
     : [];
   const availableCategories = categories.map((category) => category.name);
 
   useEffect(() => {
-    episodesTable.setCurrentPage(1);
-  }, [episodesSearch, episodesTable.setCurrentPage]);
+    setEpisodesPage(1);
+  }, [episodesSearch]);
 
   useEffect(() => {
     if (showAddForm || showEditForm) window.scrollTo(0, 0);
@@ -230,12 +254,10 @@ const AdminEpisodes = () => {
         qqGroupNumber: newEpisode.qqGroupNumber || '',
       };
 
-      const response = await createEpisode({ resource: 'episodes', values: episodeData });
-      const created = response?.data;
+      const created = await createEpisodeMutation.mutateAsync(episodeData);
 
       setShowAddForm(false);
       resetEpisodeForm();
-      episodesTable.tableQuery.refetch();
 
       if (created) {
         setEditingEpisode(created);
@@ -341,12 +363,10 @@ const AdminEpisodes = () => {
         }
         episodeData.extraVideos = extraVideos;
       }
-      await updateEpisode({
-        resource: 'episodes',
+      await updateEpisodeMutation.mutateAsync({
         id: editingEpisode._id,
-        values: episodeData,
+        payload: episodeData,
       });
-      episodesTable.tableQuery.refetch();
       setEditingEpisode((prev) => (prev ? { ...prev, ...episodeData } : prev));
       setError('');
     } catch (err) {
@@ -357,8 +377,7 @@ const AdminEpisodes = () => {
   const handleDeleteEpisode = async (id) => {
     if (!window.confirm(t('adminEpisodes.deleteConfirm'))) return;
     try {
-      await deleteEpisode({ resource: 'episodes', id });
-      episodesTable.tableQuery.refetch();
+      await deleteEpisodeMutation.mutateAsync(id);
     } catch (err) {
       setError(formatApiError(err, t('adminEpisodes.deleteFailed')));
     }
@@ -366,12 +385,7 @@ const AdminEpisodes = () => {
 
   const handleResubmit = async (episodeId) => {
     try {
-      await runCustomMutation({
-        url: `/api/episodes/${episodeId}/resubmit`,
-        method: 'post',
-        values: {},
-      });
-      episodesTable.tableQuery.refetch();
+      await resubmitEpisodeMutation.mutateAsync(episodeId);
     } catch (err) {
       setError(formatApiError(err, t('adminEpisodes.resubmitFailed')));
     }
@@ -433,23 +447,19 @@ const AdminEpisodes = () => {
       }
 
       if (editingSingleEpisode) {
-        await runCustomMutation({
-          url: `/api/episodes/single/${editingSingleEpisode._id}`,
-          method: 'put',
-          values: submitData,
+        await updateSingleEpisodeMutation.mutateAsync({
+          id: editingSingleEpisode._id,
+          payload: submitData,
         });
       } else {
-        await runCustomMutation({
-          url: `/api/episodes/${episodeId}/episodes`,
-          method: 'post',
-          values: submitData,
+        await createSingleEpisodeMutation.mutateAsync({
+          episodeId,
+          payload: submitData,
         });
       }
 
       setEditingSingleEpisode(null);
       resetSingleEpisodeForm();
-      singleEpisodeQuery.refetch();
-      episodesTable.tableQuery.refetch();
     } catch (err) {
       setError(formatApiError(err, editingSingleEpisode ? t('adminEpisodes.editSingleEpisodeFailed') : t('adminEpisodes.addSingleEpisodeFailed')));
     }
@@ -492,13 +502,7 @@ const AdminEpisodes = () => {
   const handleDeleteSingleEpisode = async (id) => {
     if (!window.confirm(t('adminEpisodes.deleteSingleEpisodeConfirm'))) return;
     try {
-      await runCustomMutation({
-        url: `/api/episodes/single/${id}`,
-        method: 'delete',
-        values: {},
-      });
-      singleEpisodeQuery.refetch();
-      episodesTable.tableQuery.refetch();
+      await deleteSingleEpisodeMutation.mutateAsync(id);
     } catch (err) {
       setError(formatApiError(err, t('adminEpisodes.deleteSingleEpisodeFailed')));
     }
@@ -532,18 +536,15 @@ const AdminEpisodes = () => {
       return old && old.episodeNumber !== item.episodeNumber;
     });
     try {
-      for (let i = 0; i < changed.length; i += 5) {
-        await Promise.all(changed.slice(i, i + 5).map((item) => runCustomMutation({
-          url: `/api/episodes/single/${item._id}`,
-          method: 'put',
-          values: { episodeNumber: item.episodeNumber, episodeLabel: item.episodeLabel },
-        })));
-      }
-      singleEpisodeQuery.refetch();
-      episodesTable.tableQuery.refetch();
+      await reorderSingleEpisodesMutation.mutateAsync(
+        changed.map((item) => ({
+          id: item._id,
+          episodeNumber: item.episodeNumber,
+          episodeLabel: item.episodeLabel,
+        })),
+      );
     } catch (err) {
       setError(formatApiError(err, t('adminEpisodes.reorderFailed')));
-      singleEpisodeQuery.refetch();
     }
   };
 
@@ -577,6 +578,7 @@ const AdminEpisodes = () => {
     setShowEditForm(false);
     setShowSingleEpisodeForm(false);
     setEditingSingleEpisode(null);
+    setEditingEpisode(null);
     resetEpisodeForm();
   };
 
@@ -934,7 +936,7 @@ const AdminEpisodes = () => {
         )}
       </Form.Item>
       <Space>
-        <Button type="primary" htmlType="submit" loading={customMutationState.isPending}>
+        <Button type="primary" htmlType="submit" loading={singleEpisodeSaving}>
           {editingSingleEpisode ? t('adminEpisodes.updateBtn') : t('adminEpisodes.addBtn')}
         </Button>
         <Button onClick={() => (inline ? cancelSingleEpisodeEdit() : setShowSingleEpisodeForm(false))}>
@@ -1158,7 +1160,10 @@ const AdminEpisodes = () => {
                     <Button
                       size="mini"
                       status="danger"
-                      loading={customMutationState.isPending}
+                      loading={
+                        deleteSingleEpisodeMutation.isPending &&
+                        deleteSingleEpisodeMutation.variables === record._id
+                      }
                       onClick={() => handleDeleteSingleEpisode(record._id)}
                     >
                       {t('adminEpisodes.deleteBtn')}
@@ -1295,7 +1300,15 @@ const AdminEpisodes = () => {
         </div>
       </div>
 
-      {error && <Alert type="error" content={error} closable onClose={() => setError('')} style={{ marginBottom: 12 }} />}
+      {(error || episodesError) && (
+        <Alert
+          type="error"
+          content={error || formatApiError(episodesError, t('adminEpisodes.fetchEpisodesFailed'))}
+          closable
+          onClose={() => setError('')}
+          style={{ marginBottom: 12 }}
+        />
+      )}
 
       <div className="admin-panel" style={{ marginBottom: 12, maxWidth: 520 }}>
         <AdminSearchInput
@@ -1321,7 +1334,7 @@ const AdminEpisodes = () => {
         rowKey="_id"
         columns={columns}
         data={episodes}
-        loading={episodesTable.tableQuery.isLoading}
+        loading={episodesLoading}
         pagination={false}
         scroll={{ x: 900 }}
         noDataElement={
@@ -1329,17 +1342,17 @@ const AdminEpisodes = () => {
         }
       />
 
-      {(episodesTable.result.total || 0) > 0 && (
+      {episodesTotal > 0 && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
           <Pagination
-            current={episodesTable.currentPage}
-            pageSize={episodesTable.pageSize}
-            total={episodesTable.result.total || 0}
+            current={episodesPage}
+            pageSize={episodesPageSize}
+            total={episodesTotal}
             showTotal
             sizeCanChange
             onChange={(page, size) => {
-              episodesTable.setCurrentPage(page);
-              episodesTable.setPageSize(size);
+              setEpisodesPage(page);
+              setEpisodesPageSize(size);
             }}
           />
         </div>

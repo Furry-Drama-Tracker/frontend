@@ -4,6 +4,7 @@
 > 范围：前端 monorepo 化、后台独立 SPA、同 dist 路径部署、认证回跳、Arco Design Pro 采用、渐进式替换自研后台基础设施。
 > 硬约束：不改变现有后台的主要外观、菜单文案/位置与操作路径；培训视频和已发群资料仍是用户的验收基线。
 > 实施偏差（2026-12-24）：新独立后台先挂载在 `/admin-ng/`，现有 `/admin/` 完整保留且不改动；实施记录见 [admin-ng-spa.md](./admin-ng-spa.md)。
+> 数据层偏差（2026-12-24）：`admin-ng` 未保留 Refine，统一为 TanStack Query 领域 hooks + Zod 写入边界校验 + 复用 `axiosConfig.js` 的单一请求层；旧 `/admin` 仍按原实现保留。
 
 ## 1. 背景与目标
 
