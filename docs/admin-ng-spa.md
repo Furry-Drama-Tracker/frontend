@@ -40,6 +40,7 @@ frontend/
 │       ├── components/          # 从现有后台复制过来的页面与共享组件
 │       ├── locales/             # 独立中英文文案
 │       └── styles/admin.css     # 后台 token 与样式
+├── tests/admin-ng/              # 环境变量驱动的 Playwright 冒烟/跨角色流程回归
 ```
 
 `admin-ng` 的页面组件、`admin.css`、i18n、`I18nContext`、`SiteSettingsContext` 来自当前后台（同仓 GPL 代码），保持视觉/交互一致；新增的入口、布局、会话守卫、请求层、路由清单和构建配置在 `admin-ng` 内独立维护。
@@ -111,12 +112,42 @@ npm run lint                # 全仓 JS/JSX ESLint
 - `tester01`（superadmin，已开 2FA）：23 个菜单可见，全部路由渲染正常。
 - `fan01`（user）：已登录账号访问 `/admin-ng/dashboard` 显示“没有访问权限”页，未跳登录页。
 - 生产构建下公共登录页 `?next=` 回跳、admin-ng 深链刷新、公共 PWA 激活后不缓存/不劫持 admin-ng，均已验证。
-- 数据层迁移后，在本机 DocumentDB 上验证了：分类新增/编辑/删除、操作日志分页与过滤、公告新增/编辑/删除、轮播图创建/启停/删除、友链创建/删除、管理员账号创建/清理、剧集编辑与单集增删、审核通过、回收站恢复/彻底删除，以及三角色菜单/路由/直接访问回归；验证使用临时 Playwright 脚本。
+- 数据层迁移后，在本机 DocumentDB 上验证了：分类新增/编辑/删除、操作日志分页与过滤、公告新增/编辑/删除、轮播图创建/启停/删除、友链创建/删除、管理员账号创建/清理、剧集编辑与单集增删、审核通过、回收站恢复/彻底删除，以及三角色菜单/路由/直接访问回归。
 - 余下页面迁移后，逐一验证了 23 个后台路由的加载与接口错误情况，并额外验证：分析页 30 天切换、API 用量天数切换、主题编辑器壁纸加载、备份导出、剧集版本历史查询；轮播图 CRUD 在图片上传组件改用 `http` 后也再次通过。
+- 回归测试已入库在 `tests/admin-ng/`：`smoke.mjs` 覆盖 23 路由、分析/API 用量/主题/备份交互、分类 CRUD；`flows.mjs` 覆盖创作者路由守卫、剧集编辑、单集增删、审核通过、回收站恢复与彻底删除。
+
+### 运行入库的 E2E
+
+测试通过环境变量获取账号和令牌，不把密码、TOTP secret 或 `DEV_API_TOKEN` 写进仓库。先启动本机后端（需带 `DEV_API_TOKEN`）和 `npm run dev:admin-ng`，然后：
+
+```bash
+# 必填：测试环境地址、后端 DEV_API_TOKEN（登录时 altcha=dev 使用）
+export ADMIN_NG_E2E_BASE_URL=http://localhost:3001
+export ADMIN_NG_E2E_DEV_TOKEN=...
+
+# superadmin：smoke.mjs 必需；flows.mjs 也使用
+export ADMIN_NG_E2E_SUPER_ACCOUNT=...
+export ADMIN_NG_E2E_SUPER_PASSWORD=...
+export ADMIN_NG_E2E_SUPER_TOTP_SECRET=...   # 账号启用 2FA 时必填
+
+# creator：flows.mjs 必需（用于创建待审核剧集）
+export ADMIN_NG_E2E_CREATOR_ACCOUNT=...
+export ADMIN_NG_E2E_CREATOR_PASSWORD=...
+export ADMIN_NG_E2E_CREATOR_TOTP_SECRET=... # 账号启用 2FA 时必填
+
+npm run test:admin-ng:smoke
+npm run test:admin-ng:flows
+# 或一次跑完
+npm run test:admin-ng:e2e
+```
+
+- 也可以用 `ADMIN_NG_E2E_SUPER_STORAGE=/path/to/state.json`、`ADMIN_NG_E2E_CREATOR_STORAGE=...` 传入 Playwright 已登录 `storageState`，此时该角色不调用登录接口（登录接口有频控时推荐）。storage 文件含登录 cookie，不要提交。
+- 测试会创建并清理测试分类/剧集；只对本地或一次性测试环境运行，不要指向生产。
+- 当前入库脚本覆盖 superadmin 全路由、creator 路由守卫与跨角色主流程；普通 admin 的完整角色矩阵和更多边界用例可按需扩展。
 
 ## 已知差异与下一步
 
 - 视觉/菜单/操作路径保持现有后台原样（未采用 Arco Pro 默认皮肤）；任何可见调整仍需单独确认。
 - 尚未把前台目录迁入完整 `apps/public` monorepo，也未把后台页面内联的角色判断全部清零（角色矩阵已集中到 `catalog.ts`，复制页面里仍保留个别页面级判断，后续逐页迁移时清理）。
-- 数据层已完成 Refine 与 `adminApi` 移除、TanStack Query 领域层入驻和统一 `http` 请求封装；剩余工作是把当前临时 Playwright 关键流程脚本整理成可入库、使用环境变量提供测试账号的回归测试。
+- 数据层已完成 Refine 与 `adminApi` 移除、TanStack Query 领域层入驻和统一 `http` 请求封装；关键流程已整理为环境变量驱动的 Playwright 回归脚本，后续可按需扩展普通 admin 角色矩阵与更多边界用例。
 - 强制 2FA/改邮箱完成后的自动回跳依赖 `sessionStorage` 保存的 `post_login_next`；仅在从带 `next` 的登录页发起时存在，其他入口只显示后台引导提示。
