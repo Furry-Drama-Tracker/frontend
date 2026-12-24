@@ -1,53 +1,36 @@
-﻿import React, { useState, useEffect, useRef, useCallback } from 'react';
-import adminApi from '../utils/adminApi';
+﻿import React, { useState, useEffect } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { useI18n } from '../contexts/I18nContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChartColumn, faCircleCheck, faEye, faFilm, faFire, faHeart, faStar, faUser, faUsers } from '@fortawesome/free-solid-svg-icons';
+import {
+  useActivityHeatmapQuery,
+  useEpisodeLifecycleQuery,
+  useRealtimeStatsQuery,
+  useStatsOverviewQuery,
+} from '../features/stats/queries';
+
+const EMPTY_REALTIME = { onlineUsers: 0, todayVisits: 0, todayNewUsers: 0, todayNewEpisodes: 0 };
+const EMPTY_HEATMAP = [];
+const EMPTY_LIFECYCLE = [];
 
 const AdminAnalytics = () => {
   const { admin } = useOutletContext();
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState('7d');
-  const [heatmapData, setHeatmapData] = useState([]);
-  const [lifecycleData, setLifecycleData] = useState([]);
   const [selectedEpisodes, setSelectedEpisodes] = useState([]);
-  const [realtimeData, setRealtimeData] = useState({ onlineUsers: 0, todayVisits: 0, todayNewUsers: 0, todayNewEpisodes: 0 });
   const [tooltipInfo, setTooltipInfo] = useState(null);
   const { t } = useI18n();
-  const realtimeIntervalRef = useRef(null);
 
-  const fetchRealtime = useCallback(() => {
-    adminApi.get('/api/stats/realtime')
-      .then(res => setRealtimeData(res.data))
-      .catch(() => {});
-  }, []);
+  const { data, isLoading } = useStatsOverviewQuery(period);
+  const { data: heatmapData = EMPTY_HEATMAP } = useActivityHeatmapQuery();
+  const { data: lifecycleData = EMPTY_LIFECYCLE } = useEpisodeLifecycleQuery();
+  const { data: realtimeData = EMPTY_REALTIME } = useRealtimeStatsQuery();
 
   useEffect(() => {
-    adminApi.get(`/api/stats/overview?period=${period}`)
-      .then(res => { setData(res.data); setLoading(false); })
-      .catch(() => { setLoading(false); });
-  }, [period]);
-
-  useEffect(() => {
-    adminApi.get('/api/stats/activity-heatmap')
-      .then(res => setHeatmapData(res.data))
-      .catch(() => {});
-    adminApi.get('/api/stats/episode-lifecycle')
-      .then(res => {
-        setLifecycleData(res.data);
-        if (res.data.length > 0) {
-          setSelectedEpisodes([res.data[0].episodeId]);
-        }
-      })
-      .catch(() => {});
-    fetchRealtime();
-    realtimeIntervalRef.current = setInterval(fetchRealtime, 30000);
-    return () => {
-      if (realtimeIntervalRef.current) clearInterval(realtimeIntervalRef.current);
-    };
-  }, [fetchRealtime]);
+    if (lifecycleData.length > 0) {
+      setSelectedEpisodes((prev) => (prev.length > 0 ? prev : [lifecycleData[0].episodeId]));
+    }
+  }, [lifecycleData]);
 
   const SimpleBarChart = ({ items, maxValue, label }) => {
     if (!items || items.length === 0) return <div style={{ color: 'var(--text-secondary)', textAlign: 'center', padding: '20px' }}>{t('adminAnalytics.noData')}</div>;
@@ -332,7 +315,7 @@ const AdminAnalytics = () => {
     );
   };
 
-  if (loading) return <div style={{ padding: '40px', textAlign: 'center' }}>{t('adminAnalytics.loading')}</div>;
+  if (isLoading) return <div style={{ padding: '40px', textAlign: 'center' }}>{t('adminAnalytics.loading')}</div>;
 
   if (!data) return <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-secondary)' }}>{t('adminAnalytics.noData')}</div>;
 

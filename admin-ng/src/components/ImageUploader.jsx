@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import adminApi from '../utils/adminApi';
+import { http } from '../api/http';
 import { assetUrl } from '../utils/apiBase';
 import { useI18n } from '../contexts/I18nContext';
 import { formatApiError } from '../utils/errorMeta';
@@ -153,10 +153,10 @@ const ImageUploader = ({ value, onChange, label, aspectRatio, outputWidth, outpu
           const formData = new FormData();
           formData.append('image', blob, 'cropped.jpg');
           const endpoint = uploadEndpoint || '/api/site-content/upload';
-          const res = await adminApi.post(endpoint, formData, {
+          const uploaded = await http.post(endpoint, formData, {
             headers: { 'Content-Type': 'multipart/form-data' }
           });
-          resolve(res.data.url);
+          resolve(uploaded.url);
         } catch (err) {
           try {
             const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
@@ -177,10 +177,10 @@ const ImageUploader = ({ value, onChange, label, aspectRatio, outputWidth, outpu
       const formData = new FormData();
       formData.append('image', file);
       const endpoint = uploadEndpoint || '/api/site-content/upload';
-      const res = await adminApi.post(endpoint, formData, {
+      const uploaded = await http.post(endpoint, formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
-      const uploadedUrl = res.data.url;
+      const uploadedUrl = uploaded.url;
       setUrlInput(uploadedUrl);
       if (aspectRatio) {
         setCropImageUrl(uploadedUrl);

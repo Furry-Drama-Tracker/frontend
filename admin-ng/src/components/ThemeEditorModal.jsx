@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import axios from 'axios';
+import { http } from '../api/http';
 import Modal from './Modal';
 import API from '../utils/apiEndpoints';
 import { assetUrl } from '../utils/apiBase';
@@ -92,12 +92,12 @@ const ThemeEditorModal = ({ isOpen, onClose, initial, onSave, saving = false, ti
   useEffect(() => {
     if (!isOpen) return;
     let cancelled = false;
-    axios.get(API.WALLPAPERS.SYSTEM).then((res) => {
-      if (!cancelled) setSystemWallpapers(res.data || []);
+    http.get(API.WALLPAPERS.SYSTEM).then((data) => {
+      if (!cancelled) setSystemWallpapers(data || []);
     }).catch(() => {});
     if (user) {
-      axios.get(API.WALLPAPERS.PERSONAL).then((res) => {
-        if (!cancelled) setPersonalWallpapers(res.data || []);
+      http.get(API.WALLPAPERS.PERSONAL).then((data) => {
+        if (!cancelled) setPersonalWallpapers(data || []);
       }).catch(() => {});
     }
     return () => { cancelled = true; };
@@ -117,7 +117,7 @@ const ThemeEditorModal = ({ isOpen, onClose, initial, onSave, saving = false, ti
   const handleDeleteWallpaper = async (wp) => {
     if (!window.confirm(t('themeEditor.wallpaperDeleteConfirm'))) return;
     try {
-      await axios.delete(API.WALLPAPERS.PERSONAL, { data: { url: wp.url } });
+      await http.delete(API.WALLPAPERS.PERSONAL, { data: { url: wp.url } });
       setPersonalWallpapers((prev) => prev.filter((p) => (p._id || p.url) !== (wp._id || wp.url)));
       if (wallpaperUrl === wp.url) { setWallpaperUrl(''); setWallpaperThumb(''); }
     } catch (err) {
@@ -134,12 +134,12 @@ const ThemeEditorModal = ({ isOpen, onClose, initial, onSave, saving = false, ti
       const fd = new FormData();
       fd.append('image', file);
       // 走个人壁纸接口：上传即保存到「我的壁纸」（≤20 张），后续做主题可复用。
-      const res = await axios.post(API.WALLPAPERS.PERSONAL, fd);
-      if (URL_RE.test(res.data?.url || '')) {
-        pickWallpaper(res.data.url, '');
+      const uploaded = await http.post(API.WALLPAPERS.PERSONAL, fd);
+      if (URL_RE.test(uploaded?.url || '')) {
+        pickWallpaper(uploaded.url, '');
         // 同步进个人壁纸列表（网格立即可见，无需重开弹窗）。
         setPersonalWallpapers((prev) => [
-          { _id: `local-${res.data.url}`, url: res.data.url, name: res.data.name || '', addedAt: res.data.addedAt },
+          { _id: `local-${uploaded.url}`, url: uploaded.url, name: uploaded.name || '', addedAt: uploaded.addedAt },
           ...prev,
         ]);
       } else {

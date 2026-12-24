@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext, useRef } from 'react';
-import axios from 'axios';
+import { http } from '../api/http';
 
 const SiteSettingsContext = createContext(null);
 
@@ -33,9 +33,9 @@ export const SiteSettingsProvider = ({ children }) => {
 
   const fetchSettings = async () => {
     try {
-      const res = await axios.get('/api/site-content/settings', { skipRedirect: true });
-      if (res.data?.content) {
-        const data = JSON.parse(res.data.content);
+      const payload = await http.get('/api/site-content/settings', { skipRedirect: true });
+      if (payload?.content) {
+        const data = JSON.parse(payload.content);
         setSettings(data);
         saveCachedSettings(data);
       }

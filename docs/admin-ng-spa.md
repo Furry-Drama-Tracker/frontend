@@ -36,7 +36,7 @@ frontend/
 │       ├── auth/AdminSessionContext.tsx
 │       ├── auth/ForceSetupNotice.tsx
 │       ├── contexts/            # I18n、SiteSettings、兼容用 AuthContext 适配器
-│       ├── utils/               # axiosConfig、publicSite、adminApi、errorMeta 等
+│       ├── utils/               # axiosConfig、publicSite、errorMeta 等
 │       ├── components/          # 从现有后台复制过来的页面与共享组件
 │       ├── locales/             # 独立中英文文案
 │       └── styles/admin.css     # 后台 token 与样式
@@ -54,7 +54,7 @@ frontend/
 | `admin`（内容管理员） | 在 `creator` 基础上增加剧集回收站、分类管理、轮播图管理、审核管理、举报管理、用户反馈、数据分析、数据统计 |
 | `superadmin`（系统管理员） | 全部 23 个页面 |
 
-更细的 `ADMIN_UP_ROLES`（admin/superadmin）与 `SUPER_ONLY_ROLES`（superadmin）在 catalog 内按页面标注，菜单与路由守卫都由 catalog 驱动；已完成数据层迁移的页面已移除重复的页面级角色判断，尚未迁移的页面仍保留少量历史判断。直接访问无权路由会回到 `/admin-ng/dashboard`；已登录但无后台角色的账号（`role=user`）由 `/api/admin/verify` 的 403 呈现“没有访问权限”页，不会被踢回登录页。
+更细的 `ADMIN_UP_ROLES`（admin/superadmin）与 `SUPER_ONLY_ROLES`（superadmin）在 catalog 内按页面标注，菜单与路由守卫都由 catalog 驱动；部分复制页面仍保留与 catalog 等价的历史页面级判断，后续可继续清理。直接访问无权路由会回到 `/admin-ng/dashboard`；已登录但无后台角色的账号（`role=user`）由 `/api/admin/verify` 的 403 呈现“没有访问权限”页，不会被踢回登录页。
 
 ## 认证与会话
 
@@ -72,7 +72,7 @@ frontend/
 - 新页面统一通过 `src/api/http.ts`（只负责解包 `response.data`）和 `src/features/<domain>/` 访问接口。每个领域模块拆成 `types.ts`、`schemas.ts`、`api.ts`、`queries.ts`、`mutations.ts`，页面只调用领域 hooks，例如 `useCategoriesQuery`、`useCreateCategory`、`useAuditLogsQuery`。
 - 服务端状态统一用 TanStack Query：`QueryClientProvider` 挂在 `App.tsx`，服务端分页使用 `keepPreviousData`；mutation 在成功/失败后按查询键前缀失效相关列表与详情；登出时调用 `queryClient.clear()`，避免跨账号残留缓存。查询默认只对网络错误和 5xx 重试一次，mutation 不重试，避免丢失响应后重复写入。
 - 写入请求在领域模块 `api.ts` 内用 Zod 校验载荷（如 `categoryPayloadSchema.parse`），Arco Form 负责用户输入层的提示与必填校验；两层都保留，防止绕过表单把错误结构发给后端。
-- Refine 已从 `admin-ng` 完全移除：`@refinedev/core` 依赖、`refineDataProvider.js`、`refineAuthProvider.js` 与 `AdminLayout` 的 `<Refine>` 包装均已删除；所有原 Refine 页面（分类、公告、轮播图、友链、用户、审核、举报、反馈、主题、主题审批、回收站、剧集等）均已改用领域 hooks。`adminApi` 只剩少量尚未迁移的页面与共享组件（如上传、主题编辑、站点设置、数据统计类页面）在使用，它们仍走同一个 axios 单例；下一步按同样模式把这些页面迁入 `features/`。
+- Refine 已从 `admin-ng` 完全移除：`@refinedev/core` 依赖、`refineDataProvider.js`、`refineAuthProvider.js` 与 `AdminLayout` 的 `<Refine>` 包装均已删除；所有原 Refine 页面（分类、公告、轮播图、友链、用户、审核、举报、反馈、主题、主题审批、回收站、剧集等）均已改用领域 hooks。`adminApi` 也已删除：登录态校验、上传、主题壁纸、站点设置、数据统计/分析、API 用量、备份导出、版本历史等所有请求都通过 `api/http.ts`（或调用它的 feature api 模块）走同一个 axios 拦截器单例；旧页面/共享组件不再直接导入裸 `axios`。
 - 5xx 事件 `api-error` 在 `App.tsx` 中展示全局可复制错误 toast。
 
 ## 构建与部署
@@ -112,10 +112,11 @@ npm run lint                # 全仓 JS/JSX ESLint
 - `fan01`（user）：已登录账号访问 `/admin-ng/dashboard` 显示“没有访问权限”页，未跳登录页。
 - 生产构建下公共登录页 `?next=` 回跳、admin-ng 深链刷新、公共 PWA 激活后不缓存/不劫持 admin-ng，均已验证。
 - 数据层迁移后，在本机 DocumentDB 上验证了：分类新增/编辑/删除、操作日志分页与过滤、公告新增/编辑/删除、轮播图创建/启停/删除、友链创建/删除、管理员账号创建/清理、剧集编辑与单集增删、审核通过、回收站恢复/彻底删除，以及三角色菜单/路由/直接访问回归；验证使用临时 Playwright 脚本。
+- 余下页面迁移后，逐一验证了 23 个后台路由的加载与接口错误情况，并额外验证：分析页 30 天切换、API 用量天数切换、主题编辑器壁纸加载、备份导出、剧集版本历史查询；轮播图 CRUD 在图片上传组件改用 `http` 后也再次通过。
 
 ## 已知差异与下一步
 
 - 视觉/菜单/操作路径保持现有后台原样（未采用 Arco Pro 默认皮肤）；任何可见调整仍需单独确认。
 - 尚未把前台目录迁入完整 `apps/public` monorepo，也未把后台页面内联的角色判断全部清零（角色矩阵已集中到 `catalog.ts`，复制页面里仍保留个别页面级判断，后续逐页迁移时清理）。
-- 数据层已完成 Refine 移除与 TanStack Query 领域层入驻；剩余 `adminApi` 直调页面/共享组件（数据统计、数据分析、API 用量、站点内容、邮件设置、备份、上传、主题编辑等）待按批次迁入 `features/`，并补上可入库的 Playwright 关键流程测试。
+- 数据层已完成 Refine 与 `adminApi` 移除、TanStack Query 领域层入驻和统一 `http` 请求封装；剩余工作是把当前临时 Playwright 关键流程脚本整理成可入库、使用环境变量提供测试账号的回归测试。
 - 强制 2FA/改邮箱完成后的自动回跳依赖 `sessionStorage` 保存的 `post_login_next`；仅在从带 `next` 的登录页发起时存在，其他入口只显示后台引导提示。

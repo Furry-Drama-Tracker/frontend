@@ -6,7 +6,7 @@ import React, {
   useMemo,
   useState,
 } from 'react'
-import adminApi from '../utils/adminApi'
+import { http } from '../api/http'
 import { buildPublicLoginUrl, currentAdminReturnUrl } from '../utils/publicSite'
 
 export type AdminSessionStatus = 'loading' | 'ok' | 'forbidden' | 'error'
@@ -52,14 +52,13 @@ export function AdminSessionProvider({ children }: { children: React.ReactNode }
 
     const run = async () => {
       try {
-        const verifyRes = await adminApi.get('/api/admin/verify', { skipRedirect: true })
-        const verifiedAdmin: AdminIdentity = verifyRes.data?.admin || verifyRes.data
+        const verifyData = await http.get<Record<string, any>>('/api/admin/verify', { skipRedirect: true })
+        const verifiedAdmin: AdminIdentity = verifyData?.admin || verifyData
         if (cancelled) return
 
         let me: Record<string, any> | null = null
         try {
-          const meRes = await adminApi.get('/api/auth/me', { skipRedirect: true })
-          me = meRes.data || null
+          me = (await http.get<Record<string, any>>('/api/auth/me', { skipRedirect: true })) || null
         } catch (meError: any) {
           if (meError?.response?.status === 401 || meError?.response?.status === 419) {
             if (!cancelled) goToLogin()
@@ -88,8 +87,7 @@ export function AdminSessionProvider({ children }: { children: React.ReactNode }
           const data = verifyError?.response?.data
           if (data?.force2FASetup || data?.forceEmailChange) {
             try {
-              const meRes = await adminApi.get('/api/auth/me', { skipRedirect: true })
-              const me = meRes.data || null
+              const me = (await http.get<Record<string, any>>('/api/auth/me', { skipRedirect: true })) || null
               if (cancelled) return
               setUser(me)
               setAdmin(
@@ -136,7 +134,7 @@ export function AdminSessionProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     if (status !== 'ok') return undefined
     const heartbeat = window.setInterval(() => {
-      adminApi.post('/api/user-sessions/heartbeat', {}).catch(() => {})
+      http.post('/api/user-sessions/heartbeat', {}).catch(() => {})
     }, 5 * 60 * 1000)
     return () => window.clearInterval(heartbeat)
   }, [status])

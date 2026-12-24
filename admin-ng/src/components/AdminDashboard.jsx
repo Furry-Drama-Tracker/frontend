@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import adminApi from '../utils/adminApi';
 import { useI18n } from '../contexts/I18nContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBullhorn, faChartLine, faClipboardList, faCommentDots, faDatabase, faEnvelope, faFile, faFilm, faGear, faImage, faLink, faListCheck, faMobileScreen, faPalette, faRotate, faTag, faTrash, faTriangleExclamation, faUser, faUsers } from '@fortawesome/free-solid-svg-icons';
 import { Card, Button, Tag, Alert, Space } from '@arco-design/web-react';
 import { formatApiError } from '../utils/errorMeta';
+import { usePendingCountsQuery } from '../features/dashboard/queries';
+import { useAutoCompleteEpisodes, useCheckPremieres } from '../features/dashboard/mutations';
+
+const EMPTY_PENDING_COUNTS = { episodes: 0, reports: 0, feedbacks: 0, friendLinks: 0, themes: 0 };
 
 const ICONS = {
   episode: faFilm,
@@ -37,8 +40,11 @@ const AdminDashboard = () => {
   const { t } = useI18n();
   const [statusMsg, setStatusMsg] = useState('');
   const [statusError, setStatusError] = useState(false);
-  const [pendingCounts, setPendingCounts] = useState({ episodes: 0, reports: 0, feedbacks: 0, friendLinks: 0, themes: 0 });
   const statusTimerRef = useRef(null);
+  const { data: pendingCountsData } = usePendingCountsQuery(!!admin);
+  const pendingCounts = pendingCountsData || EMPTY_PENDING_COUNTS;
+  const autoCompleteMutation = useAutoCompleteEpisodes();
+  const checkPremieresMutation = useCheckPremieres();
 
   useEffect(() => {
     return () => {
@@ -50,13 +56,6 @@ const AdminDashboard = () => {
     if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
     statusTimerRef.current = setTimeout(() => setStatusMsg(''), 3000);
   }, []);
-
-  useEffect(() => {
-    if (!admin) return;
-    adminApi.get('/api/admin/pending-counts')
-      .then(res => setPendingCounts(res.data))
-      .catch(() => {});
-  }, [admin]);
 
   if (!admin) return null;
 
@@ -228,11 +227,11 @@ const AdminDashboard = () => {
     },
   ].filter((c) => c.show);
 
-  const runAutoStatus = async (url) => {
+  const runAutoStatus = async (mutation) => {
     try {
-      const res = await adminApi.post(url, {});
+      const res = await mutation.mutateAsync();
       setStatusError(false);
-      setStatusMsg(res.data.message);
+      setStatusMsg(res.message);
     } catch (e) {
       setStatusError(true);
       setStatusMsg(formatApiError(e, t('adminDashboard.operationFailed')));
@@ -279,10 +278,10 @@ const AdminDashboard = () => {
             <FontAwesomeIcon icon={faGear} aria-hidden="true" /> {t('adminDashboard.autoStatusFlow')}
           </h2>
           <Space wrap>
-            <Button type="outline" onClick={() => runAutoStatus('/api/auto-status/auto-complete')}>
+            <Button type="outline" onClick={() => runAutoStatus(autoCompleteMutation)}>
               <FontAwesomeIcon icon={faRotate} aria-hidden="true" /> {t('adminDashboard.autoMarkCompleted')}
             </Button>
-            <Button type="outline" onClick={() => runAutoStatus('/api/auto-status/check-premieres')}>
+            <Button type="outline" onClick={() => runAutoStatus(checkPremieresMutation)}>
               <FontAwesomeIcon icon={faFilm} aria-hidden="true" /> {t('adminDashboard.publishDuePremieres')}
             </Button>
           </Space>

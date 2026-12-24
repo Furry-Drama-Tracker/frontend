@@ -5,7 +5,7 @@ import zhCN from '@arco-design/web-react/es/locale/zh-CN'
 import enUS from '@arco-design/web-react/es/locale/en-US'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faBars, faEllipsis } from '@fortawesome/free-solid-svg-icons'
-import adminApi from '../utils/adminApi'
+import { http } from '../api/http'
 import { assetUrl } from '../utils/apiBase'
 import { clearClientData } from '../utils/clearClientData'
 import { publicUrl } from '../utils/publicSite'
@@ -95,7 +95,7 @@ const AdminLayout = () => {
 
   const handleLogout = async () => {
     try {
-      await adminApi.post('/api/admin/logout', {})
+      await http.post('/api/admin/logout', {})
     } catch {
       // The local session still has to be cleared if the call fails.
     }

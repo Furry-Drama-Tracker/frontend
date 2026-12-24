@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { formatApiError } from '../utils/errorMeta';
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import adminApi from '../utils/adminApi';
 import { useI18n } from '../contexts/I18nContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faClipboard, faEnvelope, faFlask, faGear, faUpload } from '@fortawesome/free-solid-svg-icons';
+import { useEmailConfigQuery } from '../features/emailSettings/queries';
+import { useSendTestEmail } from '../features/emailSettings/mutations';
 
 // 邮件服务配置自后端重构后改由服务器端 env/ini 提供（EMAIL_HOST / EMAIL_PORT /
 // EMAIL_USER / EMAIL_PASS / EMAIL_FROM_NAME），不再存于数据库。本页面因此：
@@ -13,50 +14,72 @@ import { faClipboard, faEnvelope, faFlask, faGear, faUpload } from '@fortawesome
 // 后端 PUT /api/site-content/email 已禁用，保存操作不再可用。
 const AdminEmailSettings = () => {
   const { admin } = useOutletContext();
-  const [config, setConfig] = useState(null); // { host, port, user, fromName, enabled }
   const [testForm, setTestForm] = useState({
     host: '', port: '465', user: '', pass: '', fromName: '', to: ''
   });
   const [showPass, setShowPass] = useState(false);
-  const [testing, setTesting] = useState(false);
   const [testMsg, setTestMsg] = useState('');
   const navigate = useNavigate();
   const { t } = useI18n();
+  const isSuperadmin = admin?.role === 'superadmin';
+  const {
+    data: configDoc,
+    isError: isConfigError,
+    error: configError,
+  } = useEmailConfigQuery(isSuperadmin);
+  const sendTestEmailMutation = useSendTestEmail();
+  const testing = sendTestEmailMutation.isPending;
+  const testFormPrefilled = useRef(false);
 
-  async function fetchEmailConfig() {
+  // 当前生效配置（只读）：直接由查询结果派生，避免把服务端状态复制到本地 state
+  const parsedConfig = useMemo(() => {
+    if (!configDoc?.content) return { config: null, parseError: null };
     try {
-      const res = await adminApi.get('/api/site-content/email');
-      if (res.data && res.data.content) {
-        const data = JSON.parse(res.data.content);
-        setConfig({
+      const data = JSON.parse(configDoc.content);
+      return {
+        config: {
           host: data.host || '',
           port: data.port || '465',
           user: data.user || '',
           fromName: data.fromName || '',
           enabled: !!data.enabled
-        });
-        // 预填测试表单的公共字段（pass 需手动填写）
-        setTestForm(prev => ({
-          ...prev,
-          host: data.host || '',
-          port: data.port || '465',
-          user: data.user || '',
-          fromName: data.fromName || ''
-        }));
-      }
-    } catch (err) {
-      console.error('获取邮件配置失败', err);
+        },
+        parseError: null
+      };
+    } catch (parseError) {
+      return { config: null, parseError };
     }
-  }
+  }, [configDoc]);
+  const config = parsedConfig.config;
 
   useEffect(() => {
-    if (admin.role === 'superadmin') {
-      fetchEmailConfig();
-    } else {
+    if (!admin) return;
+    if (admin.role !== 'superadmin') {
       navigate('/admin-ng/dashboard', { replace: true });
     }
-    // fetchEmailConfig 使用函数声明提升，effect 内直接调用；依赖仅 admin 角色与导航
   }, [admin, navigate]);
+
+  useEffect(() => {
+    if (isConfigError) console.error('获取邮件配置失败', configError);
+  }, [isConfigError, configError]);
+
+  useEffect(() => {
+    if (parsedConfig.parseError) console.error('获取邮件配置失败', parsedConfig.parseError);
+  }, [parsedConfig.parseError]);
+
+  // 仅首次拿到配置时预填测试表单的公共字段（pass 需手动填写）；
+  // 后续后台刷新不会覆盖用户正在编辑的内容。
+  useEffect(() => {
+    if (!config || testFormPrefilled.current) return;
+    testFormPrefilled.current = true;
+    setTestForm(prev => ({
+      ...prev,
+      host: config.host,
+      port: config.port,
+      user: config.user,
+      fromName: config.fromName
+    }));
+  }, [config]);
 
   const handleTest = async () => {
     if (!testForm.to) {
@@ -67,10 +90,9 @@ const AdminEmailSettings = () => {
       setTestMsg(t('adminEmailSettings.testConfigRequired'));
       return;
     }
-    setTesting(true);
     setTestMsg('');
     try {
-      const res = await adminApi.post('/api/site-content/test-email', {
+      const res = await sendTestEmailMutation.mutateAsync({
         host: testForm.host,
         port: testForm.port,
         user: testForm.user,
@@ -78,11 +100,10 @@ const AdminEmailSettings = () => {
         fromName: testForm.fromName,
         to: testForm.to
       });
-      setTestMsg(res.data.message);
+      setTestMsg(res.message);
     } catch (err) {
       setTestMsg(formatApiError(err, t('adminEmailSettings.testSendFailed')));
     }
-    setTesting(false);
   };
 
   if (!admin) return null;

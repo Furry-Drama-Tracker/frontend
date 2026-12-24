@@ -1,24 +1,17 @@
-﻿import React, { useState, useEffect } from 'react';
+﻿import React from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowTrendUp, faBell, faChartColumn, faClock, faFileCirclePlus, faFilm, faFire, faHeart, faStar, faUsers } from '@fortawesome/free-solid-svg-icons';
-import adminApi from '../utils/adminApi';
 import { useI18n } from '../contexts/I18nContext';
+import { useStatsOverviewQuery } from '../features/stats/queries';
 
 const AdminStats = () => {
   const { admin } = useOutletContext();
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
   const { t } = useI18n();
-
-  useEffect(() => {
-    adminApi.get('/api/stats/overview')
-      .then(res => { setStats(res.data); setLoading(false); })
-      .catch(() => { setLoading(false); });
-  }, []);
+  const { data: stats, isLoading } = useStatsOverviewQuery();
 
   if (!admin) return null;
-  if (loading) return <div className="admin-panel"><h2>{t('common.loading')}</h2></div>;
+  if (isLoading) return <div className="admin-panel"><h2>{t('common.loading')}</h2></div>;
   if (!stats) return <div className="admin-panel"><h2>{t('adminStats.loadFailed')}</h2></div>;
 
   const statCards = [

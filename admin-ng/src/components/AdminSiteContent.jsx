@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { formatApiError } from '../utils/errorMeta';
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import adminApi from '../utils/adminApi';
 import { assetUrl } from '../utils/apiBase';
 import ImageUploader from './ImageUploader';
 import SystemWallpaperManager from './SystemWallpaperManager';
@@ -9,6 +8,8 @@ import { useI18n } from '../contexts/I18nContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faBox, faClipboard, faComment, faCopyright, faDesktop, faEye, faFloppyDisk, faGlobe, faHashtag, faHeart, faIdBadge, faImage, faMasksTheater, faMobileScreenButton, faPalette, faPenToSquare, faRobot, faShieldHalved, faTag, faWandMagicSparkles, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { useSiteSettings } from '../contexts/SiteSettingsContext';
+import { useSiteContentsQuery } from '../features/siteContent/queries';
+import { useUpdateSiteContent } from '../features/siteContent/mutations';
 
 const LANGS = [
   { code: 'zh', label: '中文', flag: '🇨🇳' },
@@ -32,7 +33,12 @@ const AdminSiteContent = () => {
   const { lang: uiLang, t } = useI18n();
   const { refreshSettings } = useSiteSettings();
   const { admin } = useOutletContext();
-  const [contents, setContents] = useState([]);
+  const {
+    data: contents = [],
+    isError: contentsError,
+    error: contentsErrorObj,
+  } = useSiteContentsQuery(admin?.role === 'superadmin');
+  const updateSiteContentMutation = useUpdateSiteContent();
   const [editingKey, setEditingKey] = useState(null);
   const [editLang, setEditLang] = useState('zh');
   const [editTitle, setEditTitle] = useState('');
@@ -61,26 +67,20 @@ const AdminSiteContent = () => {
   const [newUpdate, setNewUpdate] = useState('');
   const [changelogInputs, setChangelogInputs] = useState({});
   const [editingChangelogIdx, setEditingChangelogIdx] = useState(null);
-  const [saving, setSaving] = useState(false);
+  const saving = updateSiteContentMutation.isPending;
   const [message, setMessage] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (admin.role === 'superadmin') {
-      fetchContents();
-    } else {
+    if (!admin) return;
+    if (admin.role !== 'superadmin') {
       navigate('/admin-ng/dashboard', { replace: true });
     }
   }, [admin, navigate]);
 
-  const fetchContents = async () => {
-    try {
-      const res = await adminApi.get('/api/site-content/');
-      setContents(res.data);
-    } catch (err) {
-      console.error(t('adminContent.fetchFailed'), err);
-    }
-  };
+  useEffect(() => {
+    if (contentsError) console.error(t('adminContent.fetchFailed'), contentsErrorObj);
+  }, [contentsError, contentsErrorObj, t]);
 
   const startEdit = (item) => {
     setEditingKey(item.key);
@@ -162,7 +162,6 @@ const AdminSiteContent = () => {
   };
 
   const handleSave = async () => {
-    setSaving(true);
     setMessage('');
     try {
       let contentToSave;
@@ -173,11 +172,11 @@ const AdminSiteContent = () => {
       } else {
         contentToSave = JSON.stringify(editContentI18n);
       }
-      await adminApi.put(`/api/site-content/${editingKey}`, {
-        title: editTitle, content: contentToSave
+      await updateSiteContentMutation.mutateAsync({
+        key: editingKey,
+        payload: { title: editTitle, content: contentToSave }
       });
       setMessage(t('adminContent.saveSuccess'));
-      fetchContents();
       // 保存站点设置后刷新前端缓存，使导航栏标题、欢迎语、PWA 等立即生效
       if (editingKey === 'settings') {
         refreshSettings();
@@ -185,7 +184,6 @@ const AdminSiteContent = () => {
     } catch (err) {
       setMessage(formatApiError(err, t('adminContent.saveFailed')));
     }
-    setSaving(false);
   };
 
   const addUpdate = () => {

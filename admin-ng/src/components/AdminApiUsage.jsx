@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import adminApi from '../utils/adminApi';
 import { useI18n } from '../contexts/I18nContext';
+import { useApiUsageQuery } from '../features/apiUsage/queries';
+
+const EMPTY_USAGE = { dailyTotals: {}, topEndpoints: [] };
 
 const AdminApiUsage = () => {
   const { t } = useI18n();
   const { admin } = useOutletContext();
-  const [data, setData] = useState({ dailyTotals: {}, topEndpoints: [] });
   const [days, setDays] = useState(7);
   const navigate = useNavigate();
 
@@ -14,14 +15,11 @@ const AdminApiUsage = () => {
     if (admin.role !== 'superadmin') navigate('/admin-ng/dashboard', { replace: true });
   }, [admin, navigate]);
 
-  useEffect(() => {
-    adminApi.get(`/api/rss/api-usage?days=${days}`)
-      .then(res => setData(res.data))
-      .catch(() => {});
-  }, [days]);
+  const { data: usage } = useApiUsageQuery(days);
 
   if (!admin) return null;
 
+  const data = usage || EMPTY_USAGE;
   const dailyEntries = Object.entries(data.dailyTotals || {}).sort((a, b) => a[0].localeCompare(b[0]));
   const maxDaily = Math.max(...dailyEntries.map(e => e[1]), 1);
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import { http } from '../api/http';
 import { useI18n } from '../contexts/I18nContext';
 import API from '../utils/apiEndpoints';
 import { assetUrl } from '../utils/apiBase';
@@ -15,8 +15,8 @@ const SystemWallpaperManager = () => {
 
   const loadWallpapers = async () => {
     try {
-      const res = await axios.get('/api/wallpapers/system/all');
-      setWallpapers(res.data || []);
+      const data = await http.get('/api/wallpapers/system/all');
+      setWallpapers(data || []);
     } catch {}
   };
 
@@ -31,7 +31,7 @@ const SystemWallpaperManager = () => {
       const formData = new FormData();
       formData.append('image', file);
       formData.append('name', file.name.replace(/\.[^.]+$/, ''));
-      await axios.post('/api/wallpapers/system', formData, {
+      await http.post('/api/wallpapers/system', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       await loadWallpapers();
@@ -44,7 +44,7 @@ const SystemWallpaperManager = () => {
 
   const handleToggle = async (id, enabled) => {
     try {
-      await axios.put(`/api/wallpapers/system/${id}`, { enabled: !enabled });
+      await http.put(`/api/wallpapers/system/${id}`, { enabled: !enabled });
       setWallpapers(prev => prev.map(w => w._id === id ? { ...w, enabled: !enabled } : w));
     } catch {}
   };
@@ -52,7 +52,7 @@ const SystemWallpaperManager = () => {
   const handleDelete = async (id, url) => {
     if (!confirm(t('adminContent.wallpaperDeleteConfirm'))) return;
     try {
-      await axios.delete(`/api/wallpapers/system/${id}`);
+      await http.delete(`/api/wallpapers/system/${id}`);
       setWallpapers(prev => prev.filter(w => w._id !== id));
     } catch {}
   };

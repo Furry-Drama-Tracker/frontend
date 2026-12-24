@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import adminApi from '../utils/adminApi';
+import { http } from '../api/http';
 import { useI18n } from '../contexts/I18nContext';
 import PasswordToggle from './PasswordToggle';
 import Modal from './Modal';
@@ -45,7 +45,7 @@ const ConfirmModal = ({ show, onClose, onConfirm, title, message, confirmText, c
       setVerifying(true);
       setError('');
       try {
-        await adminApi.post('/api/admin/verify-password', { password });
+        await http.post('/api/admin/verify-password', { password });
         onConfirm();
         setPassword('');
         onClose();

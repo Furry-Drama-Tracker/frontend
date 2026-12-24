@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import axios from 'axios';
+import { http } from '../api/http';
 import { useI18n } from '../contexts/I18nContext';
 import translationCache, { setCache } from '../utils/translationCache';
 
@@ -14,14 +14,14 @@ const processQueue = () => {
     const { text, lang, resolve, cacheKey, promise } = requestQueue.shift();
     activeRequests++;
     inFlightRequests.set(cacheKey, { resolve, promise });
-    axios.post('/api/translate', { key: text, targetLang: lang }, { timeout: REQUEST_TIMEOUT, skipRedirect: true })
-      .then(res => {
+    http.post('/api/translate', { key: text, targetLang: lang }, { timeout: REQUEST_TIMEOUT, skipRedirect: true })
+      .then(data => {
         activeRequests--;
         inFlightRequests.delete(cacheKey);
-        if (res.data?.translation) {
-          setCache(cacheKey, res.data.translation);
+        if (data?.translation) {
+          setCache(cacheKey, data.translation);
         }
-        resolve(res.data?.translation || null);
+        resolve(data?.translation || null);
         processQueue();
       })
       .catch(() => {
@@ -186,9 +186,9 @@ const useTranslation = () => {
     });
     if (uncached.length === 0) return results;
     try {
-      const res = await axios.post('/api/translate/batch', { texts: uncached, targetLang: tLang }, { timeout: 30000, skipRedirect: true });
-      if (res.data?.translations) {
-        res.data.translations.forEach((translated, i) => {
+      const data = await http.post('/api/translate/batch', { texts: uncached, targetLang: tLang }, { timeout: 30000, skipRedirect: true });
+      if (data?.translations) {
+        data.translations.forEach((translated, i) => {
           const originalIndex = uncachedIndices[i];
           results[originalIndex] = translated;
           const cacheKey = `${tLang}:${uncached[i]}`;

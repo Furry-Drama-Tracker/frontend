@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import adminApi from '../utils/adminApi';
 import { useI18n } from '../contexts/I18nContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBoxArchive, faDownload, faFloppyDisk, faFolderOpen } from '@fortawesome/free-solid-svg-icons';
 import { describeApiError, formatApiError, formatErrorMessage } from '../utils/errorMeta';
+import { exportBackup, importBackup } from '../features/backup/api';
 
 const AdminBackup = () => {
   const { admin } = useOutletContext();
@@ -25,10 +25,8 @@ const AdminBackup = () => {
     setExporting(true);
     setMessage('');
     try {
-      const res = await adminApi.get('/api/backup/export', {
-        responseType: 'blob'
-      });
-      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const blob = await exportBackup();
+      const url = window.URL.createObjectURL(new Blob([blob]));
       const a = document.createElement('a');
       a.href = url;
       a.download = `backup_${new Date().toISOString().split('T')[0]}.json`;
@@ -49,8 +47,8 @@ const AdminBackup = () => {
     try {
       const text = await file.text();
       const data = JSON.parse(text);
-      const res = await adminApi.post('/api/backup/import', { data, overwrite });
-      setMessage(t('adminBackup.importSuccess') + JSON.stringify(res.data.results));
+      const res = await importBackup({ data, overwrite });
+      setMessage(t('adminBackup.importSuccess') + JSON.stringify(res.results));
     } catch (e) {
       // JSON.parse 客户端异常无信封（fallback 取 e.message）；"恢复失败："上下文折进提示文案，
       // 整体保持统一格式：码: 恢复失败：详情 (参考号)。

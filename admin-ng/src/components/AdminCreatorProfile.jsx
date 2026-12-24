@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { formatApiError } from '../utils/errorMeta';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
-import adminApi from '../utils/adminApi';
 import ImageUploader from './ImageUploader';
 import ReviewStatusBadge from './ReviewStatusBadge';
 import { useI18n } from '../contexts/I18nContext';
+import { useMyCreatorProfileQuery } from '../features/creatorProfile/queries';
+import { useUpdateMyCreatorProfile } from '../features/creatorProfile/mutations';
 
 const linksToArr = (links) => {
   if (!links) return [];
@@ -16,61 +17,64 @@ const linksToArr = (links) => {
 
 const AdminCreatorProfile = () => {
   const { admin } = useOutletContext();
-  const [profile, setProfile] = useState(null);
+  const isAllowedRole = admin && ['creator', 'admin', 'superadmin'].includes(admin.role);
+  const {
+    data: profile,
+    isError: isProfileError,
+    error: profileError,
+  } = useMyCreatorProfileQuery(!!isAllowedRole);
+  const updateProfileMutation = useUpdateMyCreatorProfile();
   const [displayName, setDisplayName] = useState('');
   const [avatar, setAvatar] = useState('');
   const [bio, setBio] = useState('');
   const [socialLinks, setSocialLinks] = useState([]);
   const [qqGroupLink, setQqGroupLink] = useState('');
-  const [saving, setSaving] = useState(false);
+  const saving = updateProfileMutation.isPending;
   const [message, setMessage] = useState('');
+  const formInitialized = useRef(false);
   const navigate = useNavigate();
   const { t } = useI18n();
 
   useEffect(() => {
-    if (admin.role === 'creator' || admin.role === 'admin' || admin.role === 'superadmin') {
-      fetchProfile();
-    } else {
+    if (!admin) return;
+    if (admin.role !== 'creator' && admin.role !== 'admin' && admin.role !== 'superadmin') {
       navigate('/admin-ng/dashboard', { replace: true });
     }
   }, [admin, navigate]);
 
-  const fetchProfile = async () => {
-    try {
-      const res = await adminApi.get('/api/creator-profile/my-profile');
-      const data = res.data;
-      setProfile(data);
-      // 若有待审核/被拒的修改，表单展示待审核内容（便于创作者继续编辑重提）
-      const hasPending = (data.reviewStatus === 'pending' || data.reviewStatus === 'rejected')
-        && data.pendingChanges && data.pendingChanges.displayName;
-      const src = hasPending ? data.pendingChanges : data;
-      setDisplayName(src.displayName || '');
-      setAvatar(src.avatar || '');
-      setBio(src.bio || '');
-      setSocialLinks(linksToArr(src.socialLinks));
-      setQqGroupLink(src.qqGroupLink || '');
-    } catch (err) {
-      console.error('获取创作者主页失败', err);
-    }
-  };
+  useEffect(() => {
+    if (isProfileError) console.error('获取创作者主页失败', profileError);
+  }, [isProfileError, profileError]);
+
+  // 仅在首次拿到主页数据时同步到表单；保存后的缓存更新/后台刷新不再覆盖正在编辑的内容。
+  useEffect(() => {
+    if (!profile || formInitialized.current) return;
+    // 若有待审核/被拒的修改，表单展示待审核内容（便于创作者继续编辑重提）
+    const hasPending = (profile.reviewStatus === 'pending' || profile.reviewStatus === 'rejected')
+      && profile.pendingChanges && profile.pendingChanges.displayName;
+    const src = hasPending ? profile.pendingChanges : profile;
+    setDisplayName(src.displayName || '');
+    setAvatar(src.avatar || '');
+    setBio(src.bio || '');
+    setSocialLinks(linksToArr(src.socialLinks));
+    setQqGroupLink(src.qqGroupLink || '');
+    formInitialized.current = true;
+  }, [profile]);
 
   const handleSave = async () => {
-    setSaving(true);
     setMessage('');
     try {
       const linksObj = {};
       socialLinks.forEach(item => {
         if (item.name.trim()) linksObj[item.name.trim()] = item.url.trim();
       });
-      const res = await adminApi.put('/api/creator-profile/my-profile', {
+      await updateProfileMutation.mutateAsync({
         displayName, avatar, bio, socialLinks: linksObj, qqGroupLink
       });
-      setProfile(res.data);
       setMessage(t('adminCreatorProfile.saveSuccess'));
     } catch (err) {
       setMessage(formatApiError(err, t('adminCreatorProfile.saveFailed')));
     }
-    setSaving(false);
   };
 
   if (!admin) return null;

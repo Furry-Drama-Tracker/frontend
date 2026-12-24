@@ -1,23 +1,24 @@
-import React, { useState, useEffect } from 'react';
-import adminApi from '../utils/adminApi';
+import React, { useState } from 'react';
 import Modal from './Modal';
 import ConfirmModal from './ConfirmModal';
 import { useI18n } from '../contexts/I18nContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowsLeftRight, faCircleCheck } from '@fortawesome/free-solid-svg-icons';
 import useMediaQuery from '../hooks/useMediaQuery';
+import {
+  useEpisodeVersionDiffQuery,
+  useEpisodeVersionsQuery,
+} from '../features/episodeVersions/queries';
+import { useRollbackEpisodeVersion } from '../features/episodeVersions/mutations';
 
 const EpisodeVersionHistory = ({ episodeId, onClose }) => {
   const { t, locale } = useI18n();
   const isMobile = useMediaQuery('(max-width: 768px)');
-  const [versions, setVersions] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [selectedVersion, setSelectedVersion] = useState(null);
   const [compareMode, setCompareMode] = useState(false);
   const [compareV1, setCompareV1] = useState(null);
   const [compareV2, setCompareV2] = useState(null);
-  const [diff, setDiff] = useState(null);
-  const [diffLoading, setDiffLoading] = useState(false);
+  const [diffPair, setDiffPair] = useState(null);
   const [show, setShow] = useState(true);
   // 回滚确认改用项目自有 ConfirmModal（原先的 window.confirm/alert 是原生对话框，
   // 与后台其余页面的确认交互不一致，且会阻塞页面）
@@ -25,27 +26,23 @@ const EpisodeVersionHistory = ({ episodeId, onClose }) => {
   const [rollbackNotice, setRollbackNotice] = useState('');
   const rollbackNoticeTimer = React.useRef(null);
 
+  const versionsQuery = useEpisodeVersionsQuery(episodeId);
+  const versions = versionsQuery.data || [];
+  const loading = versionsQuery.isLoading;
+  const diffQuery = useEpisodeVersionDiffQuery(
+    episodeId,
+    diffPair?.fromVersion,
+    diffPair?.toVersion,
+  );
+  const diff = diffQuery.data || null;
+  const diffLoading = diffQuery.isFetching;
+  const rollbackMutation = useRollbackEpisodeVersion();
+
   // 先触发 Modal 退出动画，动画播完后再通知父组件卸载本组件，
   // 否则父组件直接卸载会导致退出动画无法播放。
   const handleClose = () => {
     setShow(false);
     setTimeout(() => onClose(), 300);
-  };
-
-  useEffect(() => {
-    fetchVersions();
-  }, [episodeId]);
-
-  const fetchVersions = async () => {
-    try {
-      setLoading(true);
-      const res = await adminApi.get(`/api/versions/${episodeId}`);
-      setVersions(res.data.versions || []);
-    } catch (error) {
-      console.error('Fetch versions error:', error);
-    } finally {
-      setLoading(false);
-    }
   };
 
   const handleVersionClick = (version) => {
@@ -57,26 +54,18 @@ const EpisodeVersionHistory = ({ episodeId, onClose }) => {
       } else {
         setCompareV1(version);
         setCompareV2(null);
-        setDiff(null);
+        setDiffPair(null);
       }
     } else {
       setSelectedVersion(selectedVersion?.version === version.version ? null : version);
     }
   };
 
-  const handleCompare = async () => {
+  const handleCompare = () => {
     if (!compareV1 || !compareV2) return;
-    setDiffLoading(true);
-    try {
-      const v1 = compareV1.version < compareV2.version ? compareV1.version : compareV2.version;
-      const v2 = compareV1.version < compareV2.version ? compareV2.version : compareV1.version;
-      const res = await adminApi.get(`/api/versions/${episodeId}/diff/${v1}/${v2}`);
-      setDiff(res.data);
-    } catch (error) {
-      console.error('Diff error:', error);
-    } finally {
-      setDiffLoading(false);
-    }
+    const v1 = Math.min(compareV1.version, compareV2.version);
+    const v2 = Math.max(compareV1.version, compareV2.version);
+    setDiffPair({ fromVersion: v1, toVersion: v2 });
   };
 
   const handleRollback = (version) => {
@@ -88,11 +77,10 @@ const EpisodeVersionHistory = ({ episodeId, onClose }) => {
     setRollbackVersion(null);
     if (!version) return;
     try {
-      await adminApi.post(`/api/versions/${episodeId}/rollback/${version.version}`);
+      await rollbackMutation.mutateAsync({ episodeId, version: version.version });
       setRollbackNotice(t('version.rollbackSuccess', { v: version.version }));
       if (rollbackNoticeTimer.current) clearTimeout(rollbackNoticeTimer.current);
       rollbackNoticeTimer.current = setTimeout(() => setRollbackNotice(''), 3000);
-      fetchVersions();
     } catch (error) {
       console.error('Rollback error:', error);
     }
@@ -102,7 +90,7 @@ const EpisodeVersionHistory = ({ episodeId, onClose }) => {
     setCompareMode(!compareMode);
     setCompareV1(null);
     setCompareV2(null);
-    setDiff(null);
+    setDiffPair(null);
     setSelectedVersion(null);
   };
 
