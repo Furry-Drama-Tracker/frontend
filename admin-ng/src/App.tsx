@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import { Button, ConfigProvider } from '@arco-design/web-react'
+import { QueryClientProvider } from '@tanstack/react-query'
 import zhCN from '@arco-design/web-react/es/locale/zh-CN'
 import enUS from '@arco-design/web-react/es/locale/en-US'
 import { I18nProvider, useI18n } from './contexts/I18nContext'
@@ -17,6 +18,7 @@ import {
   stripEmbeddedSuffix,
 } from './utils/errorMeta'
 import { publicUrl } from './utils/publicSite'
+import { queryClient } from './api/queryClient'
 
 const PAGE_COMPONENTS: Record<string, React.LazyExoticComponent<React.ComponentType<any>>> = {
   AdminDashboard: lazy(() => import('./components/AdminDashboard')),
@@ -159,34 +161,36 @@ function AppRoutes() {
   const { t, lang } = useI18n()
   return (
     <ConfigProvider locale={lang === 'en' ? enUS : zhCN}>
-      <SiteSettingsProvider>
-        <AdminSessionProvider>
-          <BrowserRouter>
-            <Routes>
-              <Route
-                path={ADMIN_BASE_PATH}
-                element={
-                  <Gate>
-                    <AdminLayout />
-                  </Gate>
-                }
-              >
-                <Route index element={<Navigate to="/admin-ng/dashboard" replace />} />
-                {ADMIN_PAGES.map((page) => (
-                  <Route
-                    key={page.id}
-                    path={page.path.replace(`${ADMIN_BASE_PATH}/`, '')}
-                    element={<RoleRoute page={page} />}
-                  />
-                ))}
-                <Route path="*" element={<NotFoundPage />} />
-              </Route>
-              <Route path="*" element={<Navigate to="/admin-ng/dashboard" replace />} />
-            </Routes>
-          </BrowserRouter>
-          <ApiErrorToast />
-        </AdminSessionProvider>
-      </SiteSettingsProvider>
+      <QueryClientProvider client={queryClient}>
+        <SiteSettingsProvider>
+          <AdminSessionProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route
+                  path={ADMIN_BASE_PATH}
+                  element={
+                    <Gate>
+                      <AdminLayout />
+                    </Gate>
+                  }
+                >
+                  <Route index element={<Navigate to="/admin-ng/dashboard" replace />} />
+                  {ADMIN_PAGES.map((page) => (
+                    <Route
+                      key={page.id}
+                      path={page.path.replace(`${ADMIN_BASE_PATH}/`, '')}
+                      element={<RoleRoute page={page} />}
+                    />
+                  ))}
+                  <Route path="*" element={<NotFoundPage />} />
+                </Route>
+                <Route path="*" element={<Navigate to="/admin-ng/dashboard" replace />} />
+              </Routes>
+            </BrowserRouter>
+            <ApiErrorToast />
+          </AdminSessionProvider>
+        </SiteSettingsProvider>
+      </QueryClientProvider>
     </ConfigProvider>
   )
 }

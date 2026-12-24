@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { formatApiError } from '../utils/errorMeta';
-import { useCreate, useDelete, useList, useUpdate } from '@refinedev/core';
 import {
   Alert,
   Button,
@@ -12,12 +11,16 @@ import {
   Space,
   Tag,
 } from '@arco-design/web-react';
-import { useOutletContext } from 'react-router-dom';
 import { useI18n } from '../contexts/I18nContext';
 import AdminResponsiveTable from './AdminResponsiveTable';
+import { useCategoriesQuery } from '../features/categories/queries';
+import {
+  useCreateCategory,
+  useDeleteCategory,
+  useUpdateCategory,
+} from '../features/categories/mutations';
 
 const AdminCategories = () => {
-  const { admin } = useOutletContext();
   const [showForm, setShowForm] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
   const [error, setError] = useState('');
@@ -25,20 +28,15 @@ const AdminCategories = () => {
   const [form] = Form.useForm();
   const { t } = useI18n();
 
-  const { query: listQuery, result: listResult } = useList({
-    resource: 'categories',
-    pagination: { mode: 'off' },
-  });
-
-  const { mutateAsync: createCategory, mutation: createMutation } = useCreate();
-  const { mutateAsync: updateCategory, mutation: updateMutation } = useUpdate();
-  const { mutateAsync: deleteCategory, mutation: deleteMutation } = useDelete();
-
-  const categories = listResult.data || [];
-
-  useEffect(() => {
-    if (!admin) return;
-  }, [admin]);
+  const {
+    data: categories = [],
+    isLoading,
+    isError: isListError,
+    error: listError,
+  } = useCategoriesQuery();
+  const createCategoryMutation = useCreateCategory();
+  const updateCategoryMutation = useUpdateCategory();
+  const deleteCategoryMutation = useDeleteCategory();
 
   const openAddForm = () => {
     setError('');
@@ -65,10 +63,10 @@ const AdminCategories = () => {
     };
     try {
       if (editingCategory) {
-        await updateCategory({ resource: 'categories', id: editingCategory._id, values: payload });
+        await updateCategoryMutation.mutateAsync({ id: editingCategory._id, payload });
         setSuccess(t('adminCategories.editSuccess'));
       } else {
-        await createCategory({ resource: 'categories', values: payload });
+        await createCategoryMutation.mutateAsync(payload);
         setSuccess(t('adminCategories.addSuccess'));
       }
       setShowForm(false);
@@ -81,14 +79,12 @@ const AdminCategories = () => {
   const handleDelete = async (id) => {
     setError('');
     try {
-      await deleteCategory({ resource: 'categories', id });
+      await deleteCategoryMutation.mutateAsync(id);
       setSuccess(t('adminCategories.deleteSuccess'));
     } catch (err) {
       setError(formatApiError(err, t('adminCategories.deleteFailed')));
     }
   };
-
-  if (!admin) return null;
 
   const columns = [
     {
@@ -129,7 +125,7 @@ const AdminCategories = () => {
               size="mini"
               type="text"
               status="danger"
-              loading={deleteMutation.isPending && deleteMutation.variables?.id === cat._id}
+              loading={deleteCategoryMutation.isPending && deleteCategoryMutation.variables === cat._id}
             >
               {t('adminCategories.delete')}
             </Button>
@@ -152,10 +148,10 @@ const AdminCategories = () => {
         </div>
       </div>
 
-      {(error || listQuery.isError) && (
+      {(error || isListError) && (
         <Alert
           type="error"
-          content={error || formatApiError(listQuery.error, t('adminCategories.title'))}
+          content={error || formatApiError(listError, t('adminCategories.title'))}
           closable
           onClose={() => setError('')}
           style={{ marginBottom: 16 }}
@@ -169,7 +165,7 @@ const AdminCategories = () => {
         rowKey="_id"
         columns={columns}
         data={categories}
-        loading={listQuery.isLoading || deleteMutation.isPending}
+        loading={isLoading || deleteCategoryMutation.isPending}
         pagination={false}
         noDataElement={t('adminCategories.noCategories')}
       />
@@ -210,7 +206,7 @@ const AdminCategories = () => {
             <Button
               type="primary"
               htmlType="submit"
-              loading={createMutation.isPending || updateMutation.isPending}
+              loading={createCategoryMutation.isPending || updateCategoryMutation.isPending}
             >
               {editingCategory ? t('adminCategories.save') : t('adminCategories.add')}
             </Button>

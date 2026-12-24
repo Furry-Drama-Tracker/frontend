@@ -1,40 +1,34 @@
 import React, { useState } from 'react';
 import { formatApiError } from '../utils/errorMeta';
-import { useTable } from '@refinedev/core';
 import { Alert, Input, Pagination, Tag } from '@arco-design/web-react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
 import { useI18n } from '../contexts/I18nContext';
 import AdminResponsiveTable from './AdminResponsiveTable';
+import { useAuditLogsQuery } from '../features/auditLogs/queries';
 
 const PAGE_SIZE = 30;
 
 const AdminAuditLogs = () => {
   const { locale, t } = useI18n();
-  const { admin } = useOutletContext();
   const [filterAction, setFilterAction] = useState('');
   const [filterAdmin, setFilterAdmin] = useState('');
-  const navigate = useNavigate();
+  const [currentPage, setCurrentPage] = useState(1);
 
-  const filters = [];
-  if (filterAction.trim()) filters.push({ field: 'action', value: filterAction.trim() });
-  if (filterAdmin.trim()) filters.push({ field: 'admin', value: filterAdmin.trim() });
-
-  const { tableQuery, result, currentPage, setCurrentPage } = useTable({
-    resource: 'audit-logs',
-    pagination: { currentPage: 1, pageSize: PAGE_SIZE, mode: 'server' },
-    filters: { permanent: filters },
+  const {
+    data,
+    isFetching,
+    isError,
+    error,
+  } = useAuditLogsQuery({
+    page: currentPage,
+    limit: PAGE_SIZE,
+    action: filterAction.trim() || undefined,
+    admin: filterAdmin.trim() || undefined,
   });
 
-  if (admin && admin.role !== 'superadmin') {
-    navigate('/admin-ng/dashboard', { replace: true });
-    return null;
-  }
-  if (!admin) return null;
-
-  const logs = result.data || [];
-  const total = result.total || 0;
-  const queryError = tableQuery.isError
-    ? formatApiError(tableQuery.error, t('adminAuditLogs.title'))
+  const logs = data?.logs || [];
+  const total = data?.total || 0;
+  const queryError = isError
+    ? formatApiError(error, t('adminAuditLogs.title'))
     : '';
 
   const formatTime = (d) => new Date(d).toLocaleString(locale);
@@ -102,7 +96,7 @@ const AdminAuditLogs = () => {
           },
         ]}
         data={logs}
-        loading={tableQuery.isLoading}
+        loading={isFetching}
         pagination={false}
         scroll={{ x: 800 }}
         noDataElement={t('adminAuditLogs.noLogs')}

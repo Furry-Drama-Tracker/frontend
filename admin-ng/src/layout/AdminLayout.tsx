@@ -16,6 +16,7 @@ import useTranslation from '../hooks/useTranslation'
 import dataProvider from '../utils/refineDataProvider'
 import authProvider from '../utils/refineAuthProvider'
 import { useAdminSession } from '../auth/AdminSessionContext'
+import { queryClient } from '../api/queryClient'
 import {
   ADMIN_NAV_GROUPS,
   canAccessPage,
@@ -102,6 +103,7 @@ const AdminLayout = () => {
       // The local session still has to be cleared if the call fails.
     }
     await clearClientData()
+    queryClient.clear()
     window.location.replace(publicUrl('/login'))
   }
 
@@ -130,6 +132,7 @@ const AdminLayout = () => {
           disableTelemetry: true,
           warnWhenUnsavedChanges: false,
           mutationMode: 'pessimistic',
+          reactQuery: { clientConfig: queryClient },
         }}
       >
         <Layout className="admin-shell admin-app">
