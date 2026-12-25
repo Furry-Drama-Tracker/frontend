@@ -6,7 +6,7 @@ import { formatApiError } from '../utils/errorMeta';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faFolderOpen, faRulerCombined, faScissors, faThumbtack, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 
-const ImageUploader = ({ value, onChange, label, aspectRatio, outputWidth, outputHeight, uploadEndpoint }) => {
+const ImageUploader = ({ value, onChange, label, aspectRatio, outputWidth, outputHeight, uploadEndpoint, disabled = false }) => {
   const { t } = useI18n();
   const [mode, setMode] = useState('url');
   const [urlInput, setUrlInput] = useState(value || '');
@@ -83,6 +83,7 @@ const ImageUploader = ({ value, onChange, label, aspectRatio, outputWidth, outpu
   };
 
   const handlePointerDown = (e) => {
+    if (disabled) return;
     e.preventDefault();
     const pos = getPointerPos(e);
     if (!pos) return;
@@ -170,6 +171,10 @@ const ImageUploader = ({ value, onChange, label, aspectRatio, outputWidth, outpu
   };
 
   const handleFileUpload = async (e) => {
+    if (disabled) {
+      if (e.target) e.target.value = '';
+      return;
+    }
     const file = e.target.files[0];
     if (!file) return;
     setUploading(true);
@@ -199,6 +204,7 @@ const ImageUploader = ({ value, onChange, label, aspectRatio, outputWidth, outpu
   };
 
   const handleUrlConfirm = () => {
+    if (disabled) return;
     if (!urlInput.trim()) { onChange(''); return; }
     if (aspectRatio) {
       setCropImageUrl(urlInput.trim());
@@ -310,9 +316,9 @@ const ImageUploader = ({ value, onChange, label, aspectRatio, outputWidth, outpu
           <div style={{ padding: '8px 12px', marginTop: '8px', borderRadius: '6px', background: 'var(--destructive-bg)', color: 'var(--destructive-text)', border: '1px solid var(--destructive-border)', fontSize: '13px' }}>{cropError}</div>
         )}
         <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
-          <button type="button" className="btn" onClick={handleCropConfirm} disabled={cropLoading}>{cropLoading ? t('common.processing') : <><FontAwesomeIcon icon={faCheck} aria-hidden="true" /> {t('imageUploader.confirmCrop')}</>}</button>
-          <button type="button" className="btn btn-secondary" onClick={handleUseOriginal}>{t('imageUploader.useOriginal')}</button>
-          <button type="button" className="btn btn-secondary" onClick={handleCancelCrop}>{t('common.cancel')}</button>
+          <button type="button" className="btn" onClick={handleCropConfirm} disabled={disabled || cropLoading}>{cropLoading ? t('common.processing') : <><FontAwesomeIcon icon={faCheck} aria-hidden="true" /> {t('imageUploader.confirmCrop')}</>}</button>
+          <button type="button" className="btn btn-secondary" onClick={handleUseOriginal} disabled={disabled}>{t('imageUploader.useOriginal')}</button>
+          <button type="button" className="btn btn-secondary" onClick={handleCancelCrop} disabled={disabled}>{t('common.cancel')}</button>
         </div>
       </div>
     );
@@ -322,20 +328,20 @@ const ImageUploader = ({ value, onChange, label, aspectRatio, outputWidth, outpu
     <div style={{ marginBottom: '16px' }}>
       {label && <label style={{ display: 'block', marginBottom: '8px', fontWeight: 500, color: 'var(--foreground)' }}>{label}</label>}
       <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
-        <button type="button" className={mode === 'url' ? 'btn' : 'btn btn-secondary'} onClick={() => setMode('url')} style={{ fontSize: '13px', padding: '6px 14px' }}>{t('imageUploader.urlInput')}</button>
-        <button type="button" className={mode === 'upload' ? 'btn' : 'btn btn-secondary'} onClick={() => setMode('upload')} style={{ fontSize: '13px', padding: '6px 14px' }}>{t('imageUploader.localUpload')}</button>
+        <button type="button" className={mode === 'url' ? 'btn' : 'btn btn-secondary'} onClick={() => setMode('url')} disabled={disabled} style={{ fontSize: '13px', padding: '6px 14px' }}>{t('imageUploader.urlInput')}</button>
+        <button type="button" className={mode === 'upload' ? 'btn' : 'btn btn-secondary'} onClick={() => setMode('upload')} disabled={disabled} style={{ fontSize: '13px', padding: '6px 14px' }}>{t('imageUploader.localUpload')}</button>
       </div>
       {mode === 'url' ? (
         <div>
-          <input type="text" value={urlInput} onChange={(e) => setUrlInput(e.target.value)} placeholder={t('imageUploader.urlPlaceholder')} style={{ width: '100%', padding: '10px 14px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--input)', color: 'var(--foreground)', fontSize: '14px', marginBottom: '8px' }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleUrlConfirm(); } }} />
-          <button type="button" className="btn" style={{ fontSize: '13px', padding: '6px 14px', whiteSpace: 'nowrap' }} onClick={handleUrlConfirm}>
+          <input type="text" value={urlInput} onChange={(e) => setUrlInput(e.target.value)} placeholder={t('imageUploader.urlPlaceholder')} disabled={disabled} style={{ width: '100%', padding: '10px 14px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--input)', color: 'var(--foreground)', fontSize: '14px', marginBottom: '8px' }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleUrlConfirm(); } }} />
+          <button type="button" className="btn" style={{ fontSize: '13px', padding: '6px 14px', whiteSpace: 'nowrap' }} onClick={handleUrlConfirm} disabled={disabled}>
             {aspectRatio ? t('imageUploader.crop') : t('common.confirm')}
           </button>
         </div>
       ) : (
         <div>
-          <input type="file" ref={fileInputRef} accept="image/jpeg,image/jpg,image/png,image/gif,image/webp" onChange={handleFileUpload} style={{ display: 'none' }} />
-          <button type="button" className="btn btn-secondary" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
+          <input type="file" ref={fileInputRef} accept="image/jpeg,image/jpg,image/png,image/gif,image/webp" onChange={handleFileUpload} disabled={disabled} style={{ display: 'none' }} />
+          <button type="button" className="btn btn-secondary" onClick={() => fileInputRef.current?.click()} disabled={uploading || disabled}>
             {uploading ? t('common.saving') : <><FontAwesomeIcon icon={faFolderOpen} aria-hidden="true" /> {t('imageUploader.selectFile')}</>}
           </button>
           <span style={{ fontSize: '12px', color: 'var(--text-secondary)', marginLeft: '8px' }}>{t('imageUploader.fileSupport')}</span>
@@ -346,9 +352,9 @@ const ImageUploader = ({ value, onChange, label, aspectRatio, outputWidth, outpu
           <img src={assetUrl(value)} alt={t('imageUploader.preview')} style={{ maxWidth: '200px', maxHeight: '120px', borderRadius: '8px', border: '1px solid var(--border)', objectFit: 'cover' }} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {aspectRatio && (
-              <button type="button" onClick={handleStartCrop} style={{ background: 'var(--primary-bg)', border: '1px solid var(--primary-border)', color: 'var(--primary-light)', borderRadius: '6px', padding: '5px 12px', cursor: 'pointer', fontSize: '12px' }}><FontAwesomeIcon icon={faScissors} aria-hidden="true" /> {t('imageUploader.crop')}</button>
+              <button type="button" onClick={handleStartCrop} disabled={disabled} style={{ background: 'var(--primary-bg)', border: '1px solid var(--primary-border)', color: 'var(--primary-light)', borderRadius: '6px', padding: '5px 12px', cursor: 'pointer', fontSize: '12px' }}><FontAwesomeIcon icon={faScissors} aria-hidden="true" /> {t('imageUploader.crop')}</button>
             )}
-            <button type="button" onClick={handleRemove} style={{ background: 'var(--destructive-bg)', border: '1px solid var(--destructive-border)', color: 'var(--destructive-text)', borderRadius: '6px', padding: '5px 12px', cursor: 'pointer', fontSize: '12px' }}><FontAwesomeIcon icon={faTrashCan} aria-hidden="true" /> {t('imageUploader.remove')}</button>
+            <button type="button" onClick={handleRemove} disabled={disabled} style={{ background: 'var(--destructive-bg)', border: '1px solid var(--destructive-border)', color: 'var(--destructive-text)', borderRadius: '6px', padding: '5px 12px', cursor: 'pointer', fontSize: '12px' }}><FontAwesomeIcon icon={faTrashCan} aria-hidden="true" /> {t('imageUploader.remove')}</button>
           </div>
         </div>
       )}

@@ -1113,6 +1113,7 @@ export default {
     privacyDesc: 'Site privacy policy content',
     termsDesc: 'Site terms of service content',
     updateLog: 'Changelog',
+    add: 'Add',
   },
   adminReview: {
     singleLinks: 'Episode covers and links',
@@ -1526,6 +1527,10 @@ export default {
     addSocialLink: '+ Add Social Link',
     saveSuccess: 'Saved successfully',
     saveFailed: 'Save failed',
+    displayNameRequired: 'Please enter a display name',
+    invalidUrl: 'Link must start with http:// or https://',
+    avatarUrlInvalid: 'Avatar must be an /uploads/ path or an http(s) URL',
+    platformNameTooLong: 'Platform name must be at most 50 characters',
     saving: 'Saving...',
     saveProfile: 'Save Profile',
     profileLinkLabel: 'Profile Link: ',

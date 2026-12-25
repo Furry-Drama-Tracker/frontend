@@ -1113,6 +1113,7 @@ export default {
     privacyDesc: '网站隐私政策内容',
     termsDesc: '网站用户协议内容',
     updateLog: '更新日志',
+    add: '添加',
   },
   adminReview: {
     singleLinks: '单集封面与链接',
@@ -1523,6 +1524,10 @@ export default {
     addSocialLink: '+ 添加社交链接',
     saveSuccess: '保存成功',
     saveFailed: '保存失败',
+    displayNameRequired: '请输入显示名称',
+    invalidUrl: '链接必须以 http:// 或 https:// 开头',
+    avatarUrlInvalid: '头像地址必须为 /uploads/ 或 http(s) 地址',
+    platformNameTooLong: '平台名称不能超过 50 个字符',
     saving: '保存中...',
     saveProfile: '保存主页',
     profileLinkLabel: '主页链接：',

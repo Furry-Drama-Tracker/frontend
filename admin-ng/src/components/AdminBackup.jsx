@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
+import { Alert, Button, Checkbox } from '@arco-design/web-react';
 import { useI18n } from '../contexts/I18nContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBoxArchive, faDownload, faFloppyDisk, faFolderOpen } from '@fortawesome/free-solid-svg-icons';
@@ -12,11 +13,12 @@ const AdminBackup = () => {
   const [importing, setImporting] = useState(false);
   const [message, setMessage] = useState('');
   const [overwrite, setOverwrite] = useState(false);
+  const fileInputRef = useRef(null);
   const navigate = useNavigate();
   const { t } = useI18n();
 
   useEffect(() => {
-    if (admin.role !== 'superadmin') navigate('/admin-ng/dashboard', { replace: true });
+    if (admin && admin.role !== 'superadmin') navigate('/admin-ng/dashboard', { replace: true });
   }, [admin, navigate]);
 
   if (!admin) return null;
@@ -71,29 +73,39 @@ const AdminBackup = () => {
         <div style={{ background: 'var(--card)', borderRadius: '12px', padding: '24px', border: '1px solid var(--border)' }}>
           <h3 style={{ margin: '0 0 12px 0', color: 'var(--foreground)', fontSize: '16px' }}><FontAwesomeIcon icon={faBoxArchive} aria-hidden="true" /> {t('adminBackup.exportTitle')}</h3>
           <p style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.6, margin: '0 0 16px 0' }}>{t('adminBackup.exportDesc')}</p>
-          <button className="btn" onClick={handleExport} disabled={exporting}>
+          <Button type="primary" onClick={handleExport} loading={exporting} disabled={exporting}>
             {exporting ? t('adminBackup.exporting') : <><FontAwesomeIcon icon={faFloppyDisk} aria-hidden="true" /> {t('adminBackup.exportData')}</>}
-          </button>
+          </Button>
         </div>
 
         <div style={{ background: 'var(--card)', borderRadius: '12px', padding: '24px', border: '1px solid var(--border)' }}>
           <h3 style={{ margin: '0 0 12px 0', color: 'var(--foreground)', fontSize: '16px' }}><FontAwesomeIcon icon={faDownload} aria-hidden="true" /> {t('adminBackup.importTitle')}</h3>
           <p style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.6, margin: '0 0 12px 0' }}>{t('adminBackup.importDesc')}</p>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px', cursor: 'pointer', fontSize: '13px', color: 'var(--text-secondary)' }}>
-            <input type="checkbox" checked={overwrite} onChange={e => setOverwrite(e.target.checked)} />
-            {t('adminBackup.overwriteData')}
-          </label>
-          <label className="btn" style={{ display: 'inline-block', cursor: importing ? 'wait' : 'pointer' }}>
+          <div style={{ marginBottom: '12px', fontSize: '13px', color: 'var(--text-secondary)' }}>
+            <Checkbox checked={overwrite} onChange={(checked) => setOverwrite(checked)} disabled={importing}>
+              {t('adminBackup.overwriteData')}
+            </Checkbox>
+          </div>
+          <Button onClick={() => fileInputRef.current?.click()} loading={importing} disabled={importing}>
             {importing ? t('adminBackup.importing') : <><FontAwesomeIcon icon={faFolderOpen} aria-hidden="true" /> {t('adminBackup.selectBackupFile')}</>}
-            <input type="file" accept=".json" onChange={handleImport} disabled={importing} style={{ display: 'none' }} />
-          </label>
+          </Button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json"
+            onChange={handleImport}
+            disabled={importing}
+            style={{ display: 'none' }}
+          />
         </div>
       </div>
 
       {message && (
-        <div style={{ marginTop: '16px', padding: '12px 16px', borderRadius: '8px', background: message.includes(t('adminBackup.successKeyword')) ? 'var(--success-bg)' : 'var(--destructive-bg)', color: message.includes(t('adminBackup.successKeyword')) ? 'var(--success-text)' : 'var(--destructive-text)', border: `1px solid ${message.includes(t('adminBackup.successKeyword')) ? 'var(--success-border)' : 'var(--destructive-border)'}`, fontSize: '13px' }}>
-          {message}
-        </div>
+        <Alert
+          type={message.includes(t('adminBackup.successKeyword')) ? 'success' : 'error'}
+          content={message}
+          style={{ marginTop: '16px' }}
+        />
       )}
     </div>
   );

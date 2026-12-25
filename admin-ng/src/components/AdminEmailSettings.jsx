@@ -1,11 +1,17 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { formatApiError } from '../utils/errorMeta';
 import { useNavigate, useOutletContext } from 'react-router-dom';
+import { Alert, Button, Form, Input } from '@arco-design/web-react';
 import { useI18n } from '../contexts/I18nContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faClipboard, faEnvelope, faFlask, faGear, faUpload } from '@fortawesome/free-solid-svg-icons';
 import { useEmailConfigQuery } from '../features/emailSettings/queries';
 import { useSendTestEmail } from '../features/emailSettings/mutations';
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMPTY_TEST_FORM = {
+  host: '', port: '465', user: '', pass: '', fromName: '', to: ''
+};
 
 // 邮件服务配置自后端重构后改由服务器端 env/ini 提供（EMAIL_HOST / EMAIL_PORT /
 // EMAIL_USER / EMAIL_PASS / EMAIL_FROM_NAME），不再存于数据库。本页面因此：
@@ -14,10 +20,8 @@ import { useSendTestEmail } from '../features/emailSettings/mutations';
 // 后端 PUT /api/site-content/email 已禁用，保存操作不再可用。
 const AdminEmailSettings = () => {
   const { admin } = useOutletContext();
-  const [testForm, setTestForm] = useState({
-    host: '', port: '465', user: '', pass: '', fromName: '', to: ''
-  });
-  const [showPass, setShowPass] = useState(false);
+  const [form] = Form.useForm();
+  const [testFormValues, setTestFormValues] = useState(EMPTY_TEST_FORM);
   const [testMsg, setTestMsg] = useState('');
   const navigate = useNavigate();
   const { t } = useI18n();
@@ -72,33 +76,34 @@ const AdminEmailSettings = () => {
   useEffect(() => {
     if (!config || testFormPrefilled.current) return;
     testFormPrefilled.current = true;
-    setTestForm(prev => ({
-      ...prev,
+    const prefilled = {
       host: config.host,
       port: config.port,
       user: config.user,
       fromName: config.fromName
+    };
+    form.setFieldsValue(prefilled);
+    setTestFormValues(prev => ({
+      ...prev,
+      ...prefilled
     }));
-  }, [config]);
+  }, [config, form]);
 
-  const handleTest = async () => {
-    if (!testForm.to) {
-      setTestMsg(t('adminEmailSettings.testEmailRequired'));
-      return;
-    }
-    if (!testForm.host || !testForm.user || !testForm.pass) {
-      setTestMsg(t('adminEmailSettings.testConfigRequired'));
-      return;
-    }
+  const canSubmit = useMemo(() => (
+    Boolean(testFormValues.host && testFormValues.user && testFormValues.pass && testFormValues.to)
+    && EMAIL_PATTERN.test(testFormValues.to)
+  ), [testFormValues]);
+
+  const handleTest = async (values) => {
     setTestMsg('');
     try {
       const res = await sendTestEmailMutation.mutateAsync({
-        host: testForm.host,
-        port: testForm.port,
-        user: testForm.user,
-        pass: testForm.pass,
-        fromName: testForm.fromName,
-        to: testForm.to
+        host: values.host ?? '',
+        port: values.port ?? '',
+        user: values.user ?? '',
+        pass: values.pass ?? '',
+        fromName: values.fromName ?? '',
+        to: values.to ?? ''
       });
       setTestMsg(res.message);
     } catch (err) {
@@ -118,15 +123,17 @@ const AdminEmailSettings = () => {
 
       <div className="form-container" style={{ maxWidth: '700px', margin: '0 auto' }}>
         {/* 配置来源说明 */}
-        <div style={{
-          padding: '14px 18px', marginBottom: '24px', borderRadius: '10px',
-          background: 'var(--primary-bg-subtle)', border: '1px solid var(--primary-border-subtle)',
-          fontSize: '13px', lineHeight: 1.7, color: 'var(--text-secondary)'
-        }}>
-          <p style={{ margin: '0 0 6px 0', fontWeight: 600, color: 'var(--foreground)' }}><FontAwesomeIcon icon={faGear} aria-hidden="true" /> {t('adminEmailSettings.configSourceTitle')}</p>
-          <p style={{ margin: '0 0 6px 0' }}>{t('adminEmailSettings.configSourceHint')}</p>
-          <p style={{ margin: 0 }}>{t('adminEmailSettings.configReadonlyNote')}</p>
-        </div>
+        <Alert
+          type="info"
+          style={{ marginBottom: 24 }}
+          title={<><FontAwesomeIcon icon={faGear} aria-hidden="true" /> {t('adminEmailSettings.configSourceTitle')}</>}
+          content={(
+            <div style={{ fontSize: '13px', lineHeight: 1.7 }}>
+              <p style={{ margin: '0 0 6px 0' }}>{t('adminEmailSettings.configSourceHint')}</p>
+              <p style={{ margin: 0 }}>{t('adminEmailSettings.configReadonlyNote')}</p>
+            </div>
+          )}
+        />
 
         {/* 当前生效配置（只读） */}
         <div style={{
@@ -174,122 +181,102 @@ const AdminEmailSettings = () => {
             {t('adminEmailSettings.testEmailDesc')}
           </p>
 
-          <div className="form-group">
-            <label>{t('adminEmailSettings.smtpHost')}</label>
-            <input
-              type="text"
-              value={testForm.host}
-              onChange={(e) => setTestForm(prev => ({ ...prev, host: e.target.value }))}
-              placeholder={t('adminEmailSettings.smtpHostPlaceholder')}
-            />
-          </div>
+          <Form
+            form={form}
+            layout="vertical"
+            initialValues={EMPTY_TEST_FORM}
+            onValuesChange={(_, allValues) => setTestFormValues(allValues)}
+            onSubmit={handleTest}
+          >
+            <Form.Item
+              label={t('adminEmailSettings.smtpHost')}
+              field="host"
+              rules={[{ required: true, message: t('adminEmailSettings.testConfigRequired') }]}
+            >
+              <Input placeholder={t('adminEmailSettings.smtpHostPlaceholder')} />
+            </Form.Item>
 
-          <div className="form-group">
-            <label>{t('adminEmailSettings.smtpPort')}</label>
-            <input
-              type="text"
-              value={testForm.port}
-              onChange={(e) => setTestForm(prev => ({ ...prev, port: e.target.value }))}
-              placeholder={t('adminEmailSettings.smtpPortPlaceholder')}
-            />
-            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '4px' }}>
-              {t('adminEmailSettings.smtpPortHint')}
-            </p>
-          </div>
+            <Form.Item
+              label={t('adminEmailSettings.smtpPort')}
+              field="port"
+              extra={t('adminEmailSettings.smtpPortHint')}
+            >
+              <Input placeholder={t('adminEmailSettings.smtpPortPlaceholder')} />
+            </Form.Item>
 
-          <div className="form-group">
-            <label>{t('adminEmailSettings.smtpUser')}</label>
-            <input
-              type="email"
-              value={testForm.user}
-              onChange={(e) => setTestForm(prev => ({ ...prev, user: e.target.value }))}
-              placeholder="your@email.com"
-            />
-          </div>
+            <Form.Item
+              label={t('adminEmailSettings.smtpUser')}
+              field="user"
+              rules={[{ required: true, message: t('adminEmailSettings.testConfigRequired') }]}
+            >
+              <Input placeholder="your@email.com" />
+            </Form.Item>
 
-          <div className="form-group">
-            <label>{t('adminEmailSettings.smtpPass')}</label>
-            <div style={{ position: 'relative' }}>
-              <input
-                type={showPass ? 'text' : 'password'}
-                value={testForm.pass}
-                onChange={(e) => setTestForm(prev => ({ ...prev, pass: e.target.value }))}
-                placeholder={t('adminEmailSettings.smtpPassPlaceholder')}
-                style={{ width: '100%', paddingRight: '80px' }}
+            <Form.Item
+              label={t('adminEmailSettings.smtpPass')}
+              field="pass"
+              extra={t('adminEmailSettings.smtpPassHint')}
+              rules={[{ required: true, message: t('adminEmailSettings.testConfigRequired') }]}
+            >
+              <Input.Password placeholder={t('adminEmailSettings.smtpPassPlaceholder')} />
+            </Form.Item>
+
+            <Form.Item label={t('adminEmailSettings.fromName')} field="fromName">
+              <Input placeholder={t('adminEmailSettings.fromNamePlaceholder')} />
+            </Form.Item>
+
+            <Form.Item
+              label={t('adminEmailSettings.testEmailRecipient')}
+              field="to"
+              rules={[
+                { required: true, message: t('adminEmailSettings.testEmailRequired') },
+                {
+                  validator: (value, callback) => {
+                    if (value && !EMAIL_PATTERN.test(value)) callback(t('auth.invalidEmail'));
+                    else callback();
+                  }
+                }
+              ]}
+            >
+              <Input placeholder={t('adminEmailSettings.testEmailPlaceholder')} />
+            </Form.Item>
+
+            {testMsg && (
+              <Alert
+                type={testMsg.includes(t('adminEmailSettings.successKeyword')) ? 'success' : 'error'}
+                content={testMsg}
+                style={{ marginTop: 12 }}
               />
-              <button
-                type="button"
-                onClick={() => setShowPass(!showPass)}
-                style={{
-                  position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)',
-                  background: 'none', border: 'none', color: 'var(--primary)',
-                  cursor: 'pointer', fontSize: '13px', padding: '4px 8px'
-                }}
-              >
-                {showPass ? t('adminEmailSettings.hide') : t('adminEmailSettings.show')}
-              </button>
-            </div>
-            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '4px' }}>
-              {t('adminEmailSettings.smtpPassHint')}
-            </p>
-          </div>
+            )}
 
-          <div className="form-group">
-            <label>{t('adminEmailSettings.fromName')}</label>
-            <input
-              type="text"
-              value={testForm.fromName}
-              onChange={(e) => setTestForm(prev => ({ ...prev, fromName: e.target.value }))}
-              placeholder={t('adminEmailSettings.fromNamePlaceholder')}
-            />
-          </div>
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={testing}
+              disabled={testing || !canSubmit}
+              style={{ marginTop: '4px' }}
+            >
+              {testing ? t('adminEmailSettings.sending') : <><FontAwesomeIcon icon={faUpload} aria-hidden="true" /> {t('adminEmailSettings.testSend')}</>}
+            </Button>
+          </Form>
+        </div>
 
-          <div className="form-group">
-            <label>{t('adminEmailSettings.testEmailRecipient')}</label>
-            <input
-              type="email"
-              value={testForm.to}
-              onChange={(e) => setTestForm(prev => ({ ...prev, to: e.target.value }))}
-              placeholder={t('adminEmailSettings.testEmailPlaceholder')}
-            />
-          </div>
-
-          {testMsg && (
-            <div style={{
-              marginTop: '12px', padding: '10px 14px', borderRadius: '8px', fontSize: '13px',
-              background: testMsg.includes(t('adminEmailSettings.successKeyword')) ? 'var(--success-bg)' : 'var(--destructive-bg)',
-              color: testMsg.includes(t('adminEmailSettings.successKeyword')) ? 'var(--success-text)' : 'var(--destructive-text)',
-              border: `1px solid ${testMsg.includes(t('adminEmailSettings.successKeyword')) ? 'var(--success-border)' : 'var(--destructive-border)'}`
-            }}>
-              {testMsg}
+        <Alert
+          type="info"
+          showIcon={false}
+          style={{ marginTop: 24 }}
+          title={<><FontAwesomeIcon icon={faClipboard} aria-hidden="true" /> {t('adminEmailSettings.commonSmtpTitle')}</>}
+          content={(
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '8px', fontSize: '13px', lineHeight: 1.8 }}>
+              <div><strong>{t('adminEmailSettings.qqMail')}</strong>：smtp.qq.com:465</div>
+              <div><strong>{t('adminEmailSettings.mail163')}</strong>：smtp.163.com:465</div>
+              <div><strong>Gmail</strong>：smtp.gmail.com:587</div>
+              <div><strong>{t('adminEmailSettings.aliyun')}</strong>：smtp.mxhichina.com:465</div>
+              <div><strong>Outlook</strong>：smtp.office365.com:587</div>
+              <div><strong>{t('adminEmailSettings.tencentExmail')}</strong>：smtp.exmail.qq.com:465</div>
             </div>
           )}
-
-          <button
-            className="btn"
-            onClick={handleTest}
-            disabled={testing || !testForm.host || !testForm.user || !testForm.pass}
-            style={{ marginTop: '4px' }}
-          >
-            {testing ? t('adminEmailSettings.sending') : <><FontAwesomeIcon icon={faUpload} aria-hidden="true" /> {t('adminEmailSettings.testSend')}</>}
-          </button>
-        </div>
-
-        <div style={{
-          marginTop: '24px', padding: '16px', borderRadius: '10px',
-          background: 'var(--hover-bg)', border: '1px solid var(--border)',
-          fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.8
-        }}>
-          <p style={{ margin: '0 0 8px 0', fontWeight: 600, color: 'var(--foreground)' }}><FontAwesomeIcon icon={faClipboard} aria-hidden="true" /> {t('adminEmailSettings.commonSmtpTitle')}</p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '8px' }}>
-            <div><strong>{t('adminEmailSettings.qqMail')}</strong>：smtp.qq.com:465</div>
-            <div><strong>{t('adminEmailSettings.mail163')}</strong>：smtp.163.com:465</div>
-            <div><strong>Gmail</strong>：smtp.gmail.com:587</div>
-            <div><strong>{t('adminEmailSettings.aliyun')}</strong>：smtp.mxhichina.com:465</div>
-            <div><strong>Outlook</strong>：smtp.office365.com:587</div>
-            <div><strong>{t('adminEmailSettings.tencentExmail')}</strong>：smtp.exmail.qq.com:465</div>
-          </div>
-        </div>
+        />
       </div>
     </div>
   );

@@ -1,4 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
+import {
+  Alert,
+  Button,
+  Form,
+  Input,
+} from '@arco-design/web-react';
 import { formatApiError } from '../utils/errorMeta';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import ImageUploader from './ImageUploader';
@@ -9,10 +15,12 @@ import { useUpdateMyCreatorProfile } from '../features/creatorProfile/mutations'
 
 const linksToArr = (links) => {
   if (!links) return [];
-  const obj = (typeof links === 'object' && !(links instanceof Map))
-    ? links
-    : Object.fromEntries(links);
-  return Object.entries(obj).map(([name, url]) => ({ name, url }));
+  const entries = links instanceof Map
+    ? links.entries()
+    : Array.isArray(links)
+      ? links
+      : Object.entries(links);
+  return Array.from(entries).map(([name, url]) => ({ name, url }));
 };
 
 const AdminCreatorProfile = () => {
@@ -24,13 +32,9 @@ const AdminCreatorProfile = () => {
     error: profileError,
   } = useMyCreatorProfileQuery(!!isAllowedRole);
   const updateProfileMutation = useUpdateMyCreatorProfile();
-  const [displayName, setDisplayName] = useState('');
-  const [avatar, setAvatar] = useState('');
-  const [bio, setBio] = useState('');
-  const [socialLinks, setSocialLinks] = useState([]);
-  const [qqGroupLink, setQqGroupLink] = useState('');
+  const [form] = Form.useForm();
   const saving = updateProfileMutation.isPending;
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(null);
   const formInitialized = useRef(false);
   const navigate = useNavigate();
   const { t } = useI18n();
@@ -53,27 +57,60 @@ const AdminCreatorProfile = () => {
     const hasPending = (profile.reviewStatus === 'pending' || profile.reviewStatus === 'rejected')
       && profile.pendingChanges && profile.pendingChanges.displayName;
     const src = hasPending ? profile.pendingChanges : profile;
-    setDisplayName(src.displayName || '');
-    setAvatar(src.avatar || '');
-    setBio(src.bio || '');
-    setSocialLinks(linksToArr(src.socialLinks));
-    setQqGroupLink(src.qqGroupLink || '');
+    form.setFieldsValue({
+      displayName: src.displayName || '',
+      avatar: src.avatar || '',
+      bio: src.bio || '',
+      socialLinks: linksToArr(src.socialLinks),
+      qqGroupLink: src.qqGroupLink || '',
+    });
     formInitialized.current = true;
-  }, [profile]);
+  }, [profile, form]);
 
-  const handleSave = async () => {
-    setMessage('');
+  const validateDisplayName = (value, callback) => {
+    if (typeof value === 'string' && value.trim()) {
+      callback();
+      return;
+    }
+    callback(t('adminCreatorProfile.displayNameRequired'));
+  };
+
+  const validateOptionalHttpUrl = (value, callback) => {
+    const text = typeof value === 'string' ? value.trim() : '';
+    if (!text || /^https?:\/\//i.test(text)) {
+      callback();
+      return;
+    }
+    callback(t('adminCreatorProfile.invalidUrl'));
+  };
+
+  const validateAvatarUrl = (value, callback) => {
+    const text = typeof value === 'string' ? value.trim() : '';
+    if (!text || text.startsWith('/uploads/') || /^https?:\/\//i.test(text)) {
+      callback();
+      return;
+    }
+    callback(t('adminCreatorProfile.avatarUrlInvalid'));
+  };
+
+  const handleSave = async (values) => {
+    setMessage(null);
     try {
       const linksObj = {};
-      socialLinks.forEach(item => {
-        if (item.name.trim()) linksObj[item.name.trim()] = item.url.trim();
+      (values.socialLinks || []).forEach(item => {
+        const name = (item?.name || '').trim();
+        if (name) linksObj[name] = (item?.url || '').trim();
       });
       await updateProfileMutation.mutateAsync({
-        displayName, avatar, bio, socialLinks: linksObj, qqGroupLink
+        displayName: values.displayName || '',
+        avatar: values.avatar || '',
+        bio: values.bio || '',
+        socialLinks: linksObj,
+        qqGroupLink: values.qqGroupLink || '',
       });
-      setMessage(t('adminCreatorProfile.saveSuccess'));
+      setMessage({ type: 'success', text: t('adminCreatorProfile.saveSuccess') });
     } catch (err) {
-      setMessage(formatApiError(err, t('adminCreatorProfile.saveFailed')));
+      setMessage({ type: 'error', text: formatApiError(err, t('adminCreatorProfile.saveFailed')) });
     }
   };
 
@@ -94,147 +131,145 @@ const AdminCreatorProfile = () => {
       <div className="form-container" style={{maxWidth: '700px', margin: '0 auto'}}>
         {/* 审核状态提示 */}
         {reviewStatus === 'pending' && (
-          <div style={{
-            padding: '12px 16px', borderRadius: '8px', marginBottom: '16px',
-            background: 'var(--warning-bg)', color: 'var(--warning-text)',
-            border: '1px solid var(--warning-border)', fontSize: '13px'
-          }}>{t('adminCreatorProfile.pendingNotice')}</div>
+          <Alert
+            type="warning"
+            content={t('adminCreatorProfile.pendingNotice')}
+            style={{ marginBottom: '16px' }}
+          />
         )}
         {reviewStatus === 'rejected' && (
-          <div style={{
-            padding: '12px 16px', borderRadius: '8px', marginBottom: '16px',
-            background: 'var(--destructive-bg)', color: 'var(--destructive-text)',
-            border: '1px solid var(--destructive-border)', fontSize: '13px'
-          }}>
-            {t('adminCreatorProfile.rejectedNotice')}
-            {profile?.reviewNote ? `：${profile.reviewNote}` : ''}
-          </div>
+          <Alert
+            type="error"
+            content={`${t('adminCreatorProfile.rejectedNotice')}${profile?.reviewNote ? `：${profile.reviewNote}` : ''}`}
+            style={{ marginBottom: '16px' }}
+          />
         )}
 
-        <div className="form-group">
-          <label>{t('adminCreatorProfile.displayName')}</label>
-          <input
-            type="text"
-            value={displayName}
-            onChange={(e) => setDisplayName(e.target.value)}
-            placeholder={t('adminCreatorProfile.displayNamePlaceholder')}
-            disabled={isPending}
-          />
-        </div>
+        <Form
+          form={form}
+          layout="vertical"
+          onSubmit={handleSave}
+          onSubmitFailed={() => setMessage(null)}
+          disabled={isPending}
+        >
+          <Form.Item
+            label={t('adminCreatorProfile.displayName')}
+            field="displayName"
+            rules={[
+              { required: true, message: t('adminCreatorProfile.displayNameRequired') },
+              { validator: validateDisplayName },
+            ]}
+          >
+            <Input placeholder={t('adminCreatorProfile.displayNamePlaceholder')} />
+          </Form.Item>
 
-        <div className="form-group">
-          <label>{t('adminCreatorProfile.avatar')}</label>
-          <ImageUploader
-            value={avatar}
-            onChange={setAvatar}
-            label=""
-            aspectRatio={1}
-            outputWidth={200}
-            outputHeight={200}
-            disabled={isPending}
-          />
-        </div>
+          <Form.Item
+            label={t('adminCreatorProfile.avatar')}
+            field="avatar"
+            rules={[{ validator: validateAvatarUrl }]}
+          >
+            <ImageUploader
+              label=""
+              aspectRatio={1}
+              outputWidth={200}
+              outputHeight={200}
+            />
+          </Form.Item>
 
-        <div className="form-group">
-          <label>{t('adminCreatorProfile.bio')}</label>
-          <textarea
-            value={bio}
-            onChange={(e) => setBio(e.target.value)}
-            placeholder={t('adminCreatorProfile.bioPlaceholder')}
-            rows={4}
-            disabled={isPending}
-            style={{width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--card)', color: 'var(--foreground)', border: '1px solid var(--border)', resize: 'vertical'}}
-          />
-        </div>
+          <Form.Item label={t('adminCreatorProfile.bio')} field="bio">
+            <Input.TextArea
+              rows={4}
+              placeholder={t('adminCreatorProfile.bioPlaceholder')}
+              style={{ resize: 'vertical' }}
+            />
+          </Form.Item>
 
-        <div className="form-group">
-          <label>{t('adminCreatorProfile.socialLinks')}</label>
-          <div style={{display: 'flex', flexDirection: 'column', gap: '12px'}}>
-            {socialLinks.map((item, index) => (
-              <div key={index} style={{
-                background: 'var(--hover-bg)', border: '1px solid var(--border)',
-                borderRadius: '8px', padding: '12px'
-              }}>
-                <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px'}}>
-                  <span style={{fontSize: '13px', color: 'var(--text-secondary)'}}>{t('adminCreatorProfile.linkIndex')} {index + 1}</span>
-                  <button
-                    type="button"
-                    onClick={() => setSocialLinks(socialLinks.filter((_, i) => i !== index))}
+          <Form.Item label={t('adminCreatorProfile.socialLinks')}>
+            <Form.List field="socialLinks">
+              {(fields, { add, remove }) => (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {fields.map(({ key, field }, index) => (
+                    <div
+                      key={key}
+                      style={{
+                        background: 'var(--hover-bg)',
+                        border: '1px solid var(--border)',
+                        borderRadius: '8px',
+                        padding: '12px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                        <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+                          {t('adminCreatorProfile.linkIndex')} {index + 1}
+                        </span>
+                        <Button
+                          size="mini"
+                          status="danger"
+                          disabled={isPending}
+                          onClick={() => remove(index)}
+                        >
+                          {t('adminCreatorProfile.delete')}
+                        </Button>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        <Form.Item
+                          field={`${field}.name`}
+                          style={{ marginBottom: 0 }}
+                          rules={[{ maxLength: 50, message: t('adminCreatorProfile.platformNameTooLong') }]}
+                        >
+                          <Input placeholder={t('adminCreatorProfile.platformNamePlaceholder')} />
+                        </Form.Item>
+                        <Form.Item
+                          field={`${field}.url`}
+                          style={{ marginBottom: 0 }}
+                          rules={[{ validator: validateOptionalHttpUrl }]}
+                        >
+                          <Input placeholder={t('adminCreatorProfile.linkUrlPlaceholder')} />
+                        </Form.Item>
+                      </div>
+                    </div>
+                  ))}
+                  <Button
+                    type="dashed"
+                    long
                     disabled={isPending}
-                    style={{
-                      background: 'var(--destructive-bg)', border: '1px solid var(--destructive-border)',
-                      color: 'var(--destructive-text)', borderRadius: '6px', padding: '4px 10px',
-                      cursor: isPending ? 'not-allowed' : 'pointer', fontSize: '12px', lineHeight: 1,
-                      opacity: isPending ? 0.5 : 1
-                    }}
-                  >{t('adminCreatorProfile.delete')}</button>
+                    onClick={() => add({ name: '', url: '' })}
+                  >
+                    {t('adminCreatorProfile.addSocialLink')}
+                  </Button>
                 </div>
-                <div style={{display: 'flex', flexDirection: 'column', gap: '6px'}}>
-                  <input
-                    type="text"
-                    value={item.name}
-                    onChange={(e) => {
-                      const newList = [...socialLinks];
-                      newList[index] = {...newList[index], name: e.target.value};
-                      setSocialLinks(newList);
-                    }}
-                    placeholder={t('adminCreatorProfile.platformNamePlaceholder')}
-                    style={{width: '100%'}}
-                    disabled={isPending}
-                  />
-                  <input
-                    type="text"
-                    value={item.url}
-                    onChange={(e) => {
-                      const newList = [...socialLinks];
-                      newList[index] = {...newList[index], url: e.target.value};
-                      setSocialLinks(newList);
-                    }}
-                    placeholder={t('adminCreatorProfile.linkUrlPlaceholder')}
-                    style={{width: '100%'}}
-                    disabled={isPending}
-                  />
-                </div>
-              </div>
-            ))}
-            <button
-              type="button"
-              onClick={() => setSocialLinks([...socialLinks, { name: '', url: '' }])}
-              disabled={isPending}
-              style={{
-                background: 'var(--primary-bg-subtle)', border: '1px dashed var(--primary)',
-                color: 'var(--primary)', borderRadius: '8px', padding: '10px',
-                cursor: isPending ? 'not-allowed' : 'pointer', fontSize: '14px',
-                opacity: isPending ? 0.5 : 1
-              }}
-            >{t('adminCreatorProfile.addSocialLink')}</button>
-          </div>
-        </div>
+              )}
+            </Form.List>
+          </Form.Item>
 
-        <div className="form-group">
-          <label>{t('adminCreatorProfile.qqGroupLink')}</label>
-          <input
-            type="text"
-            value={qqGroupLink}
-            onChange={(e) => setQqGroupLink(e.target.value)}
-            placeholder={t('adminCreatorProfile.qqGroupLinkPlaceholder')}
-            disabled={isPending}
-          />
-          <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginTop: '4px' }}>{t('adminCreatorProfile.qqGroupLinkHint')}</p>
-        </div>
+          <Form.Item
+            label={t('adminCreatorProfile.qqGroupLink')}
+            field="qqGroupLink"
+            extra={t('adminCreatorProfile.qqGroupLinkHint')}
+            rules={[{ validator: validateOptionalHttpUrl }]}
+          >
+            <Input placeholder={t('adminCreatorProfile.qqGroupLinkPlaceholder')} />
+          </Form.Item>
 
-        {message && (
-          <div style={{
-            padding: '10px 16px', borderRadius: '8px', marginBottom: '16px',
-            background: message.includes(t('adminCreatorProfile.successKeyword')) ? 'var(--success-bg)' : 'var(--destructive-bg)',
-            color: message.includes(t('adminCreatorProfile.successKeyword')) ? 'var(--success-text)' : 'var(--destructive-text)',
-            border: `1px solid ${message.includes(t('adminCreatorProfile.successKeyword')) ? 'var(--success-border)' : 'var(--destructive-border)'}`
-          }}>{message}</div>
-        )}
+          {message && (
+            <Alert
+              type={message.type}
+              content={message.text}
+              closable
+              onClose={() => setMessage(null)}
+              style={{ marginBottom: '16px' }}
+            />
+          )}
 
-        <button className="btn" onClick={handleSave} disabled={saving || isPending}>
-          {saving ? t('adminCreatorProfile.saving') : t('adminCreatorProfile.saveProfile')}
-        </button>
+          <Button
+            type="primary"
+            htmlType="submit"
+            loading={saving}
+            disabled={saving || isPending}
+          >
+            {saving ? t('adminCreatorProfile.saving') : t('adminCreatorProfile.saveProfile')}
+          </Button>
+        </Form>
 
         {profile && (
           <div style={{marginTop: '20px', padding: '16px', background: 'var(--primary-bg-subtle)', borderRadius: '8px', border: '1px solid var(--primary-border-subtle)'}}>

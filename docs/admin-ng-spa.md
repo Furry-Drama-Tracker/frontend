@@ -1,6 +1,6 @@
 # admin-ng 独立后台 SPA
 
-> 状态：初版可用；页面数据层已完成从 Refine 到 TanStack Query 的迁移（2026-12-24，`admin-ng` 分支）
+> 状态：初版可用；页面数据层已完成从 Refine 到 TanStack Query 的迁移，纯表单页已迁到 Arco Form（2026-12-25，`admin-ng` 分支）
 > 范围：`/admin-ng/*` 独立构建与部署、现有认证/RBAC 复用、现有后台页面迁入、公共 PWA 隔离。
 > 硬约束：现有 `/admin/*` 保持不动；既有后台外观、菜单文案/位置与主要操作路径不变。
 
@@ -114,7 +114,8 @@ npm run lint                # 全仓 JS/JSX ESLint
 - 生产构建下公共登录页 `?next=` 回跳、admin-ng 深链刷新、公共 PWA 激活后不缓存/不劫持 admin-ng，均已验证。
 - 数据层迁移后，在本机 DocumentDB 上验证了：分类新增/编辑/删除、操作日志分页与过滤、公告新增/编辑/删除、轮播图创建/启停/删除、友链创建/删除、管理员账号创建/清理、剧集编辑与单集增删、审核通过、回收站恢复/彻底删除，以及三角色菜单/路由/直接访问回归。
 - 余下页面迁移后，逐一验证了 23 个后台路由的加载与接口错误情况，并额外验证：分析页 30 天切换、API 用量天数切换、主题编辑器壁纸加载、备份导出、剧集版本历史查询；轮播图 CRUD 在图片上传组件改用 `http` 后也再次通过。
-- 回归测试已入库在 `tests/admin-ng/`：`smoke.mjs` 覆盖 23 路由、分析/API 用量/主题/备份交互、分类 CRUD；`flows.mjs` 覆盖创作者路由守卫、剧集编辑、单集增删、审核通过、回收站恢复与彻底删除。
+- 回归测试已入库在 `tests/admin-ng/`：`smoke.mjs` 覆盖 23 路由、分析/API 用量/主题/备份交互、分类 CRUD；`flows.mjs` 覆盖创作者路由守卫、剧集编辑、单集增删、审核通过、回收站恢复与彻底删除；`forms.mjs` 覆盖站点内容设置/关于我们/隐私政策保存、语言切换、邮件设置表单、创作者主页社交链接增删与头像绑定、备份控件。
+- 纯表单页的 UI 迁移：`AdminSiteContent`、`AdminEmailSettings`、`AdminCreatorProfile`、`AdminBackup` 已改为 Arco Form/Input/Button/Alert/Checkbox/Tabs/ColorPicker/DatePicker；字段与保存契约保持不变（标题变为必填，页面内联校验更早拦截错误）。共享的 `ImageUploader`、`SystemWallpaperManager`、`ThemeEditorModal` 仍保留原有的图片裁剪/主题壁纸自定义交互，但其请求和 disabled 支持已与新表单兼容。
 
 ### 运行入库的 E2E
 
@@ -137,13 +138,14 @@ export ADMIN_NG_E2E_CREATOR_TOTP_SECRET=... # 账号启用 2FA 时必填
 
 npm run test:admin-ng:smoke
 npm run test:admin-ng:flows
+npm run test:admin-ng:forms
 # 或一次跑完
 npm run test:admin-ng:e2e
 ```
 
 - 也可以用 `ADMIN_NG_E2E_SUPER_STORAGE=/path/to/state.json`、`ADMIN_NG_E2E_CREATOR_STORAGE=...` 传入 Playwright 已登录 `storageState`，此时该角色不调用登录接口（登录接口有频控时推荐）。storage 文件含登录 cookie，不要提交。
 - 测试会创建并清理测试分类/剧集；只对本地或一次性测试环境运行，不要指向生产。
-- 当前入库脚本覆盖 superadmin 全路由、creator 路由守卫与跨角色主流程；普通 admin 的完整角色矩阵和更多边界用例可按需扩展。
+- 当前入库脚本覆盖 superadmin 全路由、creator 路由守卫与跨角色主流程，以及纯表单页的主要交互；普通 admin 的完整角色矩阵和更多边界用例可按需扩展。
 
 ## 已知差异与下一步
 
