@@ -190,7 +190,7 @@ ESA 部署时该变量配在 ESA 控制台项目详情页的「**函数变量**�
 - **认证与会话** — 凭据只在 httpOnly cookie，`localStorage.user` 仅是界面快照（权威来源 `GET /api/auth/me`，登录态每 5 分钟心跳）。419 = access 过期，拦截器自动调 `/api/auth/refresh`（refresh 轮换 + 重用检测）。非 GET 请求带 `X-XSRF-TOKEN`（cookie 双拷贝校验）。绕过 axios 的通道（SSE、Altcha 挑战、导出下载）各自处理鉴权。
 - **通知四通道** — SSE（事件只带未读数）→ 面板打开时拉列表 → 60 秒轮询兜底 → Web Push 订阅；未读数写入 PWA 角标。缺 EventSource/serviceWorker 的浏览器各自静默降级。
 - **主题即 CSS 变量** — 切主题只改 `documentElement` 上的自定义属性，不重挂组件树；壁纸写 `--bg-image/--bg-opacity/--bg-blur`。后台画布用 `body.admin-light` 锁定浅色。
-- **PWA 与离线** — SW 预缓存静态资源，但 `runtimeCaching` 刻意为空：API 响应含个人数据，共享设备登出后 Cache Storage 不会被清理，因此**不缓存任何 `/api/`、`/uploads/` 响应**；离线读写由应用层（localStorage/离线队列）承担，登出时 `clearClientData` 全量清空。
+- **PWA 与离线** — SW 预缓存静态资源，但 `runtimeCaching` 刻意为空：API 响应含个人数据，共享设备登出后 Cache Storage 不会被清理，因此**不缓存任何 `/api/`、`/uploads/` 响应**；离线读写由应用层（localStorage/离线队列）承担。登出时 `clearClientData` 清空本地数据与业务缓存，但保留 Workbox 的公开静态预缓存；入口以根路径 `/`（而不是会被 ESA 307 重定向的 `/index.html`）预缓存并作为导航回退，避免预缓存缺失时刷新导航拿到 redirected Response 而报 `ERR_FAILED`。
 - **错误信封** — 后端 4xx/5xx 统一 `{message, error(XXXYYYY), ref, status}`，前端经 `formatApiError()` 展示为 `USR0007: 该邮箱已注册 (000 123 456)` 格式；ESA 边缘 451 同走此信封。
 
 ---

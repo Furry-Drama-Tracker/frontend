@@ -150,6 +150,24 @@ export default defineConfig(({ mode }) => {
           // /admin-ng/ is a separate SPA with its own static route shells; it
           // must never fall back to the public index.html.
           navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//, /^\/admin-ng(\/|$)/],
+          // Precache and fall back to the public root instead of index.html.
+          // The ESA deployment redirects /index.html -> / (307). If the
+          // precache entry is missing (for example Cache Storage was evicted),
+          // Workbox's navigation fallback re-fetches the entry URL and returns
+          // that network response as-is. For /index.html the response is
+          // redirected, so the browser rejects the navigation ("a redirected
+          // response was used for a request whose redirect mode is not
+          // follow"). The root URL answers directly and avoids this failure.
+          navigateFallback: '/',
+          manifestTransforms: [
+            (entries) => ({
+              manifest: entries.map((entry) => (
+                entry.url === 'index.html'
+                  ? { ...entry, url: '/' }
+                  : entry
+              )),
+            }),
+          ],
           runtimeCaching: []
         },
         devOptions: { enabled: false }

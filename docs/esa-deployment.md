@@ -89,6 +89,7 @@ ESA 控制台 → 边缘计算和 AI → 函数和 Pages → 目标项目 → �
 | `GET https://前端域名/api/csrf-token`（直接访问前端域名） | 返回 `index.html`（已无边缘代理，属正常现象） |
 | 登录 → 刷新页面仍保持登录 | 同站 cookie 正常携带 |
 | 前端路由（如 `/admin`）直开 | 返回应用（SPA 回退） |
+| 已安装 PWA 后登出，再打开任意前端路由并 F5 刷新 | 页面正常加载（不被 Service Worker 的导航回退劫持为 `ERR_FAILED`） |
 | `/uploads/...` 图片/头像/壁纸 | 指向 API 域名并正常显示 |
 | 浏览器控制台 | 无 CSP `connect-src` / CORS 报错 |
 | 通知（SSE） | `EventSource` 连接 API 域名的 `/api/notifications/stream` |
@@ -100,5 +101,6 @@ ESA 控制台 → 边缘计算和 AI → 函数和 Pages → 目标项目 → �
 - **后端直接暴露在公网**：客户端 IP 是真实 IP，不再需要 `X-Forwarded-For` 透传；依赖 IP 的限流策略按真实客户端生效。
 - **CSP 由构建期注入**：`index.html` 的 `connect-src` 会带上硬编码的 API 源站；`img-src` 已允许 `https:`，上传资源域名无需单独列出。更换 API 域名必须同步改两处常量并重新构建。
 - **PWA manifest 使用构建期静态 manifest**：后端 `/api/site-content/pwa-manifest` 里的 `start_url`/`scope`/图标是根相对路径，跨域引用时会以 API 域名为基准解析，导致安装后的应用指向 API 域名，因此不再指向该动态端点。后台配置的 PWA 名称/图标目前只作用于 `apple-touch-icon` 与 meta，不进入安装清单。
+- **ESA 会把 `/index.html` 307 重定向到 `/`**：PWA 的入口预缓存和导航回退必须指向根路径 `/`（`vite.config.js` 已把 `index.html` 的预缓存清单项映射为 `/`）。若改回 `index.html`，Workbox 预缓存未命中时会直接请求 `/index.html` 并把重定向响应返回给导航请求，浏览器会报 `redirected response ... redirect mode is not follow` / `ERR_FAILED`。
 - **`esa.jsonc` 优先级高于控制台**：存在该文件时控制台里的构建配置不生效；构建期环境变量（函数变量）不在该文件中，仍在控制台维护。
 - **不再需要**：`edge/api-proxy.js`；`API_ORIGIN` 函数变量已废弃，可删除（换源站改用 `VITE_API_BASE_URL`）。
