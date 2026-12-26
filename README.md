@@ -55,15 +55,19 @@ git clone https://github.com/Furry-Drama-Tracker/frontend.git
 cd frontend
 npm install
 npm run dev        # http://localhost:3000
+npm run dev:admin-ng  # 独立后台 SPA：http://localhost:3001/admin-ng/
 ```
 
 Vite dev server 自动把 `/api` 和 `/uploads` 代理到 `http://localhost:5000`。3000 被占用时 Vite 会自动改用 3001/3002，后端的默认 CORS 白名单已覆盖这三个端口，不用改配置。
 
 ```bash
 npm run lint       # 唯一自动化质量门禁（--max-warnings 0）
-npm run build      # 产物 → dist/（不跑 lint、不重生成图标）
+npm run typecheck:admin-ng  # admin-ng TypeScript 基础设施类型检查
+npm run build      # 产物 → dist/（公共前台）+ dist/admin-ng/（独立后台）；不跑 lint、不重生成图标
 npm run preview    # 本地托管 dist/（不做 /api、/uploads 反代，预览里 API 会 404）
 ```
+
+`admin-ng/` 是 npm workspaces 子包（`@fdt/admin-ng`）；`npm install` 在根目录一次装完两个 SPA 的依赖。
 
 仓库没有测试运行器，回归靠 lint + build + 手工冒烟（登录、切主题、断网、上传）。
 
@@ -91,23 +95,33 @@ npm run preview    # 本地托管 dist/（不做 /api、/uploads 反代，预览
 - **用户与安全** — 用户管理、会话管理、内容审核、举报处理、反馈管理、审计日志
 - **运营** — 数据统计、访问分析、API 用量、数据备份、站点内容配置（名称/Logo/备案号/PWA 图标）、邮件设置（只读 + 发送测试邮件）
 
+### 独立后台 `admin-ng`（`/admin-ng/*`）
+
+- 与现有 `/admin/*` 并存的独立 SPA，**原 `/admin` 完全保留不动**；构建到 `dist/admin-ng/`，拥有独立入口、样式、i18n、会话守卫和构建流程
+- 数据层已从 Refine 收敛为 TanStack Query 领域 hooks + Zod 写入边界校验，统一走 `axiosConfig.js` 的 cookie/CSRF/刷新拦截器；详细模式见 `docs/admin-ng-spa.md`
+- 复用现有 cookie/CSRF/双 token 认证与 RBAC；无独立登录页，未登录跳公共 `/login?next=<admin-ng 路径>`，403 显示无权限页
+- 沿用当前后台的 `admin.css` token、菜单与操作路径；路由/菜单/角色由 `admin-ng/src/routes/catalog.ts` 单一清单驱动
+- 公共 PWA 不预缓存/不回退 `/admin-ng/`；后台不注册 Service Worker；每个已知后台路由生成静态 `index.html` 壳
+- 详细设计、构建/测试记录见 [docs/admin-ng-spa.md](docs/admin-ng-spa.md)
+
 ---
 
 ## 技术栈
 
 | 类别 | 技术 |
 |---|---|
-| 框架 | React 19（纯 JSX，无 TypeScript） |
-| 构建 | Vite 8（Oxc 转换，es2019 目标，生产构建剥离 console/debugger） |
-| 路由 | react-router-dom v7，前台/后台两棵路由树，React.lazy 分包 |
+| 框架 | React 19（公共前台与旧后台为纯 JSX；admin-ng 基础设施用 TypeScript，页面沿用 JSX） |
+| 构建 | Vite 8（Oxc 转换，es2019 目标，生产构建剥离 console/debugger）；admin-ng 为独立 Vite 配置/工作区包 |
+| 路由 | react-router-dom v7，前台/旧后台同树，admin-ng 独立入口（路径前缀 `/admin-ng/`），React.lazy 分包 |
 | 全局状态 | 4 个 React Context（Auth/Theme/I18n/SiteSettings）+ `window` 自定义事件，无外部状态库 |
-| 后台数据层 | Refine（headless，MIT）+ TanStack Query + Arco Design React（MIT） |
-| HTTP | 全局唯一 axios 单例：CSRF 注入、401/419 自动刷新重试 |
+| 旧后台（`/admin`）数据层 | Refine（headless，MIT）+ TanStack Query + Arco Design React（MIT） |
+| `admin-ng` 数据层 | TanStack Query 领域 hooks + Zod 边界校验 + 统一 axios 拦截器 + Arco Design React（MIT） |
+| HTTP | 公共前台全局 axios 单例；admin-ng 独立 axiosConfig（同一语义 + `next` 登录回跳），均处理 CSRF、401/419 自动刷新重试 |
 | 样式 | 纯 CSS 变量主题系统；后台基于 Arco token（`src/styles/admin.css`） |
 | 图标 | Font Awesome + Simple Icons（编译期导入，无运行时图标引擎） |
 | 人机验证 | altcha PoW（挑战地址指向后端源站） |
 | 实时通知 | SSE + 轮询兜底 + Web Push |
-| PWA | vite-plugin-pwa（autoUpdate，manifest 构建期内联生成） |
+| PWA | vite-plugin-pwa（仅公共前台；autoUpdate，manifest 构建期内联生成；显式排除 `/admin-ng/`） |
 
 ## 项目结构
 
@@ -119,6 +133,8 @@ frontend/
 ├── eslint.config.js         # ESLint 9 flat config
 ├── generate-icons.mjs       # icon.svg → PNG 图标（手动步骤，不在 build 链路里）
 ├── docs/esa-deployment.md   # ESA 部署操作手册
+├── docs/admin-ng-spa.md     # 独立后台 admin-ng 设计与验证记录
+├── admin-ng/                # 独立后台 SPA workspace（@fdt/admin-ng，构建到 dist/admin-ng/）
 ├── public/                  # 图标、altcha.js、workers/（密码哈希 Worker）、静态图片
 └── src/
     ├── main.jsx             # 入口副作用：polyfills、axiosConfig、altcha 注册、SW 注册
@@ -241,6 +257,7 @@ server {
 要点：
 
 - 前端只支持**域名根路径部署**（`base` 未设置，manifest `start_url`/`scope` 与 SW 作用域都是 `/`）；子路径部署要同时改 `base`、绝对引用与 manifest 字段。
+- `npm run build` 同时产出 `dist/admin-ng/`（`/admin-ng/` 独立后台，含路由静态壳）；公共 PWA 已排除 `/admin-ng/`。同域 nginx 建议补一段 `location /admin-ng/ { try_files $uri $uri/ /admin-ng/index.html; }`，避免未知后台路径回落到公共 `index.html`。
 - 换应用图标：改 `public/icon.svg` → `npm run generate-icons`（忘跑会得到「新 favicon + 旧应用图标」的不一致状态）。
 - 页脚版本号显示 `dev` = 构建时目录里没有 `.git`（版本号取 git short sha）。
 

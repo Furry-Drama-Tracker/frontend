@@ -140,10 +140,16 @@ export default defineConfig(({ mode }) => {
         workbox: {
           mode: WORKBOX_MODE,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+          // The admin-ng SPA is built into dist/admin-ng/ after this build.
+          // Never precache it in the public PWA, even if an old build output
+          // happens to be present when this config is evaluated.
+          globIgnores: ['admin-ng/**'],
           // API 响应不应进入 Service Worker 缓存：其中可能包含当前用户的追番/历史/
           // 通知状态，甚至超管的站点配置。登出后 Cache Storage 不会被自动清理，
           // 共享设备上会造成隐私泄露。
-          navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//],
+          // /admin-ng/ is a separate SPA with its own static route shells; it
+          // must never fall back to the public index.html.
+          navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//, /^\/admin-ng(\/|$)/],
           // Precache and fall back to the public root instead of index.html.
           // The ESA deployment redirects /index.html -> / (307). If the
           // precache entry is missing (for example Cache Storage was evicted),

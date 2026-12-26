@@ -5,6 +5,7 @@ import { useI18n } from '../contexts/I18nContext';
 import { useAuth } from '../contexts/AuthContext';
 import API from '../utils/apiEndpoints';
 import { formatApiError } from '../utils/errorMeta';
+import { consumePendingLoginNext } from '../utils/loginNext';
 
 // QQ 互联授权回调页（路由 /auth/qq/callback）：
 // QQ 授权完成后会携带 ?code=xxx&state=yyy（用户取消时携带 error）重定向回这里。
@@ -45,6 +46,16 @@ const QQCallback = () => {
       try {
         const res = await axios.post(API.AUTH.QQ_CALLBACK, { code, state: state || undefined });
         login(res.data);
+        if (res.data?.force2FASetup || res.data?.forceEmailChange) {
+          // Let the public app's blocking security modal finish; it owns the
+          // pending admin-ng return path and redirects there afterwards.
+          return;
+        }
+        const next = consumePendingLoginNext();
+        if (next) {
+          window.location.assign(next);
+          return;
+        }
         navigate('/', { replace: true });
       } catch (err) {
         setError(formatApiError(err, t('auth.qqLoginFailed')));

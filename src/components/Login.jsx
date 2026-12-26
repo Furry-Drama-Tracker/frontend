@@ -11,6 +11,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCircleCheck, faEnvelope, faLock, faFingerprint } from '@fortawesome/free-solid-svg-icons';
 import { browserSupportsWebAuthn, platformAuthenticatorIsAvailable, startAuthentication } from '@simplewebauthn/browser';
 import { formatApiError } from '../utils/errorMeta';
+import { resolveLoginNext, redirectAfterLogin, storePendingLoginNext } from '../utils/loginNext';
 
 const Login = ({ login }) => {
   const { t } = useI18n();
@@ -68,6 +69,12 @@ const Login = ({ login }) => {
   }, []);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const next = resolveLoginNext(searchParams.get('next'));
+
+  // Remember the safe return target so the QQ OAuth round-trip can use it too.
+  useEffect(() => {
+    storePendingLoginNext(next);
+  }, [next]);
 
   // Passkey 可用性检测（浏览器支持 + 本机有平台验证器）。
   useEffect(() => {
@@ -117,6 +124,18 @@ const Login = ({ login }) => {
     setFieldErrors(errors);
   };
 
+  // Complete a successful login. If a security setup is forced, stay on the
+  // public app so its blocking modal can finish; the stored `next` is consumed
+  // there and returns the user to admin-ng.
+  const finishLogin = (userData) => {
+    login(userData);
+    if (next && (userData?.force2FASetup || userData?.forceEmailChange)) {
+      storePendingLoginNext(next);
+      return;
+    }
+    redirectAfterLogin(next, navigate);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (submitting) return;
@@ -162,8 +181,7 @@ const Login = ({ login }) => {
         setSubmitting(false);
         return;
       }
-      login(response.data);
-      navigate('/');
+      finishLogin(response.data);
     } catch (error) {
       const data = error.response?.data;
       if (data?.needVerification) {
@@ -194,8 +212,7 @@ const Login = ({ login }) => {
         `${API.AUTH.PASSKEY_VERIFY}?ceremonyKey=${encodeURIComponent(ceremonyKey)}`,
         attResp
       );
-      login(verRes.data);
-      navigate('/');
+      finishLogin(verRes.data);
     } catch (err) {
       setError(formatApiError(err, t('auth.passkeyFailed')));
     }
@@ -234,8 +251,7 @@ const Login = ({ login }) => {
         twoFactorChallenge,
         deviceInfo: getDeviceInfo()
       });
-      login(response.data);
-      navigate('/');
+      finishLogin(response.data);
     } catch (err) {
       setError(formatApiError(err, t('twoFactor.invalidCode')));
     }

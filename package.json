@@ -7,9 +7,21 @@
   "engines": {
     "node": ">=20.19"
   },
+  "workspaces": [
+    "admin-ng"
+  ],
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "dev:admin-ng": "npm run dev --workspace=@fdt/admin-ng",
+    "build": "vite build && npm run build:admin-ng",
+    "build:public": "vite build",
+    "build:admin-ng": "npm run build --workspace=@fdt/admin-ng",
+    "preview:admin-ng": "npm run preview --workspace=@fdt/admin-ng",
+    "typecheck:admin-ng": "npm run typecheck --workspace=@fdt/admin-ng",
+    "test:admin-ng:smoke": "node tests/admin-ng/smoke.mjs",
+    "test:admin-ng:flows": "node tests/admin-ng/flows.mjs",
+    "test:admin-ng:forms": "node tests/admin-ng/forms.mjs",
+    "test:admin-ng:e2e": "node tests/admin-ng/smoke.mjs && node tests/admin-ng/flows.mjs && node tests/admin-ng/forms.mjs",
     "lint": "eslint . --ext js,jsx --max-warnings 0",
     "preview": "vite preview",
     "generate-icons": "node generate-icons.mjs"
