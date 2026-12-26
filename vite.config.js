@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { cpus } from 'node:os'
 import { librejsLicense } from './librejs-license.js'
 
 // index.html 里的构建期占位符替换：
@@ -13,6 +14,17 @@ import { librejsLicense } from './librejs-license.js'
 // 生产构建默认使用内置的后端源站，与 src/utils/apiBase.js 的 DEFAULT_API_BASE_URL 保持一致；
 // 显式设置 VITE_API_BASE_URL 时以该值为准（空字符串表示同源相对路径）。
 const DEFAULT_API_BASE_URL = 'https://fdt-api.xiedada.net';
+
+// Workbox's production bundle uses @rollup/plugin-terser, whose worker pool
+// sizes itself with `os.cpus().length`. Some restricted containers (notably
+// proot on Android) expose zero CPUs through os.cpus() while
+// os.availableParallelism() is non-zero; the pool then never spawns a worker
+// and the build hangs after "built in". Fall back to Workbox's own
+// development output in that environment (it skips the terser worker pool).
+const WORKBOX_MODE = cpus().length > 0 ? 'production' : 'development';
+if (WORKBOX_MODE !== 'production') {
+  console.warn('[vite-plugin-pwa] os.cpus() is empty in this environment; using Workbox development mode to avoid the terser worker-pool deadlock.');
+}
 
 function htmlPlaceholdersPlugin(values) {
   return {
@@ -126,11 +138,30 @@ export default defineConfig(({ mode }) => {
           }
         },
         workbox: {
+          mode: WORKBOX_MODE,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
           // API 响应不应进入 Service Worker 缓存：其中可能包含当前用户的追番/历史/
           // 通知状态，甚至超管的站点配置。登出后 Cache Storage 不会被自动清理，
           // 共享设备上会造成隐私泄露。
           navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//],
+          // Precache and fall back to the public root instead of index.html.
+          // The ESA deployment redirects /index.html -> / (307). If the
+          // precache entry is missing (for example Cache Storage was evicted),
+          // Workbox's navigation fallback re-fetches the entry URL and returns
+          // that network response as-is. For /index.html the response is
+          // redirected, so the browser rejects the navigation ("a redirected
+          // response was used for a request whose redirect mode is not
+          // follow"). The root URL answers directly and avoids this failure.
+          navigateFallback: '/',
+          manifestTransforms: [
+            (entries) => ({
+              manifest: entries.map((entry) => (
+                entry.url === 'index.html'
+                  ? { ...entry, url: '/' }
+                  : entry
+              )),
+            }),
+          ],
           runtimeCaching: []
         },
         devOptions: { enabled: false }

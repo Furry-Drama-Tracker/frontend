@@ -27,7 +27,7 @@ Vite proxies `/api` and `/uploads` to `http://localhost:5000` (the backend). If 
   - `SiteSettingsContext` — runtime site config from API
 - **HTTP**: axios, globally configured in `src/utils/axiosConfig.js`. Handles CSRF token (`X-XSRF-TOKEN` header), 401 auto-redirect, and `withCredentials: true`.
 - **Styling**: Public site uses pure CSS variables in `src/index.css`. Admin routes use the MIT-licensed Arco Design React components plus `src/styles/admin.css` (project-owned styles built on Arco tokens). Do not reintroduce the former Yuanli / ByteCloud CSS. Theme switching changes CSS custom properties; the admin area is fixed light (`body.admin-light`).
-- **PWA**: vite-plugin-pwa (configured in `vite.config.js`); service worker registered in `main.jsx` via `virtual:pwa-register` (`autoUpdate`). Manifest + SW are generated at build time.
+- **PWA**: vite-plugin-pwa (configured in `vite.config.js`); service worker registered in `main.jsx` via `virtual:pwa-register` (`autoUpdate`). Manifest + SW are generated at build time. The precached shell and navigation fallback must stay on the root path `/` (not `index.html`, which ESA 307-redirects); `clearClientData` must keep `workbox-precache-*` caches so an active SW can still serve refreshes.
 
 ## Key Conventions
 
